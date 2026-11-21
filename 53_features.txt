@@ -1,0 +1,50 @@
+<USER_REQUEST>
+ahora vamos a implementar esto
+
+⚜️ Todas las optimizaciones que yo haría en RTG
+Voy por capas — desde los cimientos hasta la capa de producto.
+
+🔴 CAPA 1 — Infraestructura de Datos (lo más urgente)
+1. Export / Import JSON
+Ya lo mencioné pero amplío: no es solo un backup. Es la única forma de que el usuario migre entre dispositivos sin perder su historia. Sin esto, la app tiene una vida útil máxima igual a la vida útil del caché del navegador. Para una app de disciplina a largo plazo eso es una contradicción filosófica grave — hablas de legado y el historial desaparece al limpiar el Chrome.
+2. Service Worker real con vite-plugin-pwa
+Actualmente la app declara ser PWA pero probablemente no lo sea en sentido estricto. Un SW real precachea el bundle completo, lo que significa: carga instantánea en redes lentas, funcionamiento 100% offline, y el sistema operativo de iOS/Android la trata como app nativa de verdad. Es una hora de trabajo que cambia completamente la percepción de calidad.
+3. Compresión y versionado del localStorage
+Con el tiempo el localStorage se llena de claves sin comprimir. Implementaría un sistema de rtg_schema_version que permite migrar la estructura de datos cuando lanzas updates sin romper el historial del usuario. Hoy si cambias el nombre de una clave, el usuario pierde datos silenciosamente.
+
+🟠 CAPA 2 — Arquitectura React
+4. Lazy loading de tabs con React.lazy + Suspense
+Las tres tabs (Tracker, Alquimia, Balanz) probablemente se montan todas en el arranque. Con lazy loading, solo carga la tab activa. En un Moto G de gama media con red 4G lenta — que es el device promedio en Colombia y Argentina — esto puede reducir el TTI a la mitad.
+5. Memoización de cálculos pesados
+El Motor de Proyección Financiera Bola de Nieve recalcula los 12 meses en cada render. Ese loop debe estar dentro de un useMemo que solo se dispara cuando cambian los inputs financieros. Actualmente cualquier keystroke en cualquier parte de la app potencialmente lo recalcula.
+6
+<truncated 18780 bytes>
+ mínimo. La app mantiene su arquitectura offline-first pero añade una capa de valor premium.
+52. Referral por Código de Invitación
+No red social. Solo: el usuario puede generar un código único que da 30 días de Pro gratis al invitado y extiende 30 días al referrer. Sin servidor complejo — un endpoint serverless en Netlify Functions que valida y registra el código. El crecimiento orgánico en nichos de alto rendimiento personal es brutal cuando el producto es real.
+53. Modo Coach — Versión para Terceros
+Un modo donde un coach/mentor puede ver el dashboard de su cliente (con permiso explícito). El cliente exporta un JSON de lectura pública, el coach lo importa en su instancia. Sin servidor, sin cuenta, sin datos en la nube — pero permite la relación de accountability que multiplica la retención y abre un canal de venta B2B para coaches de alto rendimiento.
+
+Mapa actualizado completo
+YA LISTADAS (22 optimizaciones)
++
+NUEVAS (31 optimizaciones adicionales)
+= 53 optimizaciones documentadas
+
+TIER CRÍTICO (hacer antes de publicar en stores)
+  23, 24, 27, 33, 35, 45, 47, 50
+
+TIER DIFERENCIADOR (lo que nadie más tiene)
+  28, 30, 31, 34, 37, 39, 42, 44, 53
+
+TIER DE CRECIMIENTO (mes 3 en adelante)
+  51, 52, 46, 49, 29, 32
+
+El punto clave es este: RTG no compite con Habitica, Streaks, ni Notion. Compite en una categoría propia. Pero para que esa categoría sea real y no solo branding, las optimizaciones de las capas 6, 7 y 10 son las que la construyen de verdad — porque convierten la app de un tracker bonito en un sistema que aprende de ti y te devuelve inteligencia sobre ti mismo.
+</USER_REQUEST>
+<ADDITIONAL_METADATA>
+The current local time is: 2026-05-24T20:58:35-05:00.
+</ADDITIONAL_METADATA>
+<USER_SETTINGS_CHANGE>
+The user changed setting `Model Selection` from Gemini 3.5 Flash (Medium) to Gemini 3.5 Flash (High). No need to comment on this change if the user doesn't ask about it. If reporting what model you are, please use a human readable name instead of the exact string.
+</USER_SETTINGS_CHANGE>

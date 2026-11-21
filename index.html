@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <link rel="apple-touch-startup-image" href="/favicon.png" />
+    <link rel="manifest" href="/manifest.json" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="description" content="Road To GOAT — Sistema de Hábitos de Élite. Monk Mode Protocol 1%." />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="RTG" />
+    <title>ROAD TO GOAT — Protocol 1%</title>
+    <script>
+      window.addEventListener('error', function(e) {
+        if(document.body) {
+          document.body.innerHTML += '<div style="position:fixed;top:0;left:0;right:0;background:rgba(255,0,0,0.9);color:white;padding:20px;z-index:999999;overflow:auto;max-height:100vh;"><h3>Fatal Error Captured:</h3><pre style="white-space:pre-wrap;">' + (e.error ? e.error.stack : e.message) + '</pre></div>';
+        }
+      });
+      window.addEventListener('unhandledrejection', function(e) {
+        if(document.body) {
+          document.body.innerHTML += '<div style="position:fixed;top:0;left:0;right:0;background:rgba(255,0,0,0.9);color:white;padding:20px;z-index:999999;overflow:auto;max-height:100vh;"><h3>Unhandled Promise Rejection:</h3><pre style="white-space:pre-wrap;">' + (e.reason ? (e.reason.stack || e.reason) : e) + '</pre></div>';
+        }
+      });
+    </script>
+    <!-- Tipografía de lujo: Cinzel + Cormorant Garamond + DM Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400;1,600;1,700&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,700;9..40,900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <!-- Google Identity Services para Sincronización en la Nube -->
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>

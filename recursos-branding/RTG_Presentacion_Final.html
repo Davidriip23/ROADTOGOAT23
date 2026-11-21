@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ROAD TO GOAT — Sistema Operativo de Soberanía Personal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0C0A09;
+  --rich:#111009;
+  --card:#16140F;
+  --border:#25211A;
+  --gold:#D4A853;--gold-l:#F5E6C8;--gold-d:#A87B2F;--gold-dk:#6B4E1A;
+  --white:#F0EDE8;--dim:#7a7670;
+  --elite:#A78BFA;--alert:#FB7185;--green:#6EE7B7;--blue:#60A5FA;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--void);
+  font-family:'DM Sans',sans-serif;color:var(--white);cursor:none;}
+
+/* CURSOR */
+.cur{position:fixed;top:0;left:0;width:9px;height:9px;background:var(--gold);
+  border-radius:50%;pointer-events:none;z-index:9999;transform:translate(-50%,-50%);mix-blend-mode:difference;}
+.cur-ring{position:fixed;top:0;left:0;width:34px;height:34px;
+  border:1px solid rgba(212,168,83,.45);border-radius:50%;pointer-events:none;z-index:9998;
+  transform:translate(-50%,-50%);transition:transform .12s ease;}
+
+/* PARTICLES */
+#cvs{position:fixed;inset:0;pointer-events:none;z-index:0;}
+
+/* DECK */
+.deck{position:fixed;inset:0;display:flex;transition:transform .8s cubic-bezier(.77,0,.175,1);will-change:transform;}
+.slide{min-width:100vw;height:100vh;position:relative;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;}
+
+/* GRAIN */
+.slide::before{content:'';position:absolute;inset:0;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+  opacity:.35;pointer-events:none;z-index:0;}
+
+/* NAV */
+.nav-btn{position:fixed;top:50%;transform:translateY(-50%);
+  width:46px;height:46px;background:rgba(212,168,83,.06);border:1px solid rgba(212,168,83,.2);
+  border-radius:50%;display:flex;align-items:center;justify-content:center;
+  cursor:none;z-index:100;transition:all .3s;color:var(--gold);font-size:17px;backdrop-filter:blur(8px);}
+.nav-btn:hover{background:rgba(212,168,83,.15);border-color:var(--gold);transform:translateY(-50%) scale(1.08);}
+.nav-btn.prev{left:22px;}.nav-btn.next{right:22px;}
+
+/* DOTS */
+.dots{position:fixed;bottom:26px;left:50%;transform:translateX(-50%);display:flex;gap:7px;z-index:100;}
+.dot{width:6px;height:6px;border-radius:3px;background:rgba(212,168,83,.22);cursor:none;transition:all .35s;}
+.dot.active{width:26px;background:var(--gold);box-shadow:0 0 7px rgba(212,168,83,.5);}
+
+/* COUNTER + LOGO */
+.counter{position:fixed;top:26px;right:30px;font-family:'Cinzel',serif;font-size:10px;
+  letter-spacing:.18em;color:rgba(212,168,83,.35);z-index:100;}
+.logo-c{position:fixed;top:22px;left:30px;font-family:'Cinzel',serif;font-size:10px;
+  font-weight:700;letter-spacing:.24em;color:rgba(212,168,83,.42);z-index:100;}
+
+/* KEY HINT */
+.key-hint{position:fixed;bottom:26px;right:30px;font-size:9px;letter-spacing:.14em;
+  color:var(--dim);text-transform:uppercase;z-index:100;display:flex;align-items:center;gap:5px;}
+.key{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:4px;font-size:9px;}
+
+/* UTILS */
+.glow-ring{position:absolute;border-radius:50%;border:1px solid rgba(212,168,83,.07);
+  animation:pulse-r 6s ease-in-out infinite;}
+@keyframes pulse-r{0%,100%{transform:translate(-50%,-50%) scale(1);opacity:.4;}50%{transform:translate(-50%,-50%) scale(1.04);opacity:.7;}}
+@keyframes float-logo{0%,100%{transform:translateY(0);}50%{transform:translateY(-7px);}}
+@keyframes fade-up{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes breathe-orb{0%,100%{transform:scale(1);}50%{transform:scale(1.2);}}
+
+.gold-grad{background:linear-gradient(135deg,#F5E6C8 0%,#D4A853 45%,#A87B2F 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+.slide-lbl{font-family:'Cinzel',serif;font-size:9px;letter-spacing:.38em;color:rgba(212,168,83,.65);
+  text-transform:uppercase;position:relative;z-index:2;}
+.slide-h1{font-family:'Cinzel',serif;font-weight:900;letter-spacing:.05em;
+  color:var(--gold-l);position:relative;z-index:2;line-height:1.1;}
+.gold-div{background:linear-gradient(90deg,transparent,var(--gold),transparent);
+  height:1px;opacity:.4;}
+.card{background:linear-gradient(135deg,rgba(22,20,15,.92),rgba(12,10,9,.97));
+  border:1px solid var(--border);border-radius:14px;position:relative;overflow:hidden;}
+.card::before{content:'';position:absolute;top:0;left:10%;right:10%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(212,168,83,.25),transparent);}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:100px;
+  font-size:9px;font-weight:700;letter-spacing:.15em;text-transform:uppercase;}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{display:none;}
+</style>
+</head>
+<body>
+<canvas id="cvs"></canvas>
+<div class="cur" id="cur"></div>
+<div class="cur-ring" id="ring"></div>
+<div class="logo-c">RTG</div>
+<div class="counter" id="ctr">01 / 10</div>
+<button class="nav-btn prev" onclick="go(-1)">←</button>
+<button class="nav-btn next" onclick="go(1)">→</button>
+<div class="dots" id="dots"></div>
+<div class="key-hint"><span class="key">←</span><span class="key">→</span>navegar</div>
+
+<div class="deck" id="deck">
+
+<!-- ═══ S1 PORTADA ═══ -->
+<div class="slide" id="s0">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 80% 80% at 50% 42%,rgba(212,168,83,.065) 0%,transparent 65%),radial-gradient(ellipse 40% 40% at 80% 80%,rgba(167,139,250,.04) 0%,transparent 60%),var(--void)"></div>
+  <div class="glow-ring" style="width:580px;height:580px;left:50%;top:46%;"></div>
+  <div class="glow-ring" style="width:780px;height:780px;left:50%;top:46%;animation-delay:1.5s;"></div>
+  <div class="glow-ring" style="width:980px;height:980px;left:50%;top:46%;animation-delay:3s;"></div>
+  <!-- Logo SVG -->
+  <div style="position:relative;z-index:2;width:120px;height:120px;border-radius:50%;
+    border:2px solid var(--gold);box-shadow:0 0 55px rgba(212,168,83,.22),0 0 110px rgba(212,168,83,.07);
+    background:radial-gradient(circle,#1A1410,#080706);display:flex;align-items:center;justify-content:center;
+    margin-bottom:32px;animation:float-logo 5s ease-in-out infinite;">
+    <svg width="72" height="72" viewBox="0 0 100 100" fill="none">
+      <path d="M50 14 L28 34 L23 54 L34 74 L50 80 L66 74 L77 54 L72 34Z" stroke="url(#gg)" stroke-width="1.4" fill="none"/>
+      <path d="M33 34 L18 18 L28 34" stroke="url(#gg)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <path d="M67 34 L82 18 L72 34" stroke="url(#gg)" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <circle cx="39" cy="47" r="3.2" fill="#D4A853"/><circle cx="61" cy="47" r="3.2" fill="#D4A853"/>
+      <path d="M43 62 Q50 68 57 62" stroke="#D4A853" stroke-width="1.4" stroke-linecap="round" fill="none"/>
+      <path d="M28 34 Q23 42 27 51" stroke="url(#gg)" stroke-width="1.1" fill="none"/>
+      <path d="M72 34 Q77 42 73 51" stroke="url(#gg)" stroke-width="1.1" fill="none"/>
+      <defs><linearGradient id="gg" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#F5E6C8"/><stop offset="50%" stop-color="#D4A853"/><stop offset="100%" stop-color="#A87B2F"/>
+      </linearGradient></defs>
+    </svg>
+  </div>
+  <div style="font-family:'Cinzel',serif;font-size:9px;letter-spacing:.42em;color:rgba(212,168,83,.65);
+    margin-bottom:14px;position:relative;z-index:2;animation:fade-up .8s .3s both;">SISTEMA OPERATIVO DE SOBERANÍA PERSONAL</div>
+  <h1 style="font-family:'Cinzel',serif;font-size:clamp(44px,7vw,82px);font-weight:900;letter-spacing:.1em;
+    line-height:1;margin-bottom:10px;position:relative;z-index:2;animation:fade-up .8s .5s both;" class="gold-grad">ROAD TO GOAT</h1>
+  <div style="font-family:'Cinzel',serif;font-size:clamp(13px,1.8vw,18px);font-weight:600;letter-spacing:.28em;
+    color:rgba(212,168,83,.6);margin-bottom:36px;position:relative;z-index:2;animation:fade-up .8s .7s both;">PROTOCOLO 1%</div>
+  <div class="gold-div" style="width:100px;margin:0 auto 34px;position:relative;z-index:2;animation:fade-up .8s .9s both;"></div>
+  <p style="font-style:italic;font-size:clamp(11px,1.2vw,14px);font-weight:300;color:var(--dim);
+    max-width:480px;text-align:center;line-height:1.85;position:relative;z-index:2;animation:fade-up .8s 1.1s both;">
+    "No compites contra otros. Compites contra tu propia debilidad.<br>Y este es tu arsenal."
+  </p>
+</div>
+
+<!-- ═══ S2 QUÉ ES RTG ═══ -->
+<div class="slide" id="s1">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 65% 65% at 20% 50%,rgba(212,168,83,.04) 0%,transparent 65%),var(--void)"></div>
+  <div style="max-width:900px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:52px;align-items:center;position:relative;z-index:2;">
+    <div>
+      <div class="slide-lbl" style="margin-bottom:12px;">¿Qué es RTG?</div>
+      <h2 class="slide-h1" style="font-size:clamp(22px,3.5vw,40px);margin-bottom:14px;">El único sistema que une<br><span class="gold-grad">mente, cuerpo y dinero</span><br>en una sola consola.</h2>
+      <div class="gold-div" style="width:100%;margin-bottom:18px;"></div>
+      <p style="font-size:clamp(12px,1.3vw,14px);line-height:1.85;color:rgba(240,237,232,.58);font-weight:300;margin-bottom:22px;">
+        RTG es una <strong style="color:var(--white);font-weight:600;">PWA de alto rendimiento</strong> que combina psicología estoica, alquimia somática, programación subconsciente y finanzas del Método Babilonia — todo sin servidores, sin cuentas, sin anuncios.
+      </p>
+      <div style="display:flex;flex-wrap:wrap;gap:7px;">
+        <span class="badge" style="background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.22);color:var(--gold);">React 18 + Vite 5</span>
+        <span class="badge" style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.22);color:var(--elite);">Zustand</span>
+        <span class="badge" style="background:rgba(110,231,183,.08);border:1px solid rgba(110,231,183,.22);color:var(--green);">PWA + Capacitor iOS</span>
+        <span class="badge" style="background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.22);color:var(--gold);">100% Offline</span>
+        <span class="badge" style="background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.22);color:var(--blue);">ES + EN</span>
+      </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+      <div class="card" style="padding:16px 18px;">
+        <div style="font-size:9px;letter-spacing:.2em;color:rgba(212,168,83,.55);font-family:'Cinzel',serif;margin-bottom:6px;">VS. OTRAS APPS</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+          <div>
+            <div style="font-size:10px;color:var(--alert);font-weight:700;margin-bottom:5px;">❌ El mercado</div>
+            <div style="font-size:11px;color:rgba(240,237,232,.4);line-height:1.7;">Suscripciones<br>Datos en la nube<br>Apps separadas<br>Dopamina barata<br>Sin filosofía real</div>
+          </div>
+          <div>
+            <div style="font-size:10px;color:var(--green);font-weight:700;margin-bottom:5px;">✓ RTG</div>
+            <div style="font-size:11px;color:rgba(240,237,232,.65);line-height:1.7;">100% gratuito<br>Zero servidores<br>Todo integrado<br>Honor real<br>Estoicismo puro</div>
+          </div>
+        </div>
+      </div>
+      <div class="card" style="padding:14px 18px;display:flex;gap:14px;align-items:center;">
+        <div style="font-size:28px;">🏆</div>
+        <div>
+          <div style="font-size:11px;font-weight:700;color:var(--gold);">34 TROFEOS DE ÉLITE</div>
+          <div style="font-size:11px;color:var(--dim);line-height:1.5;">Gamificación basada en honor real y constancia. No por tiempo en pantalla.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S3 POR QUÉ ÚNICA ═══ -->
+<div class="slide" id="s2">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(212,168,83,.04) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:860px;width:100%;">
+    <div class="slide-lbl" style="text-align:center;margin-bottom:10px;">La propuesta de valor</div>
+    <h2 class="slide-h1" style="font-size:clamp(20px,3vw,36px);text-align:center;margin-bottom:32px;">5 razones por las que <span class="gold-grad">no tiene competencia</span></h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+      <div class="card" style="padding:18px 20px;border-left:2px solid var(--gold);">
+        <div style="font-size:20px;margin-bottom:8px;">🔒</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--gold);letter-spacing:.1em;margin-bottom:6px;">SOBERANÍA Y PRIVACIDAD TOTAL</div>
+        <div style="font-size:12px;color:rgba(240,237,232,.55);line-height:1.7;">Cero servidores. Cero emails. Cero cuentas. Ningún dato sale del dispositivo. Nunca.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;border-left:2px solid var(--elite);">
+        <div style="font-size:20px;margin-bottom:8px;">🧠</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--elite);letter-spacing:.1em;margin-bottom:6px;">FORJA DE IDENTIDAD ESTOICA</div>
+        <div style="font-size:12px;color:rgba(240,237,232,.55);line-height:1.7;">No ejecutas hábitos por obligación — los ejecutas porque definen quién eres.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;border-left:2px solid var(--blue);">
+        <div style="font-size:20px;margin-bottom:8px;">🔄</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--blue);letter-spacing:.1em;margin-bottom:6px;">MÚLTIPLES DIMENSIONES, UN BUCLE</div>
+        <div style="font-size:12px;color:rgba(240,237,232,.55);line-height:1.7;">Mente, cuerpo, misiones y finanzas conectados en un solo panel integrado.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;border-left:2px solid var(--alert);">
+        <div style="font-size:20px;margin-bottom:8px;">🏆</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--alert);letter-spacing:.1em;margin-bottom:6px;">34 TROFEOS BASADOS EN HONOR</div>
+        <div style="font-size:12px;color:rgba(240,237,232,.55);line-height:1.7;">Logros ganados por mérito real y constancia. No por scrollear una pantalla.</div>
+      </div>
+      <div class="card" style="padding:18px 20px;border-left:2px solid var(--green);grid-column:1/-1;">
+        <div style="font-size:20px;margin-bottom:8px;">⚡</div>
+        <div style="font-family:'Cinzel',serif;font-size:11px;color:var(--green);letter-spacing:.1em;margin-bottom:6px;">ARQUITECTURA ULTRA-LIGERA — PURO TEXTO DE ALTA INTENCIÓN</div>
+        <div style="font-size:12px;color:rgba(240,237,232,.55);line-height:1.7;">Sin imágenes pesadas, sin rastreo, sin dependencias de red. Carga instantánea. Compilación en menos de 3 segundos. Funciona en cualquier dispositivo.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S4 MÓDULOS 1-2 ═══ -->
+<div class="slide" id="s3">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 75% 50%,rgba(212,168,83,.045) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:920px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div>
+      <div class="badge" style="background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.22);color:var(--gold);margin-bottom:14px;">🎯 MÓDULO 01</div>
+      <h3 style="font-family:'Cinzel',serif;font-size:clamp(18px,2.5vw,28px);color:var(--gold-l);margin-bottom:6px;">Tracker Diario</h3>
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">Banco de Voluntad</div>
+      <div class="gold-div" style="width:100%;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">15+ Hábitos de Guerra</strong> — Mente & Espíritu, Cuerpo & Fisiología, Imperio & Legado</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Personalización libre</strong> — Crea tus propias disciplinas según tu etapa de vida</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Streak Engine</strong> — Racha basada en días de excelencia (≥80%)</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Celebración 100%</strong> — Citas estoicas clásicas al conquistar todas las disciplinas</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Identidad Soberana</strong> — "Soy alguien que..." como declaración de cabecera</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="badge" style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.22);color:var(--elite);margin-bottom:14px;">🔮 MÓDULO 02</div>
+      <h3 style="font-family:'Cinzel',serif;font-size:clamp(18px,2.5vw,28px);color:var(--gold-l);margin-bottom:6px;">Alquimia Interna</h3>
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">Somática & Resiliencia</div>
+      <div class="gold-div" style="width:100%;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Oráculo del Aliento</strong> — Diagnóstico dinámico de respiración óptima según tu estado</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Bucle de Respiración</strong> — Orbe dorado expansivo + binaural 10Hz Alpha nativo</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Códice de Mudras</strong> — Enciclopedia interactiva de posturas con beneficios cerebrales</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Regla de Buffett</strong> — Procesa crisis encontrando 3 beneficios reales estoicamente</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Diario de Sincronicidad</strong> — Registro de señales, intuiciones y portales numéricos</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S5 MÓDULOS 3-4 ═══ -->
+<div class="slide" id="s4">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 25% 50%,rgba(96,165,250,.03) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:920px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div>
+      <div class="badge" style="background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.22);color:var(--blue);margin-bottom:14px;">📊 MÓDULO 03</div>
+      <h3 style="font-family:'Cinzel',serif;font-size:clamp(18px,2.5vw,28px);color:var(--gold-l);margin-bottom:6px;">Reporte de Dominio</h3>
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">El Calendario de Hierro</div>
+      <div class="gold-div" style="width:100%;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Mapa de Calor Mensual</strong> — Verde=Élite, Amarillo=Consistente, Rojo=Zona Débil</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Click en cualquier día</strong> — Revisa hábitos cumplidos y diario socrático de esa fecha</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--blue);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Tasa de Victoria</strong> — Porcentaje total de efectividad desde el día uno</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="badge" style="background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.22);color:var(--gold);margin-bottom:14px;">📈 MÓDULO 04</div>
+      <h3 style="font-family:'Cinzel',serif;font-size:clamp(18px,2.5vw,28px);color:var(--gold-l);margin-bottom:6px;">Imperio Capital</h3>
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">Finanzas de Babilonia</div>
+      <div class="gold-div" style="width:100%;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Gastos Fijos</strong> — Registro y checklist de compromisos mensuales</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Bóveda de Ahorro</strong> — Metas con cálculo del 10% sagrado automático</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Snowball Simulator</strong> — Proyección de deudas eliminadas y capital crecido a 12 meses</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Calculadora Bioenergética</strong> — Calorías y proteínas según peso y nivel de actividad + recetario táctico</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--gold);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Consola de Deudas</strong> — Proyección y control estratégico de acreedores</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S6 MÓDULOS 5-6 ═══ -->
+<div class="slide" id="s5">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 75% 50%,rgba(251,113,133,.03) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:920px;width:100%;display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+    <div>
+      <div class="badge" style="background:rgba(251,113,133,.08);border:1px solid rgba(251,113,133,.22);color:var(--alert);margin-bottom:14px;">⚔️ MÓDULO 05</div>
+      <h3 style="font-family:'Cinzel',serif;font-size:clamp(18px,2.5vw,28px);color:var(--gold-l);margin-bottom:6px;">Misiones Tácticas</h3>
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">Orden de Batalla & Fricción</div>
+      <div class="gold-div" style="width:100%;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--alert);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Orden de Batalla</strong> — Agenda del día enfocada en misiones de élite</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--alert);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Motor de Fricción</strong> — Pomodoro anti-procrastinación para las tareas que más evitas</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--alert);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Análisis de Bloqueos</strong> — Estadísticas de tus patrones psicológicos de procrastinación</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--alert);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Minutos de Enfoque</strong> — Registro acumulado de Deep Work real ejecutado</span></div>
+      </div>
+    </div>
+    <div>
+      <div class="badge" style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.22);color:var(--elite);margin-bottom:14px;">🧠 MÓDULO 06</div>
+      <h3 style="font-family:'Cinzel',serif;font-size:clamp(18px,2.5vw,28px);color:var(--gold-l);margin-bottom:6px;">Módulo Subconsciente</h3>
+      <div style="font-size:11px;color:var(--dim);letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px;">Programación Mental Profunda</div>
+      <div class="gold-div" style="width:100%;margin-bottom:14px;"></div>
+      <div style="display:flex;flex-direction:column;gap:7px;">
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">SATS Nocturnos Theta 4Hz</strong> — Sesión guiada pre-sueño con binaural real</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Priming Matutino Alpha 10Hz</strong> — Wim Hof 30 ciclos + programación de identidad</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Tablero de Decretos Stoic</strong> — Afirmaciones en tipografía dorada de alta vibración</span></div>
+        <div style="display:flex;gap:9px;align-items:flex-start;"><div style="width:5px;height:5px;border-radius:50%;background:var(--elite);margin-top:6px;flex-shrink:0;"></div><span style="font-size:12px;color:rgba(240,237,232,.7);line-height:1.5;"><strong style="color:var(--white);">Calculadora Circadiana</strong> — Ciclos de sueño para despertar sin inercia</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S7 ECOSISTEMA TRANSVERSAL ═══ -->
+<div class="slide" id="s6">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(212,168,83,.04) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:860px;width:100%;">
+    <div class="slide-lbl" style="text-align:center;margin-bottom:10px;">Más allá de los módulos</div>
+    <h2 class="slide-h1" style="font-size:clamp(20px,3vw,34px);text-align:center;margin-bottom:28px;"><span class="gold-grad">Ecosistema transversal</span> que envuelve todo</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+      <div class="card" style="padding:18px 16px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:10px;">🆘</div>
+        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--alert);letter-spacing:.1em;margin-bottom:7px;">POLO A TIERRA</div>
+        <div style="font-size:11.5px;color:rgba(240,237,232,.55);line-height:1.65;">Protocolo de emergencia ante crisis o pánico. Shock térmico, grounding 5-4-3-2-1, respiración vagal y compromiso de acción.</div>
+      </div>
+      <div class="card" style="padding:18px 16px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:10px;">💾</div>
+        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:.1em;margin-bottom:7px;">BACKUP & RESTORE</div>
+        <div style="font-size:11.5px;color:rgba(240,237,232,.55);line-height:1.65;">Exporta todo tu progreso en JSON comprimido con un click. Importa en cualquier dispositivo. Cero dependencia de nube.</div>
+      </div>
+      <div class="card" style="padding:18px 16px;text-align:center;">
+        <div style="font-size:28px;margin-bottom:10px;">🤝</div>
+        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--elite);letter-spacing:.1em;margin-bottom:7px;">MODO COACH</div>
+        <div style="font-size:11.5px;color:rgba(240,237,232,.55);line-height:1.65;">Exporta bitácora financiera y de hábitos en formato .rtgcoach para auditoría directa con tu coach personal.</div>
+      </div>
+      <div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;">
+        <div style="font-size:22px;">✨</div>
+        <div><div style="font-size:10px;color:var(--gold);font-weight:700;letter-spacing:.08em;margin-bottom:3px;">tsParticles — Polvo Dorado Animado</div><div style="font-size:11px;color:var(--dim);">Experiencia visual inmersiva en momentos de logro</div></div>
+      </div>
+      <div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;">
+        <div style="font-size:22px;">🌙</div>
+        <div><div style="font-size:10px;color:var(--elite);font-weight:700;letter-spacing:.08em;margin-bottom:3px;">Framer Motion — Transiciones Fluidas</div><div style="font-size:11px;color:var(--dim);">Micro-animaciones de lujo en cada interacción</div></div>
+      </div>
+      <div class="card" style="padding:16px;display:flex;gap:12px;align-items:center;">
+        <div style="font-size:22px;">🌐</div>
+        <div><div style="font-size:10px;color:var(--green);font-weight:700;letter-spacing:.08em;margin-bottom:3px;">Español + Inglés — i18n Completo</div><div style="font-size:11px;color:var(--dim);">Latam, España y mercado anglosajón listos</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S8 FICHA TÉCNICA ═══ -->
+<div class="slide" id="s7">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 60% 60% at 30% 50%,rgba(96,165,250,.03) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:800px;width:100%;">
+    <div class="slide-lbl" style="text-align:center;margin-bottom:10px;">Bajo el capó</div>
+    <h2 class="slide-h1" style="font-size:clamp(20px,3vw,34px);text-align:center;margin-bottom:28px;">Ficha <span class="gold-grad">Técnica</span></h2>
+    <div class="card" style="padding:8px 0;margin-bottom:14px;">
+      <table style="width:100%;border-collapse:collapse;">
+        <tbody>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;width:180px;">Core</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">React 18 + Vite 5 — compilación en <strong style="color:var(--gold);">&lt;3 segundos</strong></td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Estado Global</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">Zustand Store de alto rendimiento</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Animaciones</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">Framer Motion + tsParticles (polvo dorado)</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Persistencia</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">localStorage — aislamiento nativo del navegador</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Audio</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">Web Audio API nativa — binaural generado en tiempo real, sin archivos</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Distribución</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">PWA instalable + <strong style="color:var(--gold);">Capacitor iOS</strong> listo para App Store</td>
+          </tr>
+          <tr style="border-bottom:1px solid var(--border);">
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Localización</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);">Español (Latam + España) + Inglés — i18n completo</td>
+          </tr>
+          <tr>
+            <td style="padding:13px 20px;font-size:10px;color:var(--dim);letter-spacing:.12em;text-transform:uppercase;font-family:'Cinzel',serif;">Estética</td>
+            <td style="padding:13px 20px;font-size:13px;color:var(--white);"><em>Carbon & Gold</em> — <code style="background:rgba(255,255,255,.06);padding:2px 6px;border-radius:4px;font-size:11px;">#0C0A09</code> + degradados dorados imperiales</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center;">
+      <span class="badge" style="background:rgba(110,231,183,.08);border:1px solid rgba(110,231,183,.22);color:var(--green);">✓ 100% Offline</span>
+      <span class="badge" style="background:rgba(212,168,83,.08);border:1px solid rgba(212,168,83,.22);color:var(--gold);">✓ Zero Servidores</span>
+      <span class="badge" style="background:rgba(167,139,250,.08);border:1px solid rgba(167,139,250,.22);color:var(--elite);">✓ iOS Ready</span>
+      <span class="badge" style="background:rgba(96,165,250,.08);border:1px solid rgba(96,165,250,.22);color:var(--blue);">✓ Play Store Ready</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S9 ESTRATEGIA ═══ -->
+<div class="slide" id="s8">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 70% 70% at 50% 50%,rgba(212,168,83,.045) 0%,transparent 65%),var(--void)"></div>
+  <div style="position:relative;z-index:2;max-width:860px;width:100%;">
+    <div class="slide-lbl" style="text-align:center;margin-bottom:10px;">El Plan</div>
+    <h2 class="slide-h1" style="font-size:clamp(20px,3vw,34px);text-align:center;margin-bottom:8px;">Gratis para el mundo.<br><span class="gold-grad">La Alianza GOAT para los elegidos.</span></h2>
+    <p style="font-size:13px;color:var(--dim);text-align:center;margin-bottom:28px;">Valor primero, siempre. El dinero es consecuencia natural de la transformación real.</p>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:16px;">
+      <div class="card" style="padding:20px 18px;text-align:center;border-top:2px solid var(--gold);">
+        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--gold);letter-spacing:.2em;margin-bottom:10px;">FASE 01</div>
+        <div style="font-size:26px;margin-bottom:10px;">🌱</div>
+        <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold-l);margin-bottom:8px;">Distribución Libre</div>
+        <div style="font-size:11.5px;color:rgba(240,237,232,.55);line-height:1.65;">RTG 100% gratuito. Instagram, TikTok, Discord, Reddit. Founder en público documentando su propio uso.</div>
+      </div>
+      <div class="card" style="padding:20px 18px;text-align:center;border-top:2px solid var(--elite);">
+        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--elite);letter-spacing:.2em;margin-bottom:10px;">FASE 02</div>
+        <div style="font-size:26px;margin-bottom:10px;">🔥</div>
+        <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold-l);margin-bottom:8px;">Viralización Orgánica</div>
+        <div style="font-size:11.5px;color:rgba(240,237,232,.55);line-height:1.65;">Los primeros 1,000 usuarios. Testimoniales reales. Capturas de mapas de calor y rachas compartidas sin pedirlo.</div>
+      </div>
+      <div class="card" style="padding:20px 18px;text-align:center;border-top:2px solid var(--green);">
+        <div style="font-family:'Cinzel',serif;font-size:10px;color:var(--green);letter-spacing:.2em;margin-bottom:10px;">FASE 03</div>
+        <div style="font-size:26px;margin-bottom:10px;">👑</div>
+        <div style="font-family:'Cinzel',serif;font-size:13px;color:var(--gold-l);margin-bottom:8px;">La Alianza GOAT</div>
+        <div style="font-size:11.5px;color:rgba(240,237,232,.55);line-height:1.65;">Comunidad Skool de máxima rendición de cuentas y mentoría directa. Para quienes van completamente en serio.</div>
+      </div>
+    </div>
+    <div class="card" style="padding:14px 20px;display:flex;gap:14px;align-items:center;border-left:3px solid var(--gold);">
+      <div style="font-size:22px;">⚜️</div>
+      <div style="font-size:12.5px;color:rgba(240,237,232,.7);line-height:1.7;font-style:italic;">
+        "Este es el producto que vas a entregar de forma gratuita para viralizarlo de forma orgánica, y la base sobre la cual construirás la Alianza GOAT para aquellos que exigen la máxima rendición de cuentas."
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ S10 CTA FINAL ═══ -->
+<div class="slide" id="s9">
+  <div style="position:absolute;inset:0;background:radial-gradient(ellipse 85% 85% at 50% 50%,rgba(212,168,83,.065) 0%,transparent 65%),var(--void)"></div>
+  <div class="glow-ring" style="width:480px;height:480px;left:50%;top:50%;"></div>
+  <div class="glow-ring" style="width:700px;height:700px;left:50%;top:50%;animation-delay:2s;"></div>
+  <div style="position:relative;z-index:2;text-align:center;max-width:660px;">
+    <div style="font-size:50px;margin-bottom:20px;animation:float-logo 5s ease-in-out infinite;">🐐</div>
+    <div class="slide-lbl" style="margin-bottom:16px;">El sistema operativo está listo</div>
+    <h2 style="font-family:'Cinzel',serif;font-size:clamp(28px,5vw,56px);font-weight:900;letter-spacing:.06em;
+      color:var(--gold-l);line-height:1.1;margin-bottom:16px;">El Imperio<br><span class="gold-grad">Espera.</span></h2>
+    <div class="gold-div" style="width:80px;margin:0 auto 24px;"></div>
+    <p style="font-size:clamp(13px,1.5vw,16px);color:rgba(240,237,232,.55);line-height:1.85;margin-bottom:36px;">
+      RTG finalizado. Pulido. Optimizado.<br>
+      Sin servidores. Sin anuncios. Sin compromiso con la mediocridad.
+    </p>
+    <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin-bottom:36px;">
+      <div style="text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--gold);">6</div>
+        <div style="font-size:9px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-top:3px;">Módulos</div>
+      </div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--gold);">34</div>
+        <div style="font-size:9px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-top:3px;">Trofeos</div>
+      </div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--gold);">∞</div>
+        <div style="font-size:9px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-top:3px;">Privacidad</div>
+      </div>
+      <div style="width:1px;background:var(--border);"></div>
+      <div style="text-align:center;">
+        <div style="font-family:'Cinzel',serif;font-size:30px;font-weight:900;color:var(--gold);">0</div>
+        <div style="font-size:9px;color:var(--dim);letter-spacing:.15em;text-transform:uppercase;margin-top:3px;">Servidores</div>
+      </div>
+    </div>
+    <a href="https://roadtogoat23.netlify.app" target="_blank" style="display:inline-flex;align-items:center;gap:10px;
+      background:linear-gradient(135deg,#D4A853,#A87B2F);color:var(--void);
+      font-family:'Cinzel',serif;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;
+      padding:15px 36px;border-radius:100px;text-decoration:none;cursor:none;
+      box-shadow:0 8px 28px rgba(212,168,83,.25);">⚔️ &nbsp; Acceder a RTG</a>
+    <div style="font-size:10px;letter-spacing:.14em;color:rgba(212,168,83,.35);margin-top:16px;">roadtogoat23.netlify.app</div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<script>
+const TOTAL=10;let cur=0;
+const deck=document.getElementById('deck');
+const dotsEl=document.getElementById('dots');
+for(let i=0;i<TOTAL;i++){const d=document.createElement('div');d.className='dot'+(i===0?' active':'');d.onclick=()=>goTo(i);dotsEl.appendChild(d);}
+
+function goTo(n){if(n<0||n>=TOTAL)return;cur=n;deck.style.transform=`translateX(-${cur*100}vw)`;
+  document.querySelectorAll('.dot').forEach((d,i)=>d.classList.toggle('active',i===cur));
+  document.getElementById('ctr').textContent=String(cur+1).padStart(2,'0')+' / '+String(TOTAL).padStart(2,'0');}
+function go(d){goTo(cur+d);}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown')go(1);if(e.key==='ArrowLeft'||e.key==='ArrowUp')go(-1);});
+let tx=0;document.addEventListener('touchstart',e=>tx=e.touches[0].clientX);
+document.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(dx<0?1:-1);});
+
+// Cursor
+const curEl=document.getElementById('cur'),ring=document.getElementById('ring');
+document.addEventListener('mousemove',e=>{curEl.style.left=e.clientX+'px';curEl.style.top=e.clientY+'px';setTimeout(()=>{ring.style.left=e.clientX+'px';ring.style.top=e.clientY+'px';},80);});
+
+// Particles
+const cvs=document.getElementById('cvs');const ctx=cvs.getContext('2d');
+cvs.width=window.innerWidth;cvs.height=window.innerHeight;
+window.addEventListener('resize',()=>{cvs.width=window.innerWidth;cvs.height=window.innerHeight;});
+const pts=Array.from({length:55},()=>({x:Math.random()*cvs.width,y:Math.random()*cvs.height,r:Math.random()*1.1+.2,vx:(Math.random()-.5)*.18,vy:(Math.random()-.5)*.18,o:Math.random()*.35+.04,g:Math.random()>.65}));
+function drawPts(){ctx.clearRect(0,0,cvs.width,cvs.height);pts.forEach(p=>{p.x+=p.vx;p.y+=p.vy;if(p.x<0)p.x=cvs.width;if(p.x>cvs.width)p.x=0;if(p.y<0)p.y=cvs.height;if(p.y>cvs.height)p.y=0;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=p.g?`rgba(212,168,83,${p.o})`:`rgba(240,237,232,${p.o*.25})`;ctx.fill();});requestAnimationFrame(drawPts);}
+drawPts();
+goTo(0);
+</script>
+</body>
+</html>
