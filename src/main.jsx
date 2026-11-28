@@ -73,9 +73,19 @@ class ErrorBoundary extends React.Component {
                 : 'Se ha producido un cambio de versión. Pulsa para recargar tu sesión con total seguridad.'}
             </p>
             <button
-              onClick={() => {
-                sessionStorage.removeItem('rtg_chunk_auto_reloaded');
-                window.location.reload();
+              onClick={async () => {
+                try {
+                  sessionStorage.removeItem('rtg_chunk_auto_reloaded');
+                  if ('serviceWorker' in navigator) {
+                    const regs = await navigator.serviceWorker.getRegistrations();
+                    await Promise.all(regs.map((r) => r.unregister()));
+                  }
+                  if ('caches' in window) {
+                    const keys = await caches.keys();
+                    await Promise.all(keys.map((k) => caches.delete(k)));
+                  }
+                } catch (_) {}
+                window.location.replace(window.location.pathname + '?v=' + Date.now());
               }}
               style={{
                 width: '100%',
