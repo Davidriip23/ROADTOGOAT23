@@ -1,8 +1,8 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { VOICE } from '../data/voice.js';
 import { Plus, Trash2, ChevronDown, ChevronUp, Target, Flame, Settings, Heart, RotateCcw, BarChart3, TrendingUp, TrendingDown, Calendar } from 'lucide-react';
-import { useLocalStorage } from '../hooks/useLocalStorage.js';
+import { useLocalStorage, getScopedKey } from '../hooks/useLocalStorage.js';
 import { useRTGStore } from '../store/useRTGStore.js';
 import CircadianWindows from '../components/CircadianWindows.jsx';
 import FrutaCircadiana from '../components/FrutaCircadiana.jsx';
@@ -15,6 +15,7 @@ const DEFAULT_RECIPES = {
     { id: 103, name: "Sandwich de Poder Integral", cal: 480, prot: 20, recipe: "Pan integral de centeno, huevo escalfado, aguacate, pechuga desmechada.", pathology: "Diabetes (Bajo índice glucémico)" },
     { id: 104, name: "Pancakes de Avena (Sin Gluten)", cal: 420, prot: 18, recipe: "Avena certificada libre de gluten, huevo, banano, stevia natural, miel pura de abejas.", pathology: "Celíaco (Sin Gluten)" },
     { id: 105, name: "Tostadas con Huevo Pochado", cal: 400, prot: 20, recipe: "2 tostadas integrales, 2 huevos pochados, especias finas hierbas (ajo en polvo, orégano, pimienta, sin sal).", pathology: "Hipertensión (Bajo en Sodio)" },
+    { id: 106, name: "Bowl Tibio de Avena, Sésamo Negro & Nueces", cal: 460, prot: 16, recipe: "Avena integral tibia cocida en agua o bebida vegetal, 1 cda de sésamo negro molido, nueces de nogal, semillas de chía y bayas de goji (cultivo de Jing renal).", pathology: "Jing (Médula & Riñones)" },
   ],
   "Snack AM": [
     { id: 201, name: "Café Nootrópico de Foco", cal: 150, prot: 5, recipe: "Café negro filtrado, 1 cdta aceite MCT, leche de coco, extracto melena de león.", pathology: "Rendimiento" },
@@ -22,6 +23,7 @@ const DEFAULT_RECIPES = {
     { id: 203, name: "Yogurt Griego con Stevia", cal: 250, prot: 15, recipe: "Yogurt griego natural sin azúcar añadido, stevia pura, puñado de arándanos frescos.", pathology: "Diabetes (Bajo en Azúcar)" },
     { id: 204, name: "Manzana con Mantequilla de Maní", cal: 280, prot: 6, recipe: "1 manzana verde mediana en rodajas, 1 cda de mantequilla de maní 100% natural libre de sal.", pathology: "Celíaco (Sin Gluten)" },
     { id: 205, name: "Batido de Proteína Express", cal: 300, prot: 25, recipe: "Scoop de proteína de suero aislada sin azúcar, agua pura.", pathology: "Diabetes (Bajo en Azúcar)" },
+    { id: 206, name: "Infusión de Ginseng, Goji & Puñado Yang", cal: 260, prot: 9, recipe: "Té caliente de raíz de ginseng y bayas de goji (sin hielo ni cafeína) acompañado de nueces, almendras y semillas de linaza.", pathology: "Jing (Médula & Riñones)" },
   ],
   "Almuerzo": [
     { id: 301, name: "Carne Molida + Arroz de Hojas", cal: 750, prot: 35, recipe: "Carne de res magra salteada con cebolla y tomate sin sal añadida, arroz integral cocido, plátano maduro hervido.", pathology: "Hipertensión (Bajo en Sodio)" },
@@ -29,6 +31,7 @@ const DEFAULT_RECIPES = {
     { id: 303, name: "Trucha al Vapor + Puré Rústico", cal: 650, prot: 35, recipe: "Filete de trucha al vapor con finas hierbas, puré de papa pastusa sin mantequilla ni sal, ensalada.", pathology: "Hipertensión (Bajo en Sodio)" },
     { id: 304, name: "Bowl de Pollo y Quinoa", cal: 680, prot: 38, recipe: "Pechuga de pollo al grill, quinoa cocida sin sal, brócoli al vapor, zanahoria rallada, aceite de oliva.", pathology: "Celíaco (Sin Gluten)" },
     { id: 305, name: "Ensalada Pasta con Atún al Agua", cal: 620, prot: 32, recipe: "Pasta libre de gluten, atún en agua escurrido, maíz tierno, tomates cherry, espinaca picada.", pathology: "Celíaco (Sin Gluten)" },
+    { id: 306, name: "Guiso Tónico de Caldo, Arroz Integral & Algas", cal: 640, prot: 34, recipe: "Caldo caliente concentrado (médula ósea o vegetal limpio), pechuga o tofu firme sellado sin sabores picantes fuertes, arroz integral, brócoli al vapor y láminas de alga wakame.", pathology: "Jing (Médula & Riñones)" },
   ],
   "Pre-Entreno": [
     { id: 401, name: "Bocadillo de Guayaba + Queso Fresco", cal: 300, prot: 8, recipe: "Bocadillo de guayaba tradicional, rebanada de queso cuajada bajo en sal.", pathology: "Hipertensión (Bajo en Sodio)" },
@@ -36,6 +39,7 @@ const DEFAULT_RECIPES = {
     { id: 403, name: "Tostada de Arroz + Hummus", cal: 250, prot: 4, recipe: "2 tostadas de arroz integral soplado, hummus natural de garbanzos casero sin conservantes.", pathology: "Celíaco (Sin Gluten)" },
     { id: 404, name: "Barrita Energética de Avena", cal: 280, prot: 5, recipe: "Avena cocida aglutinada con miel y frutos secos molidos, horneada en casa.", pathology: "Rendimiento" },
     { id: 405, name: "Batido Frutal Oxidativo", cal: 220, prot: 3, recipe: "Zumo fresco de naranja exprimida, piña picada, una pizca de jengibre fresco.", pathology: "Rendimiento" },
+    { id: 406, name: "Dátiles con Sésamo Negro & Semillas Yang", cal: 270, prot: 7, recipe: "4 dátiles rellenos de pasta de sésamo negro y nueces trituradas (energía cálida sin estimulantes artificiales).", pathology: "Jing (Médula & Riñones)" },
   ],
   "Cena": [
     { id: 501, name: "Pasta Libre de Gluten con Boloñesa", cal: 600, prot: 30, recipe: "Pasta de arroz cocida, carne molida magra de res con salsa de tomates naturales casera sin conservantes.", pathology: "Celíaco (Sin Gluten)" },
@@ -43,6 +47,7 @@ const DEFAULT_RECIPES = {
     { id: 503, name: "Pechuga de Pollo en Cubos al Wok", cal: 550, prot: 35, recipe: "Pechuga de pollo salteada en wok con aceite de oliva, brócoli, pimentón dulce, cebolla.", pathology: "Diabetes (Bajo en Azúcar)" },
     { id: 504, name: "Omelette Verde de Claras", cal: 400, prot: 22, recipe: "3 claras de huevo, 1 huevo entero, espinacas frescas picadas, champiñones, tomate picado en cubos sin sal.", pathology: "Hipertensión (Bajo en Sodio)" },
     { id: 505, name: "Filete de Res Magro al Carbón", cal: 580, prot: 36, recipe: "Corte magro de res a la plancha con pimienta negra recién molida, espárragos salteados.", pathology: "Diabetes (Cero Carbohidratos)" },
+    { id: 506, name: "Sopa Caliente de Raíces, Kale & Lentejas", cal: 520, prot: 28, recipe: "Sopa digestiva tibia de vegetales de raíz (zanahoria, nabo), kale y espinacas al vapor, lentejas suaves o huevo pochado y semillas de linaza (sin ajo ni cebolla fuertes para práctica meditativa).", pathology: "Jing (Médula & Riñones)" },
   ],
   "Snack PM": [
     { id: 601, name: "Shot Nocturno de Caseína", cal: 200, prot: 12, recipe: "Yogurt griego natural, stevia, fresas laminadas.", pathology: "Diabetes (Bajo en Azúcar)" },
@@ -50,6 +55,7 @@ const DEFAULT_RECIPES = {
     { id: 603, name: "Porción de Queso Pera Bajo en Sal", cal: 150, prot: 10, recipe: "Porción de queso campesino o tipo pera bajo en sodio.", pathology: "Hipertensión (Bajo en Sodio)" },
     { id: 604, name: "Batido Caseína Muscular", cal: 180, prot: 20, recipe: "Proteína de caseína micelar de liberación prolongada, agua.", pathology: "Rendimiento" },
     { id: 605, name: "Infusión Relajante con Galletas Arroz", cal: 120, prot: 2, recipe: "Té caliente de manzanilla o toronjil, 2 galletitas de arroz integral.", pathology: "Celíaco (Sin Gluten)" },
+    { id: 606, name: "Taza Nocturna de Caldo Mineral o Sésamo Tibio", cal: 160, prot: 10, recipe: "Taza caliente de caldo de huesos o bebida tibia de almendra con sésamo negro molido y chía (protege el fuego digestivo antes de dormir).", pathology: "Jing (Médula & Riñones)" },
   ],
 };
 
@@ -69,7 +75,8 @@ const HEALTH_CONDITIONS = [
   { id: "Hipertensión", label: "🩺 Hipertensión" },
   { id: "Diabetes", label: "🩸 Diabetes" },
   { id: "Celíaco", label: "🌾 Sin Gluten" },
-  { id: "Rendimiento", label: "⚡ Alto Rendimiento" }
+  { id: "Rendimiento", label: "⚡ Alto Rendimiento" },
+  { id: "Jing", label: "🦴 Jing & Médula" }
 ];
 
 function getTodayStr() {
@@ -77,7 +84,7 @@ function getTodayStr() {
   return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 }
 
-export default function NutricionView() {
+export default function NutricionView({ hideHeader = false } = {}) {
   const todayStr = getTodayStr();
   const [showInfo, setShowInfo] = useState(false);
   const theme = useRTGStore(state => state.theme);
@@ -88,6 +95,29 @@ export default function NutricionView() {
   const [recipes, setRecipes] = useLocalStorage('rtg_recipes', DEFAULT_RECIPES);
   const [foodData, setFoodData] = useLocalStorage('rtg_nutricion_' + todayStr, []);
   const [metas, setMetas] = useLocalStorage('rtg_nutricion_metas', DEFAULT_METAS);
+
+  // Auto-sembrar recetas Jing en usuarios con rtg_recipes previo en localStorage
+  useEffect(() => {
+    try {
+      const seedKey = getScopedKey('rtg_jing_recipes_seeded_v1');
+      if (localStorage.getItem(seedKey)) return;
+      setRecipes(prev => {
+        const next = { ...prev };
+        Object.keys(DEFAULT_RECIPES).forEach(cat => {
+          const existing = Array.isArray(next[cat]) ? next[cat] : [];
+          const existingIds = new Set(existing.map(r => r.id));
+          const missingJing = DEFAULT_RECIPES[cat].filter(
+            r => r.pathology?.includes('Jing') && !existingIds.has(r.id)
+          );
+          if (missingJing.length > 0) {
+            next[cat] = [...existing, ...missingJing];
+          }
+        });
+        return next;
+      });
+      localStorage.setItem(seedKey, '1');
+    } catch { /* ignore storage errors */ }
+  }, []);
 
   // ── ESTADOS DE INTERFAZ ──
   const [selectedCat, setSelectedCat] = useState("Desayuno");
@@ -194,7 +224,8 @@ export default function NutricionView() {
     const tagText = mealPathology === "Todos" ? "Equilibrado" : 
                     mealPathology === "Hipertensión" ? "Hipertensión (Bajo en Sodio)" :
                     mealPathology === "Diabetes" ? "Diabetes (Bajo Índice Glucémico)" :
-                    mealPathology === "Celíaco" ? "Celíaco (Sin Gluten)" : "Rendimiento (Energético)";
+                    mealPathology === "Celíaco" ? "Celíaco (Sin Gluten)" :
+                    mealPathology === "Jing" ? "Jing (Médula & Riñones)" : "Rendimiento (Energético)";
 
     const newObj = {
       id: isEditing ? targetRecipeId : Date.now(),
@@ -338,19 +369,32 @@ export default function NutricionView() {
           </div>
         </div>
       )}
+      {healthFilter === "Jing" && (
+        <div className="animate-fadeIn" style={{ margin: '0 0 16px', padding: '12px 14px', background: 'rgba(243,217,164,0.07)', borderLeft: '4px solid #F3D9A4', borderRadius: 'var(--radius-sm)', display: 'flex', gap: '10px', alignItems: 'flex-start' }}>
+          <Flame size={16} color="#F3D9A4" style={{ flexShrink: 0, marginTop: '2px' }} />
+          <div>
+            <h4 style={{ fontSize: '0.72rem', fontWeight: 900, color: '#F3D9A4', margin: '0 0 2px' }}>CÁPSULA: CULTIVO DE JING & MÉDULA (GU SUI XI)</h4>
+            <p style={{ fontSize: '0.65rem', color: isLight ? '#444' : 'var(--white-dim)', lineHeight: 1.45, margin: 0 }}>
+              <strong>Adaptado a Alto Rendimiento RTG:</strong> Nutre riñones y médula ósea sin perder tu aporte proteico. Prioriza <strong>sésamo negro, nueces, chía/linaza, algas, ginseng, goji, cereales integrales, sopas/caldos calientes y vegetales al vapor</strong>. Evita bebidas heladas o hielo (protege el fuego digestivo), exceso de azúcar/lácteos, alcohol y estimulantes que agotan las suprarrenales. <em>(En descarga meditativa profunda, modera carnes pesadas, ajo y cebolla).</em>
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* ── HEADER ── */}
-      <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: isLight ? '#7A570C' : 'var(--gold-light)', marginBottom: '4px', fontWeight: 800, cursor: 'pointer' }}
-          title="Clic para info / Click for info"
-        >
-          Fuel 🥩
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: isLight ? '#665544' : 'var(--white-dim)', letterSpacing: '0.1em' }}>BIOENERGÍA ESTRATÉGICA & COMBUSTIBLE DE LEYENDA</p>
-      </div>
+      {!hideHeader && (
+        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: isLight ? '#7A570C' : 'var(--gold-light)', marginBottom: '4px', fontWeight: 800, cursor: 'pointer' }}
+            title="Clic para info / Click for info"
+          >
+            Fuel 🥩
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: isLight ? '#665544' : 'var(--white-dim)', letterSpacing: '0.1em' }}>BIOENERGÍA ESTRATÉGICA & COMBUSTIBLE DE LEYENDA</p>
+        </div>
+      )}
 
       {/* ⏰ VENTANAS CIRCADIANAS + 🍎 FRUTA CIRCADIANA */}
       <CircadianWindows />
@@ -612,6 +656,7 @@ export default function NutricionView() {
               <option value="Diabetes">🩸 Diabetes (Bajo Índice Glucémico / Sin Azúcar)</option>
               <option value="Celíaco">🌾 Celíacos (Sin Gluten)</option>
               <option value="Rendimiento">⚡ Rendimiento (Superávit Calórico / Proteico)</option>
+              <option value="Jing">🦴 Jing & Médula (Cultivo Taoísta / Limpieza)</option>
             </select>
           </div>
 
@@ -787,30 +832,27 @@ export default function NutricionView() {
                     <p style={{ fontSize: '0.88rem', fontWeight: 700, color: 'var(--white-soft)' }}>{item.name}</p>
                     
                     {/* Badge de Patología/Condición Física */}
-                    {item.pathology && (
-                      <span style={{ 
-                        fontSize: '0.52rem', 
-                        fontWeight: 900, 
-                        background: item.pathology.includes("Hipertensión") ? 'rgba(251,113,133,0.1)' : 
-                                    item.pathology.includes("Diabetes") ? 'rgba(212,168,83,0.12)' : 
-                                    item.pathology.includes("Celíaco") ? 'rgba(16,185,129,0.1)' : 'rgba(56,189,248,0.1)',
-                        border: `1px solid ${
-                          item.pathology.includes("Hipertensión") ? '#FB718555' : 
-                          item.pathology.includes("Diabetes") ? '#D4A85355' : 
-                          item.pathology.includes("Celíaco") ? '#10B98155' : '#38BDF855'
-                        }`,
-                        color: item.pathology.includes("Hipertensión") ? '#FB7185' : 
-                               item.pathology.includes("Diabetes") ? 'var(--gold-mid)' : 
-                               item.pathology.includes("Celíaco") ? '#10B981' : '#38BDF8',
-                        padding: '1px 6px', 
-                        borderRadius: '99px' 
-                      }}>
-                        {item.pathology.includes("Hipertensión") ? "🩺 " : 
-                         item.pathology.includes("Diabetes") ? "🩸 " : 
-                         item.pathology.includes("Celíaco") ? "🌾 " : "⚡ "} 
-                        {item.pathology.split(" (")[0]}
-                      </span>
-                    )}
+                    {item.pathology && (() => {
+                      const pStyle =
+                        item.pathology.includes("Hipertensión") ? { bg: 'rgba(251,113,133,0.1)', border: '#FB718555', color: '#FB7185', icon: '🩺 ' } :
+                        item.pathology.includes("Diabetes") ? { bg: 'rgba(212,168,83,0.12)', border: '#D4A85355', color: 'var(--gold-mid)', icon: '🩸 ' } :
+                        item.pathology.includes("Celíaco") ? { bg: 'rgba(16,185,129,0.1)', border: '#10B98155', color: '#10B981', icon: '🌾 ' } :
+                        item.pathology.includes("Jing") ? { bg: 'rgba(243,217,164,0.12)', border: '#F3D9A455', color: '#F3D9A4', icon: '🦴 ' } :
+                        { bg: 'rgba(56,189,248,0.1)', border: '#38BDF855', color: '#38BDF8', icon: '⚡ ' };
+                      return (
+                        <span style={{
+                          fontSize: '0.52rem',
+                          fontWeight: 900,
+                          background: pStyle.bg,
+                          border: `1px solid ${pStyle.border}`,
+                          color: pStyle.color,
+                          padding: '1px 6px',
+                          borderRadius: '99px'
+                        }}>
+                          {pStyle.icon}{item.pathology.split(" (")[0]}
+                        </span>
+                      );
+                    })()}
                   </div>
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
                     <span style={{ fontSize: '0.65rem', fontFamily: 'var(--font-mono)', color: 'var(--gold-mid)', fontWeight: 600 }}>{item.cal} kcal</span>

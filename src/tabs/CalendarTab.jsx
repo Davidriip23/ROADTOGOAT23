@@ -861,7 +861,7 @@ export default function CalendarTab() {
                 const p = data?.progress || 0;
 
                 let bg = theme === 'light' ? 'var(--black-rich)' : '#0d0d10';
-                let color = theme === 'light' ? 'var(--white-dim)' : '#444';
+                let color = theme === 'light' ? 'var(--white-dim)' : '#8E95A5';
                 let border = isSelected ? '1.5px solid var(--gold-light)' : '1px solid transparent';
                 let shadow = isSelected ? '0 0 14px rgba(212,168,83,0.35)' : 'none';
 
@@ -884,7 +884,7 @@ export default function CalendarTab() {
                 return (
                   <div key={dayNum}
                     className={`cal-day ${isFuture ? 'future' : ''} ${isCurrent ? 'today' : !isFuture ? 'past' : ''} ${isSelected ? 'selected' : ''}`}
-                    style={{ background: bg, border, boxShadow: shadow, opacity: isFuture ? 0.15 : 1, padding: '6px 2px', boxSizing: 'border-box', cursor: isFuture ? 'default' : 'pointer' }}
+                    style={{ background: bg, border, boxShadow: shadow, opacity: isFuture ? 0.55 : 1, padding: '6px 2px', boxSizing: 'border-box', cursor: isFuture ? 'default' : 'pointer' }}
                     onClick={() => !isFuture && setSelectedDay(dayNum === selectedDay ? null : dayNum)}>
                     <span style={{ fontSize: '0.85rem', fontWeight: 700, color, lineHeight: 1 }}>{dayNum}</span>
                     {!isFuture && !isCurrent && <span style={{ fontSize: '0.5rem', color, marginTop: '2px', fontFamily: 'var(--font-mono)' }}>{p}%</span>}
@@ -1046,57 +1046,21 @@ export default function CalendarTab() {
             </div>
           )}
           
-          {/* 📜 CONTRATO DE COMPROMISO SEMANAL */}
-          <div className="card-gold card-glow" style={{ padding: '20px', marginBottom: '24px', position: 'relative', overflow: 'hidden' }}>
-            <div style={{ position: 'absolute', top: -10, right: -15, fontSize: '50px', opacity: 0.03 }}>📜</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-              <span style={{ fontSize: '1.2rem' }}>📜</span>
-              <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.62rem', letterSpacing: '0.12em' }}>
-                {lang.startsWith('en') ? 'WEEKLY COMMIT CONTRACT' : 'CONTRATO DE COMPROMISO SEMANAL'}
+          {/* Nota: El Contrato de Compromiso Semanal vive unificado en la subpestaña Revisiones */}
+          {commitContract && (
+            <div className="card-gold" style={{ padding: '12px 16px', marginBottom: '18px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '10px' }}>
+              <span style={{ fontSize: '0.72rem', color: 'var(--white-soft)', fontStyle: 'italic' }}>
+                📜 "{commitContract}"
               </span>
+              <button
+                type="button"
+                onClick={() => setSubtab('revisiones')}
+                style={{ background: 'none', border: 'none', color: 'var(--gold-mid)', fontSize: '0.62rem', fontWeight: 800, cursor: 'pointer', whiteSpace: 'nowrap' }}
+              >
+                {lang.startsWith('en') ? 'Reviews →' : 'Revisiones →'}
+              </button>
             </div>
-            {commitContract ? (
-              <div style={{ textAlign: 'center' }}>
-                <p style={{ fontFamily: 'var(--font-display)', fontStyle: 'italic', fontSize: '0.92rem', color: 'var(--white-soft)', lineHeight: 1.5, marginBottom: '14px' }}>
-                  "{commitContract}"
-                </p>
-                <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '6px', fontSize: '0.72rem', color: 'var(--gold-mid)', fontWeight: 700 }}>
-                  🔒 {lang.startsWith('en') ? 'CONTRACT SEALED (IN FORCE UNTIL NEXT WEEK)' : 'CONTRATO SELLADO (EN VIGOR HASTA LA PRÓXIMA SEMANA)'}
-                </div>
-              </div>
-            ) : (
-              <div>
-                <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)', marginBottom: '12px', lineHeight: 1.4 }}>
-                  {lang.startsWith('en') 
-                    ? 'Define your non-negotiable commitment for this week. It will remain locked as a pledge of honor.' 
-                    : 'Define tu compromiso no negociable para esta semana. Quedará sellado como compromiso de honor.'}
-                </p>
-                <div style={{ display: 'flex', gap: '8px' }}>
-                  <input
-                    type="text"
-                    value={contractInput}
-                    onChange={e => setContractInput(e.target.value.slice(0, 80))}
-                    placeholder={lang.startsWith('en') ? 'I commit to completing my Deep Work sessions...' : 'Me comprometo a completar mis bloques de Deep Work...'}
-                    className="input-luxury"
-                    style={{ flex: 1, fontSize: '0.8rem', padding: '10px' }}
-                  />
-                  <button 
-                    onClick={() => {
-                      if (contractInput.trim()) {
-                        setCommitContract(contractInput.trim());
-                        setLastContractWeek(getISOWeek(new Date()));
-                      }
-                    }} 
-                    className="btn-gold" 
-                    style={{ padding: '0 16px', fontSize: '0.75rem', fontWeight: 900, border: 'none', cursor: 'pointer' }}
-                  >
-                    🔒 {lang.startsWith('en') ? 'LOCK' : 'SELLAR'}
-                  </button>
-                </div>
-                <div style={{ fontSize: '0.55rem', color: 'var(--white-dim)', textAlign: 'right', marginTop: '4px' }}>{contractInput.length}/80</div>
-              </div>
-            )}
-          </div>
+          )}
 
           {/* 📊 MATRIZ NEURONAL RETROSPECTIVA */}
           <div className="card" style={{ padding: '20px', marginBottom: '24px' }}>

@@ -4,7 +4,7 @@ import { VOICE } from '../data/voice.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 
 import { useRTGStore, selectStreak, selectExcellentDays } from '../store/useRTGStore.js';
-import { auth, loginWithGoogle, logout, syncLocalDataToCloud, getCloudData } from '../firebase.js';
+import { auth, logout, syncLocalDataToCloud, collectLocalRTGData } from '../firebase.js';
 import { onAuthStateChanged } from 'firebase/auth';
 
 export default function ConfigTab() {
@@ -85,7 +85,8 @@ export default function ConfigTab() {
 
   const handleSaveAffs = () => {
     setPrimingAffirmations(localAffs);
-    alert(lang.startsWith('es') ? 'Afirmaciones de identidad guardadas con éxito.' : 'Identity affirmations saved successfully.');
+    setAffSavedToast(true);
+    setTimeout(() => setAffSavedToast(false), 3000);
   };
 
   const handleSaveName = (newName) => {
@@ -98,6 +99,8 @@ export default function ConfigTab() {
 
   // ── ESTADOS DE SINCRONIZACIÓN SOBERANA ──
   const [isSyncing, setIsSyncing] = useState(false);
+  const [cloudToast, setCloudToast] = useState(null);
+  const [affSavedToast, setAffSavedToast] = useState(false);
   const [lastSyncDate, setLastSyncDate] = useState(() => {
     return localStorage.getItem('rtg_last_sync_firebase') || 'Nunca';
   });
@@ -203,26 +206,38 @@ export default function ConfigTab() {
               </div>
             </div>
 
+            {cloudToast && (
+              <div style={{
+                marginBottom: '12px',
+                padding: '10px 12px',
+                borderRadius: '10px',
+                fontSize: '0.66rem',
+                lineHeight: 1.45,
+                background: cloudToast.ok ? 'rgba(16,185,129,0.12)' : 'rgba(245,158,11,0.12)',
+                border: cloudToast.ok ? '1px solid rgba(16,185,129,0.35)' : '1px solid rgba(245,158,11,0.35)',
+                color: cloudToast.ok ? '#6EE7B7' : '#FCD34D',
+              }}>
+                {cloudToast.text}
+              </div>
+            )}
+
             <div style={{ display: 'flex', gap: '8px' }}>
               <button 
                 type="button" 
                 onClick={async () => {
                   try {
                     setIsSyncing(true);
-                    const dataToSync = {};
-                    for (let i = 0; i < localStorage.length; i++) {
-                      const key = localStorage.key(i);
-                      if (key && key.startsWith('rtg_')) {
-                        dataToSync[key] = localStorage.getItem(key);
-                      }
-                    }
-                    await syncLocalDataToCloud(currentUser.uid, dataToSync);
+                    setCloudToast(null);
+                    await syncLocalDataToCloud(currentUser.uid, collectLocalRTGData(), { silent: false });
                     const dateStr = new Date().toLocaleString(lang.startsWith('es') ? 'es-CO' : 'en-US');
                     localStorage.setItem('rtg_last_sync_firebase', dateStr);
                     setLastSyncDate(dateStr);
-                    alert(lang.startsWith('es') ? '¡Datos sincronizados a la nube ahora mismo!' : 'Data synced to the cloud right now!');
+                    setCloudToast({
+                      ok: true,
+                      text: lang.startsWith('es') ? '✓ Datos sincronizados en la nube correctamente.' : '✓ Data synced to cloud.',
+                    });
                   } catch (err) {
-                    alert('Error: ' + err.message);
+                    setCloudToast({ ok: false, text: err.message });
                   } finally {
                     setIsSyncing(false);
                   }
@@ -253,45 +268,12 @@ export default function ConfigTab() {
         ) : (
           <button 
             type="button" 
-            onClick={async () => {
-              try {
-                const user = await loginWithGoogle();
-                if (user) {
-                  const cloudData = await getCloudData(user.uid);
-                  if (cloudData) {
-                    const restore = confirm(lang.startsWith('es') 
-                      ? 'Encontramos una copia de seguridad en la nube para esta cuenta. ¿Deseas restaurarla y sobrescribir los datos locales actuales?' 
-                      : 'We found a cloud backup for this account. Do you want to restore it and overwrite current local data?');
-                    if (restore) {
-                      for (const key in cloudData) {
-                        localStorage.setItem(key, cloudData[key]);
-                      }
-                      window.location.reload();
-                      return;
-                    }
-                  }
-                  const dataToSync = {};
-                  for (let i = 0; i < localStorage.length; i++) {
-                    const key = localStorage.key(i);
-                    if (key && key.startsWith('rtg_')) {
-                      dataToSync[key] = localStorage.getItem(key);
-                    }
-                  }
-                  await syncLocalDataToCloud(user.uid, dataToSync);
-                  const dateStr = new Date().toLocaleString(lang.startsWith('es') ? 'es-CO' : 'en-US');
-                  localStorage.setItem('rtg_last_sync_firebase', dateStr);
-                  setLastSyncDate(dateStr);
-                  alert(lang.startsWith('es') ? '¡Autenticado y sincronizado con éxito!' : 'Successfully authenticated and synced!');
-                }
-              } catch (err) {
-                alert(err.message);
-              }
-            }}
+            onClick={() => window.dispatchEvent(new CustomEvent('rtg:open-auth'))}
             className="btn-gold card-glow"
             style={{ width: '100%', padding: '12px', fontSize: '0.72rem', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}
           >
             <Key size={14} />
-            <span>{lang.startsWith('es') ? 'VINCULAR CON CUENTA DE GOOGLE' : 'LINK WITH GOOGLE ACCOUNT'}</span>
+            <span>{lang.startsWith('es') ? 'INICIAR SESIÓN (GOOGLE O CORREO)' : 'SIGN IN (GOOGLE OR EMAIL)'}</span>
           </button>
         )}
       </div>
@@ -400,6 +382,22 @@ export default function ConfigTab() {
           >
             {lang.startsWith('es') ? 'GUARDAR DECLARACIONES' : 'SAVE DECLARATIONS'}
           </button>
+
+          {affSavedToast && (
+            <div style={{
+              marginTop: '6px',
+              padding: '8px 12px',
+              borderRadius: '10px',
+              fontSize: '0.66rem',
+              fontWeight: 700,
+              textAlign: 'center',
+              background: 'rgba(16,185,129,0.12)',
+              border: '1px solid rgba(16,185,129,0.35)',
+              color: '#6EE7B7',
+            }}>
+              {lang.startsWith('es') ? '✓ Declaraciones de identidad guardadas con éxito.' : '✓ Identity declarations saved.'}
+            </div>
+          )}
         </div>
       </div>
 
@@ -518,8 +516,8 @@ export default function ConfigTab() {
             onChange={e => setTheme(e.target.value)} 
             style={{ background: 'var(--black-void)', color: 'var(--white-soft)', border: '1px solid var(--black-border)', padding: '4px 8px', borderRadius: '6px', fontSize: '0.7rem', outline: 'none' }}
           >
-            <option value="dark">🌑 {lang.startsWith('es') ? 'Oscuro' : 'Dark'}</option>
-            <option value="light">☀️ {lang.startsWith('es') ? 'Claro' : 'Light'}</option>
+            <option value="dark">⚜️ Carbon & Gold</option>
+            <option value="light">☀️ {lang.startsWith('es') ? 'Blanco Soberano' : 'Sovereign White'}</option>
           </select>
         </div>
 

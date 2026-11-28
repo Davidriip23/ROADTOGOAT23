@@ -6,8 +6,9 @@ import { Moon, Sun, Headphones, Award, Save, Check, Volume2, VolumeX } from 'luc
 import { useRTGStore } from '../store/useRTGStore.js';
 import { t } from '../data/translations.js';
 import SleepCalculator from './SleepCalculator.jsx';
+import BiphasicSleepPanel from './BiphasicSleepPanel.jsx';
 
-export default function SubconscienteView({ lang }) {
+export default function SubconscienteView({ lang, hideHeader = false }) {
   const txt = t(lang, 'subconsciente');
   const [showInfo, setShowInfo] = useState(false);
   
@@ -127,19 +128,21 @@ export default function SubconscienteView({ lang }) {
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: '20px', paddingBottom: '30px' }}>
       
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', gap: '4px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
-          title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
-        >
-          {txt.title}
-        </h3>
-        <p style={{ fontSize: '0.55rem', color: 'var(--white-dim)', textAlign: 'center', margin: 0, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
-          {txt.subtitle}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', gap: '4px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '6px' }}
+            title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+          >
+            {txt.title}
+          </h3>
+          <p style={{ fontSize: '0.55rem', color: 'var(--white-dim)', textAlign: 'center', margin: 0, textTransform: 'uppercase', letterSpacing: '0.1em' }}>
+            {txt.subtitle}
+          </p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 
@@ -259,8 +262,9 @@ export default function SubconscienteView({ lang }) {
       </div>
 
 
-      {/* CIRCADIAN SLEEP CALCULATOR */}
+      {/* CIRCADIAN SLEEP CALCULATOR + PROTOCOLO SUEÑO BIFÁSICO */}
       <SleepCalculator lang={lang} />
+      <BiphasicSleepPanel lang={lang} />
 
       {/* BINAURAL BEATS PLAYER */}
       <div style={{

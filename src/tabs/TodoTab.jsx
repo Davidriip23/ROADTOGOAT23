@@ -49,6 +49,14 @@ export default function TodoTab() {
   const pending = todos.filter(t => !t.completed).length;
   const txt = t(lang, 'todo');
 
+  const [todoSub, setTodoSub] = useState('misiones');
+
+  const TODO_SUBTABS = [
+    { id: 'misiones', emoji: '⚔️', label: lang.startsWith('en') ? 'BATTLE ORDER' : 'ORDEN DE BATALLA', count: pending },
+    { id: 'inbox', emoji: '📥', label: lang.startsWith('en') ? 'GTD INBOX' : 'BANDEJA GTD', count: inboxTasks.length },
+    { id: 'friccion', emoji: '⏱️', label: lang.startsWith('en') ? 'FRICTION & DEEPWORK' : 'FRICCIÓN & DEEP WORK', count: null }
+  ];
+
   const handleAddInbox = (e) => {
     e.preventDefault();
     if (!inboxInput.trim()) return;
@@ -161,150 +169,49 @@ export default function TodoTab() {
         )}
       </div>
 
-      {/* ── 📥 BUZÓN DE VACIADO MENTAL (GTD QUICK INBOX) ── */}
+      {/* ⚜️ SUBTAB BAR MODULAR (Estilo Alquimia) */}
       <div 
-        id="misiones-inbox-section"
-        style={{
-          background: 'var(--black-card)',
-          border: '1px solid rgba(212,168,83,0.25)',
-          borderRadius: 'var(--radius-md)',
-          padding: '16px',
-          marginBottom: '20px',
-          boxShadow: '0 4px 20px rgba(0,0,0,0.35)'
+        id="todo-subtab-bar" 
+        className="subtab-container" 
+        style={{ 
+          display: 'flex', 
+          gap: '6px', 
+          overflowX: 'auto', 
+          paddingBottom: '8px', 
+          marginBottom: '20px', 
+          WebkitOverflowScrolling: 'touch' 
         }}
       >
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <Inbox size={16} color="var(--gold-mid)" />
-            <span style={{ fontSize: '0.62rem', fontWeight: 900, color: 'var(--gold-light)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
-              {lang.startsWith('en') ? 'Quick Brain Dump (GTD Inbox)' : 'Vaciado Mental Rápido (Inbox GTD)'}
-            </span>
-            {inboxTasks.length > 0 && (
+        {TODO_SUBTABS.map(t => (
+          <button 
+            key={t.id} 
+            id={`todo-subtab-${t.id}`}
+            onClick={() => setTodoSub(t.id)} 
+            className={`btn-tab ${todoSub === t.id ? 'active' : ''}`}
+            style={{ flex: '0 0 auto', minWidth: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+          >
+            <span>{t.emoji}</span>
+            <span>{t.label}</span>
+            {t.count > 0 && (
               <span style={{
-                background: 'rgba(212,168,83,0.15)',
-                border: '1px solid rgba(212,168,83,0.4)',
-                color: 'var(--gold-light)',
-                borderRadius: '99px',
-                padding: '1px 7px',
+                background: todoSub === t.id ? '#000' : 'rgba(212,168,83,0.3)',
+                color: todoSub === t.id ? 'var(--gold-light)' : '#fff',
                 fontSize: '0.55rem',
-                fontWeight: 900
+                padding: '1px 6px',
+                borderRadius: '10px',
+                fontWeight: 800
               }}>
-                {inboxTasks.length}
+                {t.count}
               </span>
             )}
-          </div>
-          <button 
-            type="button"
-            onClick={() => setShowInbox(!showInbox)}
-            style={{ background: 'none', border: 'none', color: 'var(--white-dim)', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '2px 4px' }}
-          >
-            {showInbox ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
           </button>
-        </div>
-
-        <form onSubmit={handleAddInbox} style={{ display: 'flex', gap: '8px' }}>
-          <input
-            type="text"
-            value={inboxInput}
-            onChange={e => setInboxInput(e.target.value)}
-            placeholder={lang.startsWith('en') ? 'Dump any idea, thought or pending item in 1 sec...' : 'Vuelca cualquier idea o pendiente antes de olvidarlo...'}
-            className="input-luxury"
-            style={{ flex: 1, fontSize: '0.75rem', padding: '8px 12px', height: '36px' }}
-          />
-          <button
-            type="submit"
-            className="btn-gold"
-            title={lang.startsWith('en') ? 'Quick capture' : 'Capturar al instante'}
-            style={{ padding: '0 14px', borderRadius: 'var(--radius-md)', fontSize: '0.68rem', fontWeight: 800, height: '36px', whiteSpace: 'nowrap' }}
-          >
-            ⚡ {lang.startsWith('en') ? 'DUMP' : 'VOLCAR'}
-          </button>
-        </form>
-
-        {showInbox && inboxTasks.length > 0 && (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--black-border)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.52rem', color: 'var(--white-dim)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
-              <span>{lang.startsWith('en') ? 'Captured Thoughts' : 'Pensamientos Volcados'}</span>
-              <span>{lang.startsWith('en') ? 'Clarify (< 2 Min Rule)' : 'Clarificar (Regla < 2 Min)'}</span>
-            </div>
-            {inboxTasks.map(item => (
-              <div 
-                key={item.id}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '10px',
-                  background: 'rgba(255,255,255,0.02)',
-                  border: '1px solid var(--black-border)',
-                  borderRadius: 'var(--radius-sm)',
-                  padding: '8px 12px'
-                }}
-              >
-                <span style={{ fontSize: '0.78rem', color: 'var(--white-soft)', flex: 1, wordBreak: 'break-word' }}>
-                  {item.text}
-                </span>
-
-                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-                  <button
-                    type="button"
-                    onClick={() => resolveInboxTask(item.id)}
-                    title={lang.startsWith('en') ? '< 2 Min Rule: Done immediately!' : 'Regla < 2 min: ¡Resuelto en el acto!'}
-                    style={{
-                      background: 'rgba(16,185,129,0.12)',
-                      border: '1px solid rgba(16,185,129,0.3)',
-                      color: '#10B981',
-                      borderRadius: 'var(--radius-sm)',
-                      padding: '4px 7px',
-                      fontSize: '0.52rem',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '3px'
-                    }}
-                  >
-                    <Check size={11} />
-                    {lang.startsWith('en') ? '<2 MIN' : '<2 MIN'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => convertInboxToMission(item.id)}
-                    title={lang.startsWith('en') ? 'Convert to tactical mission' : 'Convertir a misión táctica'}
-                    style={{
-                      background: 'rgba(212,168,83,0.1)',
-                      border: '1px solid rgba(212,168,83,0.3)',
-                      color: 'var(--gold-mid)',
-                      borderRadius: 'var(--radius-sm)',
-                      padding: '4px 7px',
-                      fontSize: '0.52rem',
-                      fontWeight: 800,
-                      cursor: 'pointer',
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '3px'
-                    }}
-                  >
-                    <ArrowRight size={11} />
-                    {lang.startsWith('en') ? 'MISSION' : 'MISIÓN'}
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => removeInboxTask(item.id)}
-                    style={{ background: 'none', border: 'none', color: 'var(--red-alert)', opacity: 0.6, cursor: 'pointer', padding: '3px' }}
-                  >
-                    <Trash2 size={13} />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
+        ))}
       </div>
 
-      <form onSubmit={handleAdd} style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
+      {/* ─── 1. SUBTAB: ORDEN DE BATALLA (MISIONES ACTIVAS) ─── */}
+      {todoSub === 'misiones' && (
+        <div id="todo-view-misiones" className="animate-fadeIn">
+          <form onSubmit={handleAdd} style={{ display: 'flex', flexDirection: 'column', gap: '10px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', gap: '10px' }}>
           <input
             type="text" value={newTodo}
@@ -318,7 +225,7 @@ export default function TodoTab() {
           </button>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '10px' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
             <label className="label" style={{ color: 'var(--white-dim)', fontSize: '0.6rem' }}>{txt.deadline || 'FECHA LÍMITE:'}</label>
             <input
               type="date"
@@ -421,18 +328,19 @@ export default function TodoTab() {
             type="button"
             onClick={() => setFiltroCuadrante(filtroCuadrante === q.id ? 'todos' : q.id)}
             style={{
-              padding: '4px 10px',
+              padding: '5px 10px',
               borderRadius: '99px',
               border: `1px solid ${filtroCuadrante === q.id ? q.color : 'var(--black-border)'}`,
               background: filtroCuadrante === q.id ? `${q.color}22` : 'transparent',
               color: filtroCuadrante === q.id ? q.color : 'var(--white-dim)',
-              fontSize: '0.58rem',
+              fontSize: '0.6rem',
               fontWeight: 700,
               cursor: 'pointer',
-              whiteSpace: 'nowrap'
+              whiteSpace: 'nowrap',
+              flexShrink: 0
             }}
           >
-            {q.accion} ({q.label.split(',')[0].split('+')[0].trim()})
+            {q.accion}
           </button>
         ))}
       </div>
@@ -678,12 +586,163 @@ export default function TodoTab() {
           </div>
         )})}
       </div>
+        </div>
+      )}
 
-      <div className="divider-gold" style={{ margin: '40px auto 30px' }} />
-      
-      <div style={{ margin: '0 -16px' }}>
-        <FriccionTab lang={lang} />
+      {/* ─── 2. SUBTAB: BANDEJA GTD (INBOX VACIADO MENTAL) ─── */}
+      {todoSub === 'inbox' && (
+        <div id="todo-view-inbox" className="animate-fadeIn">
+          {/* ── 📥 BUZÓN DE VACIADO MENTAL (GTD QUICK INBOX) ── */}
+      <div 
+        id="misiones-inbox-section"
+        style={{
+          background: 'var(--black-card)',
+          border: '1px solid rgba(212,168,83,0.25)',
+          borderRadius: 'var(--radius-md)',
+          padding: '16px',
+          marginBottom: '20px',
+          boxShadow: '0 4px 20px rgba(0,0,0,0.35)'
+        }}
+      >
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+            <Inbox size={16} color="var(--gold-mid)" />
+            <span style={{ fontSize: '0.62rem', fontWeight: 900, color: 'var(--gold-light)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+              {lang.startsWith('en') ? 'Quick Brain Dump (GTD Inbox)' : 'Vaciado Mental Rápido (Inbox GTD)'}
+            </span>
+            {inboxTasks.length > 0 && (
+              <span style={{
+                background: 'rgba(212,168,83,0.15)',
+                border: '1px solid rgba(212,168,83,0.4)',
+                color: 'var(--gold-light)',
+                borderRadius: '99px',
+                padding: '1px 7px',
+                fontSize: '0.55rem',
+                fontWeight: 900
+              }}>
+                {inboxTasks.length}
+              </span>
+            )}
+          </div>
+          <button 
+            type="button"
+            onClick={() => setShowInbox(!showInbox)}
+            style={{ background: 'none', border: 'none', color: 'var(--white-dim)', cursor: 'pointer', display: 'flex', alignItems: 'center', padding: '2px 4px' }}
+          >
+            {showInbox ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+          </button>
+        </div>
+
+        <form onSubmit={handleAddInbox} style={{ display: 'flex', gap: '8px' }}>
+          <input
+            type="text"
+            value={inboxInput}
+            onChange={e => setInboxInput(e.target.value)}
+            placeholder={lang.startsWith('en') ? 'Capture idea or task...' : 'Anota tu idea o pendiente...'}
+            className="input-luxury"
+            style={{ flex: 1, fontSize: '0.75rem', padding: '8px 12px', height: '38px' }}
+          />
+          <button
+            type="submit"
+            className="btn-gold"
+            title={lang.startsWith('en') ? 'Quick capture' : 'Capturar al instante'}
+            style={{ padding: '0 14px', borderRadius: 'var(--radius-md)', fontSize: '0.68rem', fontWeight: 800, height: '36px', whiteSpace: 'nowrap' }}
+          >
+            ⚡ {lang.startsWith('en') ? 'DUMP' : 'VOLCAR'}
+          </button>
+        </form>
+
+        {showInbox && inboxTasks.length > 0 && (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', marginTop: '14px', paddingTop: '12px', borderTop: '1px dashed var(--black-border)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.52rem', color: 'var(--white-dim)', letterSpacing: '0.05em', textTransform: 'uppercase' }}>
+              <span>{lang.startsWith('en') ? 'Captured Thoughts' : 'Pensamientos Volcados'}</span>
+              <span>{lang.startsWith('en') ? 'Clarify (< 2 Min Rule)' : 'Clarificar (Regla < 2 Min)'}</span>
+            </div>
+            {inboxTasks.map(item => (
+              <div 
+                key={item.id}
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: '10px',
+                  background: 'rgba(255,255,255,0.02)',
+                  border: '1px solid var(--black-border)',
+                  borderRadius: 'var(--radius-sm)',
+                  padding: '8px 12px'
+                }}
+              >
+                <span style={{ fontSize: '0.78rem', color: 'var(--white-soft)', flex: 1, wordBreak: 'break-word' }}>
+                  {item.text}
+                </span>
+
+                <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+                  <button
+                    type="button"
+                    onClick={() => resolveInboxTask(item.id)}
+                    title={lang.startsWith('en') ? '< 2 Min Rule: Done immediately!' : 'Regla < 2 min: ¡Resuelto en el acto!'}
+                    style={{
+                      background: 'rgba(16,185,129,0.12)',
+                      border: '1px solid rgba(16,185,129,0.3)',
+                      color: '#10B981',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '4px 7px',
+                      fontSize: '0.52rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '3px'
+                    }}
+                  >
+                    <Check size={11} />
+                    {lang.startsWith('en') ? '<2 MIN' : '<2 MIN'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => convertInboxToMission(item.id)}
+                    title={lang.startsWith('en') ? 'Convert to tactical mission' : 'Convertir a misión táctica'}
+                    style={{
+                      background: 'rgba(212,168,83,0.1)',
+                      border: '1px solid rgba(212,168,83,0.3)',
+                      color: 'var(--gold-mid)',
+                      borderRadius: 'var(--radius-sm)',
+                      padding: '4px 7px',
+                      fontSize: '0.52rem',
+                      fontWeight: 800,
+                      cursor: 'pointer',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '3px'
+                    }}
+                  >
+                    <ArrowRight size={11} />
+                    {lang.startsWith('en') ? 'MISSION' : 'MISIÓN'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => removeInboxTask(item.id)}
+                    style={{ background: 'none', border: 'none', color: 'var(--red-alert)', opacity: 0.6, cursor: 'pointer', padding: '3px' }}
+                  >
+                    <Trash2 size={13} />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
+        </div>
+      )}
+
+      {/* ─── 3. SUBTAB: MOTOR DE FRICCIÓN & DEEP WORK ─── */}
+      {todoSub === 'friccion' && (
+        <div id="todo-view-friccion" className="animate-fadeIn" style={{ margin: '0 -16px' }}>
+          <FriccionTab lang={lang} />
+        </div>
+      )}
     </div>
   );
 }

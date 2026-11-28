@@ -5,6 +5,7 @@ import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { Zap, Play, Check, X, RotateCcw, Edit3, Calendar, Shield, Activity, Flame, Wind, Timer } from 'lucide-react';
 import { useRTGStore } from '../store/useRTGStore.js';
 import { saveMatrizEntry } from '../utils/wellbeingDetector.js';
+import { startAcousticShield, stopAcousticShield, playBreathPhaseCue } from '../utils/binauralAudio.js';
 
 const BLOCK_LABELS_ES = {
   no_se_como: 'No sé cómo empezar',
@@ -41,7 +42,20 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'Soy digno de mi grandeza. Confío en mi capacidad para aprender, ejecutar y vencer.',
     affirmation_en: 'I am worthy of my greatness. I trust my ability to learn, execute, and conquer.',
     decree: 'Transmuto el síndrome del impostor en autoridad soberana. Asumo mi poder y actúo.',
-    decree_en: 'I transmute impostor syndrome into sovereign authority. I claim my power and act.'
+    decree_en: 'I transmute impostor syndrome into sovereign authority. I claim my power and act.',
+    breathConfig: {
+      techName: 'Respiración Ósea de Enraizamiento (4-4-6-2)',
+      techName_en: 'Grounding Bone Breathing (4-4-6-2)',
+      techDesc: 'Absorbe energía hacia tus huesos y médula (Gu Sui Xi) y descarga el miedo en la tierra.',
+      techDesc_en: 'Draw energy into your bones and marrow (Gu Sui Xi) and discharge fear into the earth.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 4, scale: 1.3, label: '🦴 INHALA HACIA TUS HUESOS Y RAÍZ (4s)...', label_en: '🦴 INHALE INTO BONES & ROOT (4s)...' },
+        { type: 'hold', duration: 4, scale: 1.38, label: '🪨 RETÉN: DENSIFICA TU MÉDULA (4s)...', label_en: '🪨 HOLD: DENSIFY YOUR MARROW (4s)...' },
+        { type: 'exhale', duration: 6, scale: 0.82, label: '🌱 EXHALA: DISUELVE EL MIEDO EN LA TIERRA (6s)...', label_en: '🌱 EXHALE: DISSOLVE FEAR INTO EARTH (6s)...' },
+        { type: 'holdEmpty', duration: 2, scale: 0.82, label: '⚓ VACÍO FIRME: PESO INAMOVIBLE (2s)...', label_en: '⚓ FIRM EMPTY: UNSHAKABLE WEIGHT (2s)...' }
+      ]
+    }
   },
   {
     id: 'culpa',
@@ -59,7 +73,19 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'Me perdono completamente. Mi energía creativa fluye sin restricción.',
     affirmation_en: 'I forgive myself completely. My creative energy flows without restriction.',
     decree: 'Me libero del peso de mis errores pasados. Mi poder creativo se activa en este segundo.',
-    decree_en: 'I free myself from the weight of my past mistakes. My creative power activates in this second.'
+    decree_en: 'I free myself from the weight of my past mistakes. My creative power activates in this second.',
+    breathConfig: {
+      techName: 'Flujo de Ola Continua (4-2-6)',
+      techName_en: 'Continuous Wave Flow (4-2-6)',
+      techDesc: 'Respiración pélvica circular como una ola para disolver la rigidez de la culpa.',
+      techDesc_en: 'Circular pelvic wave breathing to dissolve the rigidity of guilt.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 4, scale: 1.35, label: '🌊 INHALA FLUIDO EN EL BAJO ABDOMEN (4s)...', label_en: '🌊 INHALE FLUIDLY INTO LOWER BELLY (4s)...' },
+        { type: 'hold', duration: 2, scale: 1.4, label: '💧 SUSPENDE SUAVE EN LA CRESTA (2s)...', label_en: '💧 SOFTLY SUSPEND AT WAVE CREST (2s)...' },
+        { type: 'exhale', duration: 6, scale: 0.85, label: '🌊 EXHALA SOLTANDO TODA CULPA (6s)...', label_en: '🌊 EXHALE RELEASING ALL GUILT (6s)...' }
+      ]
+    }
   },
   {
     id: 'verguenza',
@@ -77,7 +103,19 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'Acepto mi totalidad. Mi poder personal arde con fuerza imparable.',
     affirmation_en: 'I accept my wholeness. My personal power burns with unstoppable strength.',
     decree: 'El juicio ajeno no tiene poder sobre mí. Actúo con valentía y determino mi estándar.',
-    decree_en: 'The judgment of others has no power over me. I act with courage and determine my standard.'
+    decree_en: 'The judgment of others has no power over me. I act with courage and determine my standard.',
+    breathConfig: {
+      techName: 'Fuelle de Fuego Solar (2-4-2)',
+      techName_en: 'Solar Fire Bellows (2-4-2)',
+      techDesc: 'Compresión térmica en el plexo solar para encender voluntad y quemar la vergüenza.',
+      techDesc_en: 'Thermal solar-plexus compression to ignite willpower and burn shame.',
+      cycles: 4,
+      phases: [
+        { type: 'inhale', duration: 2, scale: 1.35, label: '🔥 INHALA POTENTE AL PLEXO SOLAR (2s)...', label_en: '🔥 POWERFUL INHALE TO SOLAR PLEXUS (2s)...' },
+        { type: 'hold', duration: 4, scale: 1.45, label: '⚡ COMPRIME EL CORE: ENCIENDE TU FUEGO (4s)...', label_en: '⚡ COMPRESS CORE: IGNITE YOUR FIRE (4s)...' },
+        { type: 'exhale', duration: 2, scale: 0.8, label: '💥 EXHALA INCINERANDO EL PERFECCIONISMO (2s)...', label_en: '💥 EXHALE BURNING PERFECTIONISM (2s)...' }
+      ]
+    }
   },
   {
     id: 'dolor',
@@ -95,7 +133,20 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'El amor que di y recibí me fortalece. Mi corazón está abierto y es invencible.',
     affirmation_en: 'The love I gave and received strengthens me. My heart is open and invincible.',
     decree: 'El dolor es combustible para mi resiliencia. Mi voluntad es inquebrantable y firme.',
-    decree_en: 'Pain is fuel for my resilience. My will is unwavering and firm.'
+    decree_en: 'Pain is fuel for my resilience. My will is unwavering and firm.',
+    breathConfig: {
+      techName: 'Suspiro Fisiológico Cardíaco (2-1-1-6)',
+      techName_en: 'Cardiac Physiological Sigh (2-1-1-6)',
+      techDesc: 'Doble inhalación alveolar y suspiro largo para descomprimir el pecho y el burnout.',
+      techDesc_en: 'Double alveolar inhale and long sigh to decompress chest tightness and burnout.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale1', duration: 2, scale: 1.25, label: '💚 INHALA PROFUNDO ABRIENDO EL PECHO (1/2)...', label_en: '💚 DEEP INHALE OPENING CHEST (1/2)...' },
+        { type: 'inhale2', duration: 1, scale: 1.45, label: '👃🏼 ¡SNIFF RÁPIDO EXTRA AL TOPE (2/2)!', label_en: '👃🏼 QUICK EXTRA SNIFF TO TOP (2/2)!' },
+        { type: 'hold', duration: 1, scale: 1.45, label: '🫀 SIENTE EL LATIDO Y ABRE EL CORAZÓN...', label_en: '🫀 FEEL YOUR HEARTBEAT & OPEN CHEST...' },
+        { type: 'exhale', duration: 6, scale: 0.8, label: '🕊️ EXHALA EN SUSPIRO LARGO SOLTANDO CARGA (6s)...', label_en: '🕊️ LONG SIGH EXHALE RELEASING BURNOUT (6s)...' }
+      ]
+    }
   },
   {
     id: 'mentiras',
@@ -113,7 +164,19 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'Mi verdad es mi poder. Hablo, actúo y vivo con integridad absoluta.',
     affirmation_en: 'My truth is my power. I speak, act, and live with absolute integrity.',
     decree: 'Vivo en radical honestidad. Rompo las excusas y mi palabra es ley.',
-    decree_en: 'I live in radical honesty. I break excuses and my word is law.'
+    decree_en: 'I live in radical honesty. I break excuses and my word is law.',
+    breathConfig: {
+      techName: 'Aliento Oceánico Ujjayi & Vibración HAM (4-4-8)',
+      techName_en: 'Oceanic Ujjayi & HAM Vibration (4-4-8)',
+      techDesc: 'Fricción suave en la glotis al exhalar 8s para estimular el nervio vago y romper excusas.',
+      techDesc_en: 'Gentle glottic friction over an 8s exhale to stimulate vagal tone and shatter excuses.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 4, scale: 1.3, label: '🔵 INHALA ABRIENDO LA GARGANTA (4s)...', label_en: '🔵 INHALE OPENING THROAT (4s)...' },
+        { type: 'hold', duration: 4, scale: 1.38, label: '🔒 RETÉN ALINEANDO CUELLO Y VERDAD (4s)...', label_en: '🔒 HOLD ALIGNING NECK & TRUTH (4s)...' },
+        { type: 'exhale', duration: 8, scale: 0.8, label: '🗣️ EXHALA UJJAYI VIBRANDO "HAM" (8s)...', label_en: '🗣️ EXHALE UJJAYI VIBRATING "HAM" (8s)...' }
+      ]
+    }
   },
   {
     id: 'ilusion',
@@ -131,7 +194,19 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'Todo está conectado. Mi intuición ve más allá de lo visible.',
     affirmation_en: 'Everything is connected. My intuition sees beyond the visible.',
     decree: 'La claridad inunda mi mente. Sé exactamente cuál es mi siguiente micro-paso.',
-    decree_en: 'Clarity floods my mind. I know exactly what my next micro-step is.'
+    decree_en: 'Clarity floods my mind. I know exactly what my next micro-step is.',
+    breathConfig: {
+      techName: 'Tríada Pineal Equilátera (5-5-5)',
+      techName_en: 'Equilateral Pineal Triad (5-5-5)',
+      techDesc: 'Simetría 5-5-5 en el entrecejo con zumbido craneal para despejar la niebla mental.',
+      techDesc_en: '5-5-5 brow symmetry with cranial humming to clear brain fog.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 5, scale: 1.35, label: '👁️ INHALA DIRIGIENDO EL FOCO AL ENTRECEJO (5s)...', label_en: '👁️ INHALE FOCUSING ON THIRD EYE (5s)...' },
+        { type: 'hold', duration: 5, scale: 1.4, label: '🟣 RETÉN EN QUIETUD EN EL CENTRO PINEAL (5s)...', label_en: '🟣 HOLD IN STILLNESS AT PINEAL CENTER (5s)...' },
+        { type: 'exhale', duration: 5, scale: 0.82, label: '🐝 EXHALA EN ZUMBIDO ("MMMM") DESPEJANDO NIEBLA (5s)...', label_en: '🐝 EXHALE HUMMING ("MMMM") CLEARING FOG (5s)...' }
+      ]
+    }
   },
   {
     id: 'apego',
@@ -149,7 +224,20 @@ const SOMATIC_BLOCKAGES = [
     affirmation: 'Soy dueño de mis impulsos. Encuentro la paz en la quietud y actúo con sobriedad absoluta.',
     affirmation_en: 'I own my impulses. I find peace in stillness and act with absolute sobriety.',
     decree: 'Transmuto la urgencia de escape en presencia inquebrantable. Elijo mi imperio sobre la anestesia temporal.',
-    decree_en: 'I transmute the urge to escape into unwavering presence. I choose my empire over temporary anesthesia.'
+    decree_en: 'I transmute the urge to escape into unwavering presence. I choose my empire over temporary anesthesia.',
+    breathConfig: {
+      techName: 'Expansión Coronaria & Vacío de Desapego (6-4-6-4)',
+      techName_en: 'Crown Expansion & Detachment Hold (6-4-6-4)',
+      techDesc: 'Eleva el aliento a la coronilla y entrena la apnea en vacío para disolver el apego al impulso.',
+      techDesc_en: 'Raise breath to crown and hold empty to dissolve impulse attachment.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 6, scale: 1.4, label: '👑 INHALA ELEVANDO ENERGÍA A LA CORONILLA (6s)...', label_en: '👑 INHALE RAISING ENERGY TO CROWN (6s)...' },
+        { type: 'hold', duration: 4, scale: 1.45, label: '✨ RETÉN IRRADIANDO CLARIDAD SOBRIA (4s)...', label_en: '✨ HOLD RADIATING SOBER CLARITY (4s)...' },
+        { type: 'exhale', duration: 6, scale: 0.82, label: '🌌 EXHALA SOLTANDO EL IMPULSO DE ESCAPE (6s)...', label_en: '🌌 EXHALE RELEASING THE ESCAPE URGE (6s)...' },
+        { type: 'holdEmpty', duration: 4, scale: 0.78, label: '🕊️ VACÍO PURO: SOSTÉN SIN CEDER AL CONFORT (4s)...', label_en: '🕊️ PURE EMPTY: HOLD WITHOUT YIELDING (4s)...' }
+      ]
+    }
   }
 ];
 
@@ -187,17 +275,14 @@ export default function FriccionTab({ lang }) {
   const [somaticStep, setSomaticStep] = useState(1); // 1: Choose, 1.5: IFS Parts, 2: Breathe (Huberman), 3: Decree
   const [selectedSomaticEmotion, setSelectedSomaticEmotion] = useState(null);
   const [somaticPartFear, setSomaticPartFear] = useState(''); // Opción seleccionada en IFS
-  const [somaticBreathPhase, setSomaticBreathPhase] = useState('idle'); // idle, inhale1, inhale2, hold, exhale, complete
+  const [somaticBreathPhase, setSomaticBreathPhase] = useState('idle'); // idle, phase.type, complete
+  const [somaticPhaseIndex, setSomaticPhaseIndex] = useState(0);
   const [somaticBreathTimer, setSomaticBreathTimer] = useState(0);
   const [somaticCycles, setSomaticCycles] = useState(0);
   const [taskCalibrated, setTaskCalibrated] = useState(null); // { taskId, emotionId }
 
   const timerIntervalRef = useRef(null);
   const audioRef = useRef(null);
-  const somaticAudioCtxRef = useRef(null);
-  const somaticOscRef = useRef(null);
-  const somaticGainRef = useRef(null);
-  const somaticNoiseSourceRef = useRef(null);
 
   useEffect(() => {
     if (somaticTargetTaskId) {
@@ -238,140 +323,71 @@ export default function FriccionTab({ lang }) {
     return () => clearInterval(timerIntervalRef.current);
   }, [timerRunning]);
 
-  // Breathing logic for Huberman's Physiological Sigh
-  // Cycle: Inhale1 (2s) -> Inhale2/Sniff (1s) -> Hold (1s) -> Exhale (5s)
-  useEffect(() => {
-    if (somaticBreathPhase === 'idle' || somaticBreathPhase === 'complete') return;
+  const currentSomaticConfig = selectedSomaticEmotion?.breathConfig || null;
+  const currentSomaticPhaseObj = currentSomaticConfig?.phases?.[somaticPhaseIndex] || null;
+  const totalSomaticCycles = currentSomaticConfig?.cycles || 3;
 
-    const interval = setInterval(() => {
-      setSomaticBreathTimer((prev) => {
-        if (prev <= 1) {
-          if (somaticBreathPhase === 'inhale1') {
-            setSomaticBreathPhase('inhale2');
-            return 1; // 1s extra quick inhale
-          } else if (somaticBreathPhase === 'inhale2') {
-            setSomaticBreathPhase('hold');
-            return 1; // 1s hold
-          } else if (somaticBreathPhase === 'hold') {
-            setSomaticBreathPhase('exhale');
-            return 5; // 5s extended exhale
-          } else if (somaticBreathPhase === 'exhale') {
-            setSomaticCycles((c) => {
-              const nextCycles = c + 1;
-              if (nextCycles >= 3) {
-                setSomaticBreathPhase('complete');
-                stopSomaticFrequency();
-                return nextCycles;
-              } else {
-                setSomaticBreathPhase('inhale1');
-                return nextCycles;
-              }
-            });
-            return 2; // 2s deep inhale for next cycle
-          }
+  // Dynamic breathing engine tailored per Chakra/blockage
+  useEffect(() => {
+    if (somaticBreathPhase === 'idle' || somaticBreathPhase === 'complete' || !currentSomaticConfig) return;
+    const phases = currentSomaticConfig.phases;
+
+    const timer = setTimeout(() => {
+      if (somaticBreathTimer > 1) {
+        setSomaticBreathTimer(somaticBreathTimer - 1);
+        return;
+      }
+
+      const nextIdx = somaticPhaseIndex + 1;
+      if (nextIdx < phases.length) {
+        setSomaticPhaseIndex(nextIdx);
+        setSomaticBreathPhase(phases[nextIdx].type);
+        setSomaticBreathTimer(phases[nextIdx].duration);
+      } else {
+        const nextCycle = somaticCycles + 1;
+        if (nextCycle >= totalSomaticCycles) {
+          setSomaticBreathPhase('complete');
+          stopSomaticFrequency();
+        } else {
+          setSomaticCycles(nextCycle);
+          setSomaticPhaseIndex(0);
+          setSomaticBreathPhase(phases[0].type);
+          setSomaticBreathTimer(phases[0].duration);
         }
-        return prev - 1;
-      });
+      }
     }, 1000);
 
-    return () => clearInterval(interval);
+    return () => clearTimeout(timer);
+  }, [somaticBreathPhase, somaticPhaseIndex, somaticBreathTimer, somaticCycles, currentSomaticConfig, totalSomaticCycles]);
+
+  useEffect(() => {
+    if (somaticBreathPhase !== 'idle' && somaticBreathPhase !== 'complete') {
+      playBreathPhaseCue(somaticBreathPhase, true);
+    }
   }, [somaticBreathPhase]);
 
+  const startSomaticBreathing = () => {
+    if (!currentSomaticConfig?.phases?.length) return;
+    const firstPhase = currentSomaticConfig.phases[0];
+    setSomaticPhaseIndex(0);
+    setSomaticCycles(0);
+    setSomaticBreathPhase(firstPhase.type);
+    setSomaticBreathTimer(firstPhase.duration);
+  };
+
   const startSomaticFrequency = (freq, emotionId) => {
-    try {
-      if (!somaticAudioCtxRef.current) {
-        somaticAudioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const ctx = somaticAudioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume();
-      stopSomaticFrequency();
-
-      // Binaural Beat Frequency configuration
-      // Alpha waves (10 Hz) for Focus/Task execution, Theta waves (6 Hz) for Emotional Release/Anxiety
-      const isReleaseChakra = ['miedo', 'culpa', 'verguenza', 'dolor', 'apego'].includes(emotionId);
-      const beatFreq = isReleaseChakra ? 6 : 10; 
-
-      const oscLeft = ctx.createOscillator();
-      const oscRight = ctx.createOscillator();
-      const pannerLeft = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const pannerRight = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const binauralGain = ctx.createGain();
-      
-      binauralGain.gain.setValueAtTime(0.035, ctx.currentTime); // gentle binaural volume
-
-      if (pannerLeft && pannerRight) {
-        pannerLeft.pan.value = -1;
-        pannerRight.pan.value = 1;
-        
-        oscLeft.connect(pannerLeft);
-        pannerLeft.connect(binauralGain);
-        
-        oscRight.connect(pannerRight);
-        pannerRight.connect(binauralGain);
-      } else {
-        oscLeft.connect(binauralGain);
-        oscRight.connect(binauralGain);
-      }
-      
-      oscLeft.type = 'sine';
-      oscLeft.frequency.value = freq - (beatFreq / 2);
-      
-      oscRight.type = 'sine';
-      oscRight.frequency.value = freq + (beatFreq / 2);
-
-      binauralGain.connect(ctx.destination);
-      oscLeft.start();
-      oscRight.start();
-      
-      somaticOscRef.current = [oscLeft, oscRight];
-
-      // Luxury Brown Noise Synthesis
-      const bufferSize = 10 * ctx.sampleRate;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const output = noiseBuffer.getChannelData(0);
-      let lastOut = 0.0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        output[i] = (lastOut + (0.02 * white)) / 1.02;
-        lastOut = output[i];
-        output[i] *= 3.5; // compensation gain
-      }
-      
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = noiseBuffer;
-      noiseSource.loop = true;
-      
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.012, ctx.currentTime); // soft background brown noise
-      
-      noiseSource.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
-      noiseSource.start();
-      
-      somaticGainRef.current = [binauralGain, noiseGain];
-      somaticNoiseSourceRef.current = noiseSource;
-
-    } catch (e) {
-      console.warn("Somatic audio failed:", e);
-    }
+    const isReleaseChakra = ['miedo', 'culpa', 'verguenza', 'dolor', 'apego'].includes(emotionId);
+    startAcousticShield({
+      baseFreq: freq,
+      beatFreq: isReleaseChakra ? 6 : 10,
+      brownNoise: true,
+      binauralVolume: 0.035,
+      noiseVolume: 0.012
+    });
   };
 
   const stopSomaticFrequency = () => {
-    if (somaticOscRef.current) {
-      if (Array.isArray(somaticOscRef.current)) {
-        somaticOscRef.current.forEach(osc => {
-          try { osc.stop(); } catch (e) {}
-        });
-      }
-      somaticOscRef.current = null;
-    }
-    if (somaticNoiseSourceRef.current) {
-      try {
-        somaticNoiseSourceRef.current.stop();
-      } catch (e) {}
-      somaticNoiseSourceRef.current = null;
-    }
-    somaticGainRef.current = null;
+    stopAcousticShield();
   };
 
   const startTimer = () => {
@@ -542,6 +558,7 @@ export default function FriccionTab({ lang }) {
   const handleStartResonance = () => {
     setSomaticStep(2);
     setSomaticBreathPhase('idle');
+    setSomaticPhaseIndex(0);
     setSomaticCycles(0);
     setSomaticBreathTimer(0);
     startSomaticFrequency(selectedSomaticEmotion.frequency, selectedSomaticEmotion.id);
@@ -1019,7 +1036,7 @@ export default function FriccionTab({ lang }) {
       {/* SOMATIC TRANSMUTATION CHAMBER MODAL */}
       {isSomaticOpen && (
         <div className="modal-overlay" style={{ zIndex: 99995 }} onClick={(e) => {
-          if (e.target === e.currentTarget && somaticBreathPhase === 'idle') {
+          if (e.target === e.currentTarget && (somaticBreathPhase === 'idle' || somaticBreathPhase === 'complete')) {
             stopSomaticFrequency();
             setIsSomaticOpen(false);
           }
@@ -1034,7 +1051,7 @@ export default function FriccionTab({ lang }) {
                   {activeLang.startsWith('en') ? 'Transmutation Chamber' : 'Cámara de Transmutación'}
                 </span>
               </div>
-              {somaticBreathPhase === 'idle' && (
+              {(somaticBreathPhase === 'idle' || somaticBreathPhase === 'complete') && (
                 <button 
                   onClick={() => {
                     stopSomaticFrequency();
@@ -1229,9 +1246,20 @@ export default function FriccionTab({ lang }) {
 
                 {/* Breathing Orb */}
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', width: '100%', marginBottom: '24px' }}>
+                  {currentSomaticConfig && (
+                    <div style={{ marginBottom: '14px', textAlign: 'center', maxWidth: '380px' }}>
+                      <span style={{ fontSize: '0.6rem', fontWeight: 900, color: selectedSomaticEmotion.color, letterSpacing: '0.08em', textTransform: 'uppercase', display: 'block', marginBottom: '3px' }}>
+                        {activeLang.startsWith('en') ? currentSomaticConfig.techName_en : currentSomaticConfig.techName}
+                      </span>
+                      <p style={{ fontSize: '0.7rem', color: 'var(--white-dim)', margin: 0, lineHeight: 1.4 }}>
+                        {activeLang.startsWith('en') ? currentSomaticConfig.techDesc_en : currentSomaticConfig.techDesc}
+                      </p>
+                    </div>
+                  )}
+
                   {somaticBreathPhase === 'idle' ? (
                     <button
-                      onClick={() => setSomaticBreathPhase('inhale1')}
+                      onClick={startSomaticBreathing}
                       className="btn-gold"
                       style={{
                         padding: '12px 28px',
@@ -1251,7 +1279,7 @@ export default function FriccionTab({ lang }) {
                         e.currentTarget.style.color = selectedSomaticEmotion.color;
                       }}
                     >
-                      {activeLang.startsWith('en') ? '💨 START PHYSIOLOGICAL SIGH' : '💨 INICIAR SUSPIRO FISIOLÓGICO'}
+                      {activeLang.startsWith('en') ? `💨 START BREATHWORK (${totalSomaticCycles} CYCLES)` : `💨 INICIAR RESPIRACIÓN (${totalSomaticCycles} CICLOS)`}
                     </button>
                   ) : (
                     <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
@@ -1267,21 +1295,17 @@ export default function FriccionTab({ lang }) {
                         alignItems: 'center',
                         justifyContent: 'center',
                         marginBottom: '20px',
-                        transform: somaticBreathPhase === 'inhale1'
-                          ? 'scale(1.25)'
-                          : somaticBreathPhase === 'inhale2'
-                            ? 'scale(1.45)'
-                            : somaticBreathPhase === 'hold'
-                              ? 'scale(1.45)'
-                              : 'scale(0.8)',
-                        opacity: somaticBreathPhase === 'hold' ? 1 : 0.85,
-                        transition: 'transform 4s ease-in-out, opacity 0.5s ease'
+                        transform: somaticBreathPhase === 'complete' ? 'scale(1)' : `scale(${currentSomaticPhaseObj?.scale || 1})`,
+                        opacity: somaticBreathPhase === 'hold' || somaticBreathPhase === 'holdEmpty' ? 1 : 0.85,
+                        transition: `transform ${Math.max(1, currentSomaticPhaseObj?.duration || 2)}s ease-in-out, opacity 0.4s ease`
                       }}>
                         <span style={{ fontSize: '2rem', fontWeight: 900, fontFamily: 'var(--font-mono)', color: 'var(--white-soft)' }}>
-                          {somaticBreathTimer}
+                          {somaticBreathPhase === 'complete' ? '✓' : somaticBreathTimer}
                         </span>
                         <span style={{ fontSize: '0.55rem', letterSpacing: '0.1em', color: 'var(--white-dim)', textTransform: 'uppercase', marginTop: '2px' }}>
-                          {activeLang.startsWith('en') ? 'Cycle' : 'Ciclo'} {somaticCycles + 1}/3
+                          {somaticBreathPhase === 'complete'
+                            ? `${totalSomaticCycles}/${totalSomaticCycles}`
+                            : `${activeLang.startsWith('en') ? 'Cycle' : 'Ciclo'} ${somaticCycles + 1}/${totalSomaticCycles}`}
                         </span>
                       </div>
                       
@@ -1289,16 +1313,14 @@ export default function FriccionTab({ lang }) {
                         fontSize: '0.85rem',
                         fontWeight: 'bold',
                         color: selectedSomaticEmotion.color,
-                        letterSpacing: '0.12em',
+                        letterSpacing: '0.08em',
                         textTransform: 'uppercase',
                         marginBottom: '8px',
                         minHeight: '24px'
                       }}>
-                        {somaticBreathPhase === 'inhale1' && (activeLang.startsWith('en') ? '👃🏼 INHALE THROUGH NOSE (1/2)...' : '👃🏼 INHALA POR LA NARIZ (1/2)...')}
-                        {somaticBreathPhase === 'inhale2' && (activeLang.startsWith('en') ? '👃🏼 QUICK EXTRA SNIFF (2/2)!' : '👃🏼 ¡SNIFF RÁPIDO EXTRA (2/2)!')}
-                        {somaticBreathPhase === 'hold' && (activeLang.startsWith('en') ? '🌀 HOLD & CONFRONT THE URGE...' : '🌀 RETÉN Y CONFRONTA EL IMPULSO...')}
-                        {somaticBreathPhase === 'exhale' && (activeLang.startsWith('en') ? '💨 EXHALE SLOW THROUGH MOUTH...' : '💨 EXHALA LENTO POR LA BOCA...')}
-                        {somaticBreathPhase === 'complete' && (activeLang.startsWith('en') ? '✓ NERVOUS SYSTEM CALIBRATED' : '✓ SISTEMA NERVIOSO CALIBRADO')}
+                        {somaticBreathPhase === 'complete'
+                          ? (activeLang.startsWith('en') ? '✓ NERVOUS SYSTEM CALIBRATED' : '✓ SISTEMA NERVIOSO CALIBRADO')
+                          : (activeLang.startsWith('en') ? currentSomaticPhaseObj?.label_en : currentSomaticPhaseObj?.label)}
                       </div>
                     </div>
                   )}

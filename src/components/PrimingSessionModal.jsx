@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { X, Volume2, VolumeX, Flame, Award, Eye } from 'lucide-react';
 import { useRTGStore } from '../store/useRTGStore.js';
 import { t } from '../data/translations.js';
+import { startAcousticShield, stopAcousticShield, playBreathPhaseCue } from '../utils/binauralAudio.js';
 
 export default function PrimingSessionModal({ lang, isOpen, onClose }) {
   const theme = useRTGStore(state => state.theme);
@@ -17,10 +18,6 @@ export default function PrimingSessionModal({ lang, isOpen, onClose }) {
   
   // Audio state
   const [audioActive, setAudioActive] = useState(true);
-  const audioCtxRef = useRef(null);
-  const oscLeftRef = useRef(null);
-  const oscRightRef = useRef(null);
-  const gainNodeRef = useRef(null);
 
   // Wim Hof states
   const [breathCycle, setBreathCycle] = useState(30);
@@ -39,74 +36,12 @@ export default function PrimingSessionModal({ lang, isOpen, onClose }) {
   const holdIntervalRef = useRef(null);
   const visIntervalRef = useRef(null);
 
-  // Web Audio Binaural beats (10Hz Alpha differential)
   const startBinaural = (baseFreq, beatFreq) => {
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-      stopBinaural();
-
-      const oscLeft = ctx.createOscillator();
-      const oscRight = ctx.createOscillator();
-      const pannerLeft = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const pannerRight = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const gainNode = ctx.createGain();
-
-      gainNode.gain.setValueAtTime(0.05, ctx.currentTime); // Soft volume
-
-      if (pannerLeft && pannerRight) {
-        pannerLeft.pan.value = -1;
-        pannerRight.pan.value = 1;
-        oscLeft.connect(pannerLeft);
-        pannerLeft.connect(gainNode);
-        oscRight.connect(pannerRight);
-        pannerRight.connect(gainNode);
-      } else {
-        oscLeft.connect(gainNode);
-        oscRight.connect(gainNode);
-      }
-
-      oscLeft.type = 'sine';
-      oscLeft.frequency.value = baseFreq;
-      oscRight.type = 'sine';
-      oscRight.frequency.value = baseFreq + beatFreq;
-
-      gainNode.connect(ctx.destination);
-      oscLeft.start(0);
-      oscRight.start(0);
-
-      oscLeftRef.current = oscLeft;
-      oscRightRef.current = oscRight;
-      gainNodeRef.current = gainNode;
-    } catch (e) {
-      console.warn("Binaural Beats failed to start:", e);
-    }
+    startAcousticShield({ baseFreq, beatFreq, brownNoise: true, binauralVolume: 0.05 });
   };
 
   const stopBinaural = () => {
-    try {
-      if (oscLeftRef.current) {
-        oscLeftRef.current.stop();
-        oscLeftRef.current.disconnect();
-        oscLeftRef.current = null;
-      }
-      if (oscRightRef.current) {
-        oscRightRef.current.stop();
-        oscRightRef.current.disconnect();
-        oscRightRef.current = null;
-      }
-      if (gainNodeRef.current) {
-        gainNodeRef.current.disconnect();
-        gainNodeRef.current = null;
-      }
-    } catch (e) {
-      console.warn("Binaural beats cleanup failed:", e);
-    }
+    stopAcousticShield();
   };
 
   const toggleAudio = () => {
@@ -118,6 +53,12 @@ export default function PrimingSessionModal({ lang, isOpen, onClose }) {
       startBinaural(150, 10); // 10Hz Alpha differential
     }
   };
+
+  useEffect(() => {
+    if (isOpen && step === 1 && audioActive) {
+      playBreathPhaseCue(breathPhase, true);
+    }
+  }, [breathPhase, step, isOpen, audioActive]);
 
   // Step 1: Wim Hof Breathing (30 cycles)
   useEffect(() => {

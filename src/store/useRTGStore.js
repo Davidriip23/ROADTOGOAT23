@@ -3,8 +3,30 @@ import { create } from 'zustand';
 import { getStorageItem, setStorageItem } from '../hooks/useRTGStorage.js';
 import { getTodayKey, getScopedKey, readHistory } from '../hooks/useLocalStorage.js';
 import { habitCatalog } from '../data/habitCatalog.js';
+import {
+  DEFAULT_ABI_SETTINGS,
+  clampAbiSettings,
+  computeAbiDayProgress,
+  computeAbiStreak,
+  getVisibleTodayHabits
+} from '../utils/abiTrackerEngine.js';
+import {
+  buildSpecGoalBundle,
+  upsertExpectCheckin,
+  closeOrArchiveSpecGoal
+} from '../utils/specGoalsEngine.js';
 
-// ponytail: simplified — strips backslashes, unwraps surrounding quotes, trims.
+// ponytail: sanitizeIkigaiMap — strips orphan " + " saved by old onboarding when fields were skipped.
+function sanitizeIkigaiMap(raw) {
+  const base = { amo: '', bueno: '', necesita: '', pagan: '', proposito: '' };
+  if (!raw || typeof raw !== 'object') return base;
+  const prop = typeof raw.proposito === 'string' ? raw.proposito.trim() : '';
+  return {
+    ...base,
+    ...raw,
+    proposito: prop === '+' || prop === '+ ' || prop === ' +' ? '' : prop.replace(/^\+\s*|\s*\+$/g, '').trim()
+  };
+}
 export function sanitizeSovereignName(name) {
   if (typeof name !== 'string') return 'Soberano';
   const clean = name.replace(/<\/?[^>]+(>|$)/g, "").replace(/[<>]/g, "").replace(/\\+/g, '').replace(/^"+|"+$/g, '').trim();
@@ -79,7 +101,7 @@ export const useRTGStore = create((set, get) => ({
   lastContractWeek: getStorageItem('rtg_last_contract_week', ''),
 
   // PROPÓSITO E IMPERIO
-  ikigaiMap: getStorageItem('rtg_ikigai_map', { amo: '', bueno: '', necesita: '', pagan: '', proposito: '' }),
+  ikigaiMap: sanitizeIkigaiMap(getStorageItem('rtg_ikigai_map', { amo: '', bueno: '', necesita: '', pagan: '', proposito: '' })),
   monthlyCompass: getStorageItem('rtg_monthly_compass', []),
   incomeSources: getStorageItem('rtg_income_sources', [
     { id: 1, name: 'Trabajo principal', amount: 0, type: 'Trabajo' }
@@ -123,6 +145,29 @@ export const useRTGStore = create((set, get) => ({
   identityDeclarations: getStorageItem('rtg_identity_declarations', {}),
   referralCode: getStorageItem('rtg_referral_code', ''),
   isPremium: getStorageItem('rtg_is_premium', false),
+
+  // ── SUITE CUÁDRUPLE: PROTOCOLO ABI, METAS SPEC, SUEÑO BIFÁSICO, APOLO & DIONISO ──
+  abiSettings: clampAbiSettings(getStorageItem('rtg_abi_settings', DEFAULT_ABI_SETTINGS)),
+  abiHabitMeta: getStorageItem('rtg_abi_habit_meta', {}),
+  abiCheckins: getStorageItem('rtg_abi_checkins', {}),
+  abiReviews: getStorageItem('rtg_abi_reviews', []),
+
+  specGoals: getStorageItem('rtg_spec_goals', []),
+  specHabits: getStorageItem('rtg_spec_habits', []),
+  specLogs: getStorageItem('rtg_spec_logs', []),
+  specCheckins: getStorageItem('rtg_spec_checkins', []),
+
+  biphasicState: getStorageItem('rtg_biphasic_state', {
+    active: false,
+    phaseId: 'baseline',
+    phase2Step: 0,
+    startDate: new Date().toISOString().split('T')[0],
+    pausedReason: null,
+    logs: {}
+  }),
+
+  apolloDionysusLogs: getStorageItem('rtg_apollo_dionysus_logs', []),
+  apolloDionysusDecisions: getStorageItem('rtg_apollo_dionysus_decisions', []),
 
   // ── ACCIONES ──
   setSovereignName: (name) => {
@@ -551,7 +596,7 @@ export const useRTGStore = create((set, get) => ({
     set({ currency: curr });
   },
 
-  geminiApiKey: getStorageItem('rtg_gemini_api_key', import.meta.env.VITE_GEMINI_API_KEY || ''),
+  geminiApiKey: getStorageItem('rtg_gemini_api_key', import.meta.env.VITE_OPENROUTER_API_KEY || ''),
   somaticTargetTaskId: null,
   showAppTour: localStorage.getItem('rtg_app_tour_done') !== '1',
 
@@ -625,30 +670,219 @@ export const useRTGStore = create((set, get) => ({
     if (history[todayDateStr]?.closed) return;
 
     const current = get().habitsStatus;
-    const next = { ...current, [id]: !current[id] };
-    
-    // Obtener los habitos de la fase actual y calcular progreso
-    const currentPhaseHabits = selectCurrentPhaseHabits(get());
-    const done = currentPhaseHabits.filter(h => next[h.id]).length;
-    const prog = Math.round((done / (currentPhaseHabits.length || 1)) * 100);
-    
-    const key  = getScopedKey(getTodayKey());
+    const nextBool = !current[id];
+    const next = { ...current, [id]: nextBool };
+
+    const prevCheckins = get().abiCheckins || {};
+    const prevToday = prevCheckins[todayDateStr] || {};
+    const nextToday = { ...prevToday };
+    if (nextBool) nextToday[id] = 'done';
+    else delete nextToday[id];
+    const nextCheckins = { ...prevCheckins, [todayDateStr]: nextToday };
+    setStorageItem('rtg_abi_checkins', nextCheckins);
+
+    // Obtener los habitos visibles bajo reglas ABI y calcular progreso
+    const visibleHabits = getVisibleTodayHabits(
+      selectCurrentPhaseHabits(get()),
+      get().abiHabitMeta,
+      get().abiSettings
+    );
+    const prog = computeAbiDayProgress(visibleHabits, nextToday, next);
+
+    const key = getScopedKey(getTodayKey());
     const existing = JSON.parse(localStorage.getItem(key) || '{}');
     localStorage.setItem(key, JSON.stringify({ ...existing, progress: prog }));
 
     setStorageItem(getTodayKey() + '_habits', next);
-    set({ habitsStatus: next });
+    set({ habitsStatus: next, abiCheckins: nextCheckins });
+  },
+
+  // ── ACCIONES PROTOCOLO ABI ──
+  updateAbiSettings: (patch) => {
+    const next = clampAbiSettings({ ...get().abiSettings, ...patch });
+    setStorageItem('rtg_abi_settings', next);
+    set({ abiSettings: next });
+  },
+
+  updateAbiHabitMeta: (habitId, patch) => {
+    const current = get().abiHabitMeta || {};
+    const next = {
+      ...current,
+      [habitId]: { ...(current[habitId] || {}), ...patch }
+    };
+    setStorageItem('rtg_abi_habit_meta', next);
+    set({ abiHabitMeta: next });
+  },
+
+  setHabitCheckinState: (habitId, status) => {
+    const todayDateStr = getTodayKey().replace('rtg_day_', '');
+    const history = readHistory();
+    if (history[todayDateStr]?.closed) return;
+
+    const prevCheckins = get().abiCheckins || {};
+    const prevToday = { ...(prevCheckins[todayDateStr] || {}) };
+    if (!status) delete prevToday[habitId];
+    else prevToday[habitId] = status; // 'done' | 'minimum' | 'rest' | 'skipped'
+
+    const nextCheckins = { ...prevCheckins, [todayDateStr]: prevToday };
+    const nextBoolMap = {
+      ...get().habitsStatus,
+      [habitId]: status === 'done' || status === 'minimum'
+    };
+
+    const visibleHabits = getVisibleTodayHabits(
+      selectCurrentPhaseHabits(get()),
+      get().abiHabitMeta,
+      get().abiSettings
+    );
+    const prog = computeAbiDayProgress(visibleHabits, prevToday, nextBoolMap);
+
+    const key = getScopedKey(getTodayKey());
+    const existing = JSON.parse(localStorage.getItem(key) || '{}');
+    localStorage.setItem(key, JSON.stringify({ ...existing, progress: prog }));
+
+    setStorageItem('rtg_abi_checkins', nextCheckins);
+    setStorageItem(getTodayKey() + '_habits', nextBoolMap);
+    set({ abiCheckins: nextCheckins, habitsStatus: nextBoolMap });
+  },
+
+  recordAbiReview: ({ habitId, period = 'weekly', decision, newMinimumVersion }) => {
+    const todayDateStr = getTodayKey().replace('rtg_day_', '');
+    const entry = {
+      id: `rev_${Date.now()}`,
+      habit_id: habitId,
+      period,
+      date: todayDateStr,
+      decision // 'keep' | 'reduce' | 'pause' | 'archive'
+    };
+    const nextReviews = [entry, ...(get().abiReviews || [])];
+    setStorageItem('rtg_abi_reviews', nextReviews);
+
+    const meta = { ...(get().abiHabitMeta || {}) };
+    const curMeta = { ...(meta[habitId] || {}), feels_heavy: false };
+    let nextActiveIds = [...get().activeHabitsIds];
+
+    if (decision === 'reduce' && newMinimumVersion?.trim()) {
+      curMeta.minimum_version = newMinimumVersion.trim();
+      curMeta.status = 'active';
+    } else if (decision === 'pause') {
+      curMeta.status = 'paused';
+      nextActiveIds = nextActiveIds.filter(id => id !== habitId);
+      setStorageItem('rtg_active_habits_ids', nextActiveIds);
+    } else if (decision === 'archive') {
+      curMeta.status = 'archived';
+      nextActiveIds = nextActiveIds.filter(id => id !== habitId);
+      setStorageItem('rtg_active_habits_ids', nextActiveIds);
+    } else {
+      curMeta.status = 'active';
+    }
+
+    meta[habitId] = curMeta;
+    setStorageItem('rtg_abi_habit_meta', meta);
+    set({ abiReviews: nextReviews, abiHabitMeta: meta, activeHabitsIds: nextActiveIds });
+  },
+
+  // ── ACCIONES METAS SPEC ──
+  createSpecGoal: (payload) => {
+    const { goal, habits } = buildSpecGoalBundle(payload);
+    const nextGoals = [goal, ...(get().specGoals || [])];
+    const nextHabits = [...(get().specHabits || []), ...habits];
+    setStorageItem('rtg_spec_goals', nextGoals);
+    setStorageItem('rtg_spec_habits', nextHabits);
+    set({ specGoals: nextGoals, specHabits: nextHabits });
+    return goal;
+  },
+
+  logSpecHabit: ({ habitId, fecha, cantidad = 1, nota = '' }) => {
+    const dateStr = fecha || getTodayKey().replace('rtg_day_', '');
+    const entry = {
+      id: `slog_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      habitId,
+      fecha: dateStr,
+      cantidad: Number(cantidad) || 1,
+      nota: nota.trim()
+    };
+    const nextLogs = [...(get().specLogs || []), entry];
+    setStorageItem('rtg_spec_logs', nextLogs);
+    set({ specLogs: nextLogs });
+  },
+
+  saveSpecExpectCheckin: ({ goalId, fecha, certeza }) => {
+    const dateStr = fecha || getTodayKey().replace('rtg_day_', '');
+    const nextCheckins = upsertExpectCheckin(get().specCheckins || [], { goalId, fecha: dateStr, certeza });
+    setStorageItem('rtg_spec_checkins', nextCheckins);
+    set({ specCheckins: nextCheckins });
+  },
+
+  finalizeSpecGoal: ({ goalId, nuevoEstado, notaCierre = '' }) => {
+    const { goals, habits } = closeOrArchiveSpecGoal({
+      goals: get().specGoals || [],
+      habits: get().specHabits || [],
+      goalId,
+      nuevoEstado,
+      notaCierre
+    });
+    setStorageItem('rtg_spec_goals', goals);
+    setStorageItem('rtg_spec_habits', habits);
+    set({ specGoals: goals, specHabits: habits });
+  },
+
+  // ── ACCIONES SUEÑO BIFÁSICO ──
+  updateBiphasicState: (patch) => {
+    const current = get().biphasicState || { active: false, phaseId: 'baseline', phase2Step: 0, logs: {} };
+    const next = { ...current, ...patch };
+    setStorageItem('rtg_biphasic_state', next);
+    set({ biphasicState: next });
+  },
+
+  saveBiphasicDayLog: (dateStr, logData) => {
+    const current = get().biphasicState || { active: true, phaseId: 'baseline', phase2Step: 0, logs: {} };
+    const nextLogs = {
+      ...(current.logs || {}),
+      [dateStr]: { ...(current.logs?.[dateStr] || {}), ...logData }
+    };
+    const next = { ...current, logs: nextLogs };
+    setStorageItem('rtg_biphasic_state', next);
+    set({ biphasicState: next });
+  },
+
+  // ── ACCIONES APOLÍNEO & DIONISÍACO ──
+  saveApolloDionysusLog: ({ date, apollonian = '', dionysian = '', dominantCheck = '' }) => {
+    const dateStr = date || getTodayKey().replace('rtg_day_', '');
+    const list = [...(get().apolloDionysusLogs || [])];
+    const idx = list.findIndex(x => x.date === dateStr);
+    const record = {
+      date: dateStr,
+      apollonian: apollonian.trim(),
+      dionysian: dionysian.trim(),
+      dominantCheck
+    };
+    if (idx >= 0) list[idx] = { ...list[idx], ...record };
+    else list.unshift(record);
+    setStorageItem('rtg_apollo_dionysus_logs', list);
+    set({ apolloDionysusLogs: list });
+  },
+
+  addApolloDionysusDecision: ({ title, dionysianFeeling, apollonianEvidence, synthesis, wait24h = false }) => {
+    const now = Date.now();
+    const item = {
+      id: `ad_dec_${now}`,
+      date: getTodayKey().replace('rtg_day_', ''),
+      title: title.trim(),
+      dionysianFeeling: dionysianFeeling.trim(),
+      apollonianEvidence: apollonianEvidence.trim(),
+      synthesis: synthesis.trim(),
+      wait24hUntil: wait24h ? new Date(now + 24 * 3600 * 1000).toISOString() : null
+    };
+    const next = [item, ...(get().apolloDionysusDecisions || [])];
+    setStorageItem('rtg_apollo_dionysus_decisions', next);
+    set({ apolloDionysusDecisions: next });
   },
 
   addCustomHabit: (name) => {
     if (!name.trim()) return;
     const storedName = name.trim();
     const newId = `p_custom_${Date.now()}`;
-    
-    const activeIds = get().activeHabitsIds;
-    if (!activeIds.includes(newId)) {
-      get().setActiveHabitsIds([...activeIds, newId]);
-    }
 
     const customs = get().customHabits;
     const alreadyExists = customs.some(h => h.name.toLowerCase().trim() === storedName.toLowerCase().trim());
@@ -656,6 +890,17 @@ export const useRTGStore = create((set, get) => ({
       alert("Esta disciplina ya existe en tu arsenal.");
       return;
     }
+
+    const activeIds = get().activeHabitsIds;
+    const maxActive = clampAbiSettings(get().abiSettings).max_active;
+    const canAutoActivate = activeIds.length < maxActive;
+
+    if (canAutoActivate && !activeIds.includes(newId)) {
+      get().setActiveHabitsIds([...activeIds, newId]);
+    } else {
+      get().updateAbiHabitMeta(newId, { status: 'backlog' });
+    }
+
     get().setCustomHabits([...customs, {
       id: newId,
       icon: '⚔️',
@@ -704,7 +949,7 @@ export const useRTGStore = create((set, get) => ({
       inboxTasks: getStorageItem('rtg_inbox_tasks', []),
       weeklyVitalSigns: getStorageItem('rtg_weekly_vital_signs', []),
       commitContract: getStorageItem('rtg_commit_contract', ''),
-      ikigaiMap: getStorageItem('rtg_ikigai_map', { amo: '', bueno: '', necesita: '', pagan: '', proposito: '' }),
+      ikigaiMap: sanitizeIkigaiMap(getStorageItem('rtg_ikigai_map', { amo: '', bueno: '', necesita: '', pagan: '', proposito: '' })),
       monthlyCompass: getStorageItem('rtg_monthly_compass', []),
       incomeSources: getStorageItem('rtg_income_sources', [{ id: 1, name: 'Trabajo principal', amount: 0, type: 'Trabajo' }]),
       workHoursPerMonth: getStorageItem('rtg_work_hours_per_month', 160),
@@ -716,6 +961,17 @@ export const useRTGStore = create((set, get) => ({
       isPremium: getStorageItem('rtg_is_premium', false),
       geminiApiKey: getStorageItem('rtg_gemini_api_key', ''),
       showAppTour: localStorage.getItem('rtg_app_tour_done') !== '1',
+      abiSettings: clampAbiSettings(getStorageItem('rtg_abi_settings', DEFAULT_ABI_SETTINGS)),
+      abiHabitMeta: getStorageItem('rtg_abi_habit_meta', {}),
+      abiCheckins: getStorageItem('rtg_abi_checkins', {}),
+      abiReviews: getStorageItem('rtg_abi_reviews', []),
+      specGoals: getStorageItem('rtg_spec_goals', []),
+      specHabits: getStorageItem('rtg_spec_habits', []),
+      specLogs: getStorageItem('rtg_spec_logs', []),
+      specCheckins: getStorageItem('rtg_spec_checkins', []),
+      biphasicState: getStorageItem('rtg_biphasic_state', { active: false, phaseId: 'baseline', phase2Step: 0, logs: {} }),
+      apolloDionysusLogs: getStorageItem('rtg_apollo_dionysus_logs', []),
+      apolloDionysusDecisions: getStorageItem('rtg_apollo_dionysus_decisions', []),
     });
   }
 }));
@@ -758,27 +1014,26 @@ export const selectCurrentPhaseHabits = (state) => {
 };
 
 export const selectProgress = (state) => {
-  const currentPhaseHabits = selectCurrentPhaseHabits(state);
-  const completed = currentPhaseHabits.filter(h => state.habitsStatus && state.habitsStatus[h.id]).length;
-  return Math.round((completed / (currentPhaseHabits.length || 1)) * 100);
+  const todayDateStr = getTodayKey().replace('rtg_day_', '');
+  const visibleHabits = getVisibleTodayHabits(
+    selectCurrentPhaseHabits(state),
+    state.abiHabitMeta,
+    state.abiSettings
+  );
+  const todayCheckins = state.abiCheckins?.[todayDateStr] || {};
+  return computeAbiDayProgress(visibleHabits, todayCheckins, state.habitsStatus || {});
 };
 
 export const selectStreak = (state) => {
   const history = readHistory();
-  let streak = 0;
-  const today = new Date();
-  for (let i = 0; i < 365; i++) {
-    const d = new Date(today);
-    d.setDate(today.getDate() - i);
-    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    const day = history[key];
-    if (day && day.progress >= 80) {
-      streak++;
-    } else if (i > 0) { // Permitir que hoy esté incompleto
-      break;
-    }
-  }
-  return streak;
+  const todayDateStr = getTodayKey().replace('rtg_day_', '');
+  return computeAbiStreak({
+    activeHabitIds: state.activeHabitsIds || [],
+    checkinsByDate: state.abiCheckins || {},
+    historyByDate: history,
+    settings: state.abiSettings,
+    todayDateStr
+  });
 };
 
 export const selectExcellentDays = (state) => {

@@ -52,8 +52,8 @@ export default function AppTour({ onComplete }) {
       title: isEs ? 'Propósito Soberano (IKIGAI)' : 'Sovereign Purpose (IKIGAI)',
       tab: 'tracker',
       desc: isEs 
-        ? 'Tu Norte Inquebrantable en tipografía dorada en relieve 3D. Representa la razón profunda por la que te levantas a luchar cada día.'
-        : 'Your Unshakable North Star in 3D golden relief typography. Represents the deep reason why you wake up to fight every single day.'
+        ? 'Tu Norte Inquebrantable en tipografía dorada en relieve 3D. Representa la razón profunda por la que te levantas a luchar cada día. Puedes tocarlo para configurarlo directamente en Alquimia > Propósito.'
+        : 'Your Unshakable North Star in 3D golden relief typography. Represents the deep reason why you wake up to fight every single day. Tap it to configure it in Alchemy > Purpose.'
     },
     {
       elementId: 'tracker-progress',
@@ -150,42 +150,62 @@ export default function AppTour({ onComplete }) {
         : '3-Step Weekly Closing Ritual: audit your 7-day 5-5-5 matrix consistency score, celebrate your major win in 1 line, and define your primary focus for next week, sealing your contract.'
     },
 
-    // ── CAPÍTULO 3: MISIONES ──
+    // ── CAPÍTULO 3: MISIONES (3 SUB-MÓDULOS) ──
     {
-      elementId: 'misiones-inbox-section',
+      elementId: 'todo-subtab-bar',
+      placement: 'bottom',
+      shape: 'rect',
+      emoji: '⚔️',
+      chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
+      title: isEs ? 'Misiones: Arquitectura Táctica' : 'Missions: Tactical Architecture',
+      tab: 'todo',
+      subtab: 'misiones',
+      subtabType: 'todo',
+      desc: isEs 
+        ? 'El módulo Misiones se divide en 3 sub-pestañas: Orden de Batalla ⚔️, Bandeja GTD 📥 y Motor de Fricción ⏱️.'
+        : 'The Missions module is split into 3 sub-tabs: Battle Order ⚔️, GTD Inbox 📥, and Friction Motor ⏱️.'
+    },
+    {
+      elementId: 'todo-view-misiones',
+      placement: 'top',
+      shape: 'rect',
+      emoji: '🎯',
+      chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
+      title: isEs ? 'Orden de Batalla & Matriz Eisenhower' : 'Order of Battle & Eisenhower Matrix',
+      tab: 'todo',
+      subtab: 'misiones',
+      subtabType: 'todo',
+      desc: isEs 
+        ? 'Consola táctica con Matriz de Eisenhower (4 cuadrantes: Hazlo ya, Prográmalo, Delégalo, Elimínalo). Prioriza con deadline y lanza bloques de Deep Work.'
+        : 'Tactical console with Eisenhower Matrix (4 quadrants: Do it now, Schedule, Delegate, Delete). Prioritize with deadlines and launch Deep Work blocks.'
+    },
+    {
+      elementId: 'todo-view-inbox',
       placement: 'top',
       shape: 'rect',
       emoji: '📥',
       chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
       title: isEs ? 'Vaciado Mental Rápido (GTD Inbox)' : 'Quick Brain Dump (GTD Inbox)',
       tab: 'todo',
+      subtab: 'inbox',
+      subtabType: 'todo',
       desc: isEs 
-        ? 'Vuelca cualquier pensamiento o pendiente en 1 segundo antes de olvidarlo. Aplica la Regla de los < 2 Minutos para resolverlo en el acto o conviértelo en misión táctica con un solo toque.'
+        ? 'Vuelca cualquier pensamiento o pendiente en 1 segundo antes de olvidarlo. Aplica la Regla de < 2 Minutos para resolverlo en el acto o conviértelo en misión táctica con un solo toque.'
         : 'Dump any thought or pending item in 1 second before it vanishes. Apply the < 2 Minute Rule to resolve it on the spot or convert it into a tactical mission with a single tap.'
     },
     {
-      elementId: 'misiones-container',
+      elementId: 'todo-view-friccion',
       placement: 'top',
       shape: 'rect',
-      emoji: '⚔️',
+      emoji: '⏱️',
       chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
-      title: isEs ? 'Orden de Batalla & Matriz de Eisenhower' : 'Order of Battle & Eisenhower Matrix',
+      title: isEs ? 'Motor de Fricción & Cámara Somática' : 'Friction Motor & Somatic Chamber',
       tab: 'todo',
+      subtab: 'friccion',
+      subtabType: 'todo',
       desc: isEs 
-        ? 'Consola táctica con Matriz de Eisenhower (4 cuadrantes: Hazlo ya, Prográmalo, Delégalo, Elimínalo) y Regla de los 2 Minutos (⚡ 2 MIN ordenadas primero). Prioriza con deadline y lanza bloques de Deep Work: ⚡ 25m Sprint, 🧠 90m Newport y 🔥 120m Maestro.'
-        : 'Tactical console with Eisenhower Matrix (4 quadrants: Do it now, Schedule, Delegate, Delete) and 2-Minute Rule (⚡ 2 MIN sorted first). Prioritize with deadlines and launch Deep Work blocks: ⚡ 25m Sprint, 🧠 90m Newport, and 🔥 120m Master.'
-    },
-    {
-      elementId: 'misiones-act-btn',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '⚡',
-      chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
-      title: isEs ? 'Botón ⚡ ACTUAR (Cámara Somática)' : '⚡ ACT Button (Somatic Chamber)',
-      tab: 'todo',
-      desc: isEs 
-        ? '¿Sientes duda o pereza para iniciar una misión? Presiona "⚡ ACTUAR" para vincularla a la Cámara Somática en Alquimia y transmutar la parálisis.'
-        : 'Feeling hesitation starting a mission? Tap "⚡ ACT" to link it to the Somatic Chamber in Alchemy and transmute resistance.'
+        ? 'Consola Pomodoro para atacar las tareas que evitas, con Cámara de Transmutación de 7 respiraciones específicas por chakra, Escudo Acústico (Ruido Marrón + Binaural) y guía con ojos cerrados.'
+        : 'Pomodoro console to crush the tasks you avoid, featuring a Transmutation Chamber with 7 chakra-specific breathworks, Acoustic Shield (Brown Noise + Binaural), and eyes-closed audio cues.'
     },
 
     // ── CAPÍTULO 4: ALQUIMIA (9 SUB-MÓDULOS) ──
@@ -209,13 +229,13 @@ export default function AppTour({ onComplete }) {
       shape: 'rect',
       emoji: '🌀',
       chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Cámara de Alquimia & 11 Motores' : 'Alchemy Chamber & 11 Breathing Engines',
+      title: isEs ? 'Cámara de Alquimia & 12 Motores (+ Escudo Acústico)' : 'Alchemy Chamber & 12 Engines (+ Acoustic Shield)',
       tab: 'breathing',
       subtab: 'alquimia',
       subtabType: 'alquimia',
       desc: isEs 
-        ? 'Oráculo del Aliento y 11 motores respiratorios interactivos de biohacking: Calma Vagus, Wim Hof, Box Breathing, Fuego Bhastrika, Surya Bhedana, Ujjayi, Sitali, Bhramari y Respiración de 3 Partes.'
-        : 'Breath Oracle and 11 interactive biohacking breathing engines: Vagus Calm, Wim Hof, Box Breathing, Bhastrika Fire, Surya Bhedana, Ujjayi, Sitali, Bhramari, and 3-Part Breath.'
+        ? 'Oráculo del Aliento, 7 respiraciones únicas por chakra y 12 motores guiados (incluyendo Respiración Ósea Gu Sui Xi — "El Qi sigue al Yi"). Activa el Escudo Acústico (Ruido Marrón + Binaural + guía ojos cerrados) para entrenar en cualquier entorno.'
+        : 'Breath Oracle, 7 unique chakra breathworks, and 12 guided engines (including Bone Breathing Gu Sui Xi — "Qi follows Yi"). Toggle the Acoustic Shield (Brown Noise + Binaural + eyes-closed audio cues) to train anywhere.'
     },
     {
       elementId: 'alquimia-pranayama-codex',
@@ -251,13 +271,13 @@ export default function AppTour({ onComplete }) {
       shape: 'rect',
       emoji: '🥩',
       chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Nutrición de Alto Rendimiento' : 'High Performance Nutrition',
+      title: isEs ? 'Fuel: Alto Rendimiento & Cultivo de Jing 🦴' : 'Fuel: Peak Nutrition & Jing Cultivation 🦴',
       tab: 'breathing',
       subtab: 'nutricion',
       subtabType: 'alquimia',
       desc: isEs 
-        ? 'Combustible biológico del soberano: ventanas circadianas de alimentación, protocolo de densidad de nutrientes y supresión de inflamación.'
-        : 'Sovereign biological fuel: circadian eating windows, nutrient density protocols, and inflammation suppression.'
+        ? 'Combustible biológico del soberano: ventanas circadianas, filtros clínicos y la nueva cápsula "Jing & Médula" (Gu Sui Xi) con tónicos renales y médula adaptados a alto rendimiento.'
+        : 'Sovereign biological fuel: circadian eating windows, clinical filters, and the new "Jing & Marrow" capsule (Gu Sui Xi) with kidney and bone-marrow tonics adapted for peak performance.'
     },
     {
       elementId: 'alquimia-view-libros',
@@ -344,30 +364,90 @@ export default function AppTour({ onComplete }) {
         : 'Cognitive reframing exercises, premeditatio malorum, and mental toughness practices for an unshakeable psychology.'
     },
 
-    // ── CAPÍTULO 5: CAPITAL ──
+    // ── CAPÍTULO 5: CAPITAL (5 SUB-MÓDULOS) ──
     {
-      elementId: 'capital-container',
-      placement: 'top',
+      elementId: 'balanz-subtab-bar',
+      placement: 'bottom',
       shape: 'rect',
       emoji: '💰',
       chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Imperio Capital (Finanzas)' : 'Capital Empire (Finance)',
+      title: isEs ? 'Imperio Capital: Arquitectura Modular' : 'Capital Empire: Modular Architecture',
       tab: 'balanz',
+      subtab: 'resumen',
+      subtabType: 'balanz',
       desc: isEs 
-        ? 'Inteligencia financiera de alto nivel. Dashboard de flujo de caja, gastos fijos, variables, detector de fugas y erradicación de gastos hormiga.'
-        : 'High-level financial intelligence. Cash flow dashboard, fixed/variable expenses, leak detector, and impulse spending eradication.'
+        ? 'Tu centro de inteligencia financiera organizado en 5 sub-módulos: Resumen 🏛️, Defensa & Fugas 🛡️, Babilonia 📈, Escalera del Imperio 🏰 y Bóveda EV ⚖️.'
+        : 'Your financial intelligence center organized into 5 sub-modules: Summary 🏛️, Defense & Leaks 🛡️, Babylon 📈, Empire Ladder 🏰, and EV Vault ⚖️.'
     },
     {
-      elementId: 'capital-container',
+      elementId: 'balanz-view-resumen',
       placement: 'top',
       shape: 'rect',
       emoji: '🏛️',
       chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Ahorro Sagrado (10%) y FIRE' : 'Sacred Savings (10%) & FIRE',
+      title: isEs ? 'Flujo de Caja, KPIs & Babilonia' : 'Cash Flow, KPIs & Babylon Plan',
       tab: 'balanz',
+      subtab: 'resumen',
+      subtabType: 'balanz',
       desc: isEs 
-        ? 'Aplica la regla inquebrantable: el 10% de tus ingresos va directamente al Ahorro Sagrado. Proyecta matemáticamente tu fecha FIRE de independencia financiera.'
-        : 'Apply the unbreakable rule: 10% of income goes directly to Sacred Savings. Mathematically project your FIRE financial independence date.'
+        ? 'Balance mensual en tiempo real, registro rápido de ingresos/gastos, cálculo de tu valor hora de vida y el flujo de 4 pasos de Babilonia.'
+        : 'Real-time monthly balance, quick income/expense logging, life-hour value calculation, and the 4-step Babylon flow.'
+    },
+    {
+      elementId: 'balanz-view-defensa',
+      placement: 'top',
+      shape: 'rect',
+      emoji: '🛡️',
+      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
+      title: isEs ? 'Defensa: Gastos Fijos, Fugas 50/30/20 & Deudas' : 'Defense: Fixed Expenses, 50/30/20 & Debts',
+      tab: 'balanz',
+      subtab: 'defensa',
+      subtabType: 'balanz',
+      desc: isEs 
+        ? 'Matriz de gastos fijos con checklist mensual, detector de fugas de gastos y gastos hormiga, y simulador de amortización por Efecto Bola de Nieve.'
+        : 'Fixed expenses matrix with monthly checklist, leak/ant spending detector, and accelerated Debt Snowball payoff simulator.'
+    },
+    {
+      elementId: 'balanz-view-babilonia',
+      placement: 'top',
+      shape: 'rect',
+      emoji: '📈',
+      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
+      title: isEs ? 'Babylon Projector & Proyección 5 Años' : 'Babylon Projector & 5-Year Projection',
+      tab: 'balanz',
+      subtab: 'babilonia',
+      subtabType: 'balanz',
+      desc: isEs 
+        ? 'Simula el crecimiento exponencial de tu capital con interés compuesto y visualiza la curva de riqueza proyectada a 5 años de tu imperio.'
+        : 'Simulate the exponential growth of your capital with compound interest and visualize the 5-year wealth curve of your empire.'
+    },
+    {
+      elementId: 'balanz-view-escalera',
+      placement: 'top',
+      shape: 'rect',
+      emoji: '🏰',
+      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
+      title: isEs ? 'Escalera del Imperio (Get Rich, Stay Rich)' : 'Empire Ladder (Get Rich, Stay Rich)',
+      tab: 'balanz',
+      subtab: 'escalera',
+      subtabType: 'balanz',
+      desc: isEs 
+        ? 'Hoja de ruta estratégica en 5 fases (Colchón de Paz ➔ Motor Bastion AI ➔ Activos Duros ➔ Inmuebles). Incluye Bóveda Barbell y Calculadora Cash-on-Cash para Colombia.'
+        : 'Strategic 5-phase roadmap (Peace Cushion ➔ Bastion AI Engine ➔ Hard Assets ➔ Real Estate). Includes Barbell Vault and Cash-on-Cash calculator.'
+    },
+    {
+      elementId: 'balanz-view-boveda_ev',
+      placement: 'top',
+      shape: 'rect',
+      emoji: '⚖️',
+      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
+      title: isEs ? 'Bóveda de Decisiones & EV (Bill Benter)' : 'EV Decisions Vault (Bill Benter)',
+      tab: 'balanz',
+      subtab: 'boveda_ev',
+      subtabType: 'balanz',
+      desc: isEs 
+        ? 'Toma decisiones con ventaja matemática en 30 segundos. Calcula el Valor Esperado (EV), colchón de error, Criterio de Kelly, sella tus decisiones y audita tu calibración con el Brier Score.'
+        : 'Make decisions with mathematical edge in 30 seconds. Calculates Expected Value (EV), safety cushion, Kelly Criterion, logs decisions, and audits Brier Score.'
     },
 
     // ── CAPÍTULO 6: AJUSTES Y EL GENIO ──
@@ -428,15 +508,22 @@ export default function AppTour({ onComplete }) {
     const currentTarget = steps[currentStep];
     setActiveTab(currentTarget.tab);
 
-    // Activar sub-pestaña si corresponde
+    // Activar sub-pestaña si corresponde (soporte modular en Calendar, Balanz, Todo y Alquimia)
     if (currentTarget.subtab && currentTarget.subtabType) {
       setTimeout(() => {
-        const subBtnId = currentTarget.subtabType === 'calendar' 
-          ? `calendar-subtab-${currentTarget.subtab}`
-          : `alquimia-subtab-${currentTarget.subtab}`;
+        let subBtnId;
+        if (currentTarget.subtabType === 'calendar') {
+          subBtnId = `calendar-subtab-${currentTarget.subtab}`;
+        } else if (currentTarget.subtabType === 'balanz') {
+          subBtnId = `balanz-subtab-${currentTarget.subtab}`;
+        } else if (currentTarget.subtabType === 'todo') {
+          subBtnId = `todo-subtab-${currentTarget.subtab}`;
+        } else {
+          subBtnId = `alquimia-subtab-${currentTarget.subtab}`;
+        }
         const subBtn = document.getElementById(subBtnId);
         if (subBtn) subBtn.click();
-      }, 40);
+      }, 50);
     }
 
     let isMounted = true;
@@ -669,12 +756,15 @@ export default function AppTour({ onComplete }) {
             </span>
 
             <button 
-              onClick={handleSkip} 
+              type="button"
+              onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
+              onClick={(e) => { e.stopPropagation(); handleSkip(); }} 
               style={{
-                background: 'transparent', border: 'none',
-                color: isLight ? '#666' : 'var(--white-dim)',
-                cursor: 'pointer', display: 'flex', alignItems: 'center',
-                padding: '3px', borderRadius: '50%',
+                background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(212,168,83,0.2)',
+                color: isLight ? '#444' : 'var(--white-soft)',
+                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                minWidth: '30px', minHeight: '30px', borderRadius: '50%',
+                pointerEvents: 'auto', position: 'relative', zIndex: 10,
                 transition: 'color 0.2s, transform 0.2s'
               }}
               title={isEs ? 'Saltar Tour' : 'Skip Tour'}

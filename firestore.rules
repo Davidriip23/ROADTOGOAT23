@@ -1,0 +1,143 @@
+rules_version = '2';
+
+// ===============================================================
+// Assumed Data Model — Road To GOAT (rtg23-de695)
+// ===============================================================
+//
+// This security rules file enforces strict per-user isolation and
+// schema validation for the Road To GOAT web & Capacitor app.
+//
+// Collection: users
+// Document ID: {userId} (must match request.auth.uid)
+// Fields:
+//   - userData: map (required, <= 200 top-level keys) - Dictionary of the
+//     user's `rtg_*` localStorage backup keys synced via `src/firebase.js`.
+//   - updatedAt: string | timestamp (required; if string, ISO 8601 format
+//     10..64 chars; if timestamp, valid Firestore timestamp) - Last cloud
+//     sync timestamp.
+//   - email: string (optional, 3..254 chars, valid email format) -
+//     User's account email metadata (PII: strictly owner-only read).
+//   - displayName: string (optional, 1..120 chars) - User's display name.
+//   - schemaVersion: string (optional, 1..20 chars) - Backup schema version
+//     (e.g., "2.0.0").
+//
+// Access Control:
+//   - Read / Create / Update / Delete: Strictly restricted to the
+//     authenticated document owner (`request.auth.uid == userId`).
+//   - All other collections and subcollections are denied by default.
+//
+// ===============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    // Check if the user is signed in via Firebase Authentication
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    // Check if the authenticated user owns the `/users/{userId}` path
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Verify UID hasn't been tampered with on create (if ever included)
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    // Ensure uid field is not modified on update (if ever included)
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    // Validate required fields exist in the resulting document
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // Enforce strict schema (reject any extraneous/undeclared fields)
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    // Validate optional string field (if present, must be string within bounds)
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    // Validate email format
+    function isValidEmail(email) {
+      return email is string &&
+        email.size() >= 3 &&
+        email.size() <= 254 &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // Validate ISO 8601 date string format (YYYY-MM-DDTHH:MM:SS...) or Firestore timestamp
+    // Note: String regex validates ISO 8601 format and bounds length to prevent 1MB DoS payloads.
+    function isValidUpdatedAt(value) {
+      return value is timestamp ||
+        (value is string &&
+         value.size() >= 10 &&
+         value.size() <= 64 &&
+         value.matches("^\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z?$"));
+    }
+
+    // Validate optional email field (string, bounded length, valid format)
+    function isValidOptionalOwnerEmail() {
+      return !('email' in request.resource.data) ||
+        isValidEmail(request.resource.data.email);
+    }
+
+    // ===============================================================
+    // Domain Validators (Applied on BOTH create and update)
+    // ===============================================================
+
+    function isValidUserBackup(data) {
+      return hasOnlyAllowedFields([
+          'userData',
+          'updatedAt',
+          'email',
+          'displayName',
+          'schemaVersion'
+        ]) &&
+        hasRequiredFields(['userData', 'updatedAt']) &&
+        data.userData is map &&
+        data.userData.size() <= 200 &&
+        isValidUpdatedAt(data.updatedAt) &&
+        isValidOptionalOwnerEmail() &&
+        isValidOptionalString('displayName', 1, 120) &&
+        isValidOptionalString('schemaVersion', 1, 20) &&
+        uidUnchanged();
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    // Per-user cloud backup document (`/users/{userId}`)
+    // Contains PII (`email`, `displayName`, personal RTG data), so read/write
+    // is strictly isolated to the authenticated owner (`userId == request.auth.uid`).
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidUserBackup(request.resource.data);
+      allow update: if isOwner(userId) && isValidUserBackup(request.resource.data) && uidNotModified();
+      allow delete: if isOwner(userId);
+    }
+
+    // Default deny for all other collections, documents, and subcollections
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

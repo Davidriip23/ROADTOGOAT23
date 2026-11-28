@@ -281,7 +281,7 @@ function AgregarLibroModal({ onClose, onSave }) {
   );
 }
 
-export default function BibliotecaTab() {
+export default function BibliotecaTab({ hideHeader = false } = {}) {
   const lang = useRTGStore(state => state.lang) || 'es';
   const isEs = lang.startsWith('es');
   const libros = useRTGStore(state => state.booksRead) || [];
@@ -311,19 +311,21 @@ export default function BibliotecaTab() {
   return (
     <div className="tab-container">
       {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
-          title={isEs ? 'Clic para info' : 'Click for info'}
-        >
-          {isEs ? 'Biblioteca del Ser 📚' : 'Library of the Soul 📚'}
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.1em' }}>
-          {isEs ? 'ALIMENTO DEL ALMA — SABIDURÍA ACUMULADA' : 'SOUL NOURISHMENT — ACCUMULATED WISDOM'}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
+            title={isEs ? 'Clic para info' : 'Click for info'}
+          >
+            {isEs ? 'Biblioteca del Ser 📚' : 'Library of the Soul 📚'}
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.1em' }}>
+            {isEs ? 'ALIMENTO DEL ALMA — SABIDURÍA ACUMULADA' : 'SOUL NOURISHMENT — ACCUMULATED WISDOM'}
+          </p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 

@@ -1,11 +1,23 @@
 import { useState, useRef, useEffect } from "react";
 import { useRTGStore } from "../store/useRTGStore.js";
 
-export default function HealthManifest({ onAccept }) {
+export default function HealthManifest({ onAccept, onCancel }) {
   const theme = useRTGStore(state => state.theme);
   const lang = useRTGStore(state => state.lang);
   const isEs = !lang || lang.startsWith('es');
   const isLight = theme === 'light';
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape' && onCancel) {
+        e.preventDefault();
+        useRTGStore.getState().setActiveTab('tracker');
+        onCancel();
+      }
+    };
+    window.addEventListener('keydown', onKey, true);
+    return () => window.removeEventListener('keydown', onKey, true);
+  }, [onCancel]);
 
   // Paleta de colores responsiva al tema
   const colors = {
@@ -103,12 +115,34 @@ export default function HealthManifest({ onAccept }) {
 
       {/* ── HEADER ── */}
       <div style={{ maxWidth: 520, width: "100%", marginBottom: 16 }}>
-        <div style={{
-          fontSize: 9, letterSpacing: "0.35em",
-          color: `${colors.alert}bb`, textTransform: "uppercase",
-          fontFamily: "var(--font-mono)", marginBottom: 6,
-        }}>
-          {isEs ? "PROTOCOLO AVANZADO — LECTURA OBLIGATORIA" : "ADVANCED PROTOCOL — REQUIRED READING"}
+        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+          <div style={{
+            fontSize: 9, letterSpacing: "0.35em",
+            color: `${colors.alert}bb`, textTransform: "uppercase",
+            fontFamily: "var(--font-mono)",
+          }}>
+            {isEs ? "PROTOCOLO AVANZADO — LECTURA OBLIGATORIA" : "ADVANCED PROTOCOL — REQUIRED READING"}
+          </div>
+          {onCancel && (
+            <button
+              type="button"
+              onClick={onCancel}
+              aria-label={isEs ? "Volver al Tracker" : "Back to Tracker"}
+              style={{
+                background: "rgba(255,255,255,0.06)",
+                border: `1px solid ${colors.border}`,
+                borderRadius: 99,
+                padding: "6px 12px",
+                color: colors.white,
+                fontSize: 11,
+                fontWeight: 800,
+                cursor: "pointer",
+                minHeight: 34,
+              }}
+            >
+              {isEs ? "← Volver" : "← Back"}
+            </button>
+          )}
         </div>
         <h2 style={{
           fontFamily: "var(--font-ui)",

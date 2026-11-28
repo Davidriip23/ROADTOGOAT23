@@ -2,14 +2,16 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { Brain, BookOpen, Clock, ChevronDown, ChevronUp, Snowflake, Wind, Check, AlertTriangle } from 'lucide-react';
 import { useRTGStore } from '../store/useRTGStore.js';
+import { ApolloDionysusDailyTrackerCard } from './ApolloDionysusModule.jsx';
 
 // ── MENTALIDAD VIEW ──
-export default function MentalidadView({ lang = 'es' }) {
+export default function MentalidadView({ lang = 'es', hideHeader = false }) {
   const [section, setSection] = useState('weekly');
   const [showInfo, setShowInfo] = useState(false);
 
   const SECTIONS = [
     { id: 'weekly', emoji: '📊', label: lang.startsWith('en') ? 'WEEKLY REVIEW' : 'REVISIÓN SEMANAL' },
+    { id: 'apollo_dionysus', emoji: '🏛️', label: lang.startsWith('en') ? 'APOLLO & DIONYSUS' : 'APOLO & DIONISO' },
     { id: 'biohacking', emoji: '⚡', label: 'BIOHACKING' },
     { id: 'autoconciencia', emoji: '🪞', label: lang.startsWith('en') ? 'AWARENESS' : 'AUTOCONCIENCIA' },
   ];
@@ -29,23 +31,25 @@ export default function MentalidadView({ lang = 'es' }) {
       `}</style>
 
       {/* HEADER */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '22px', gap: '4px' }}>
-        <h3 className="display-lg" style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800 }}>
-          {lang.startsWith('en') ? 'Mind ' : 'Mente '}
-          <span 
-            onClick={() => setShowInfo(true)} 
-            style={{ cursor: 'pointer', display: 'inline-block', filter: 'drop-shadow(0 0 4px rgba(212,168,83,0.4))' }}
-            title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
-          >
-            🧠
-          </span>
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', textAlign: 'center', margin: 0, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
-          {lang.startsWith('en') 
-            ? 'TRAIN YOUR COGNITIVE FOCUS AND FORGE RESILIENCE.'
-            : 'ENTRENA TU ENFOQUE COGNITIVO Y FORJA RESILIENCIA.'}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '22px', gap: '4px' }}>
+          <h3 className="display-lg" style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800 }}>
+            {lang.startsWith('en') ? 'Mind ' : 'Mente '}
+            <span 
+              onClick={() => setShowInfo(true)} 
+              style={{ cursor: 'pointer', display: 'inline-block', filter: 'drop-shadow(0 0 4px rgba(212,168,83,0.4))' }}
+              title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+            >
+              🧠
+            </span>
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', textAlign: 'center', margin: 0, textTransform: 'uppercase', letterSpacing: '0.15em' }}>
+            {lang.startsWith('en') 
+              ? 'TRAIN YOUR COGNITIVE FOCUS AND FORGE RESILIENCE.'
+              : 'ENTRENA TU ENFOQUE COGNITIVO Y FORJA RESILIENCIA.'}
+          </p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 
@@ -110,6 +114,7 @@ export default function MentalidadView({ lang = 'es' }) {
       </div>
 
       {section === 'weekly' && <WeeklyReviewView lang={lang} />}
+      {section === 'apollo_dionysus' && <ApolloDionysusDailyTrackerCard lang={lang} />}
       {section === 'biohacking' && <BiohackingSection lang={lang} />}
       {section === 'autoconciencia' && <AutoconcienciaSection lang={lang} />}
     </div>

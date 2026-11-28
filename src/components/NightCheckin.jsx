@@ -93,6 +93,9 @@ export default function NightCheckin({ progress: initialProgress, habitsStatus, 
   const [gratitude2, setGratitude2] = useState('');
   const [gratitude3, setGratitude3] = useState('');
   const [socraticAnswer, setSocraticAnswer] = useState('');
+  const [apollonianMoment, setApollonianMoment] = useState('');
+  const [dionysianMoment, setDionysianMoment] = useState('');
+  const saveApolloDionysusLog = useRTGStore(state => state.saveApolloDionysusLog);
 
   const confirmSeal = useConfirmSeal();
 
@@ -131,6 +134,13 @@ export default function NightCheckin({ progress: initialProgress, habitsStatus, 
     const composedJournal = `[1] ${gratitude1.trim()} [2] ${gratitude2.trim()} [3] ${gratitude3.trim()}`;
     setJournalNote(composedJournal);
 
+    if (apollonianMoment.trim() || dionysianMoment.trim()) {
+      saveApolloDionysusLog({
+        apollonian: apollonianMoment,
+        dionysian: dionysianMoment
+      });
+    }
+
     // Sellar Jornada e inyectar datos
     const closeData = {
       progress: currentProgress,
@@ -138,6 +148,8 @@ export default function NightCheckin({ progress: initialProgress, habitsStatus, 
       journalNote: composedJournal,
       tomorrowIntention: tomorrowIntention.trim(),
       socraticAnswer: socraticAnswer.trim(),
+      apollonianMoment: apollonianMoment.trim(),
+      dionysianMoment: dionysianMoment.trim(),
       closedAt: new Date().toISOString(),
       closed: true
     };
@@ -554,7 +566,7 @@ export default function NightCheckin({ progress: initialProgress, habitsStatus, 
             ))}
 
             {/* Intención de mañana */}
-            <div style={{ marginBottom: '22px' }}>
+            <div style={{ marginBottom: '16px' }}>
               <label style={{ display: 'block', fontSize: '0.55rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.05em', marginBottom: '6px', textTransform: 'uppercase' }}>{txt.int_label}</label>
               <input
                 type="text"
@@ -563,6 +575,29 @@ export default function NightCheckin({ progress: initialProgress, habitsStatus, 
                 placeholder={txt.int_placeholder}
                 className="input-luxury"
                 style={{ padding: '10px' }}
+              />
+            </div>
+
+            {/* Balance Diario: 1 Momento Apolíneo + 1 Momento Dionisíaco */}
+            <div style={{ marginBottom: '18px', padding: '12px', borderRadius: 'var(--radius-md)', border: '1px solid rgba(212,168,83,0.2)', background: 'rgba(212,168,83,0.03)', display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              <span style={{ fontSize: '0.55rem', fontWeight: 900, color: 'var(--gold-light)', letterSpacing: '0.06em', textTransform: 'uppercase' }}>
+                🏛️🍇 {lang.startsWith('en') ? 'Apollonian & Dionysian Balance' : 'Equilibrio Apolíneo y Dionisíaco'}
+              </span>
+              <input
+                type="text"
+                value={apollonianMoment}
+                onChange={e => setApollonianMoment(e.target.value.slice(0, 90))}
+                placeholder={lang.startsWith('en') ? '🏛️ Apollonian: 1 thing planned, ordered or achieved with discipline...' : '🏛️ Apolíneo: 1 cosa planeada, ordenada o lograda con disciplina...'}
+                className="input-luxury"
+                style={{ padding: '8px 10px', fontSize: '0.72rem' }}
+              />
+              <input
+                type="text"
+                value={dionysianMoment}
+                onChange={e => setDionysianMoment(e.target.value.slice(0, 90))}
+                placeholder={lang.startsWith('en') ? '🍇 Dionysian: 1 thing felt deeply or enjoyed without filter...' : '🍇 Dionisíaco: 1 cosa sentida con intensidad o disfrutada sin filtro...'}
+                className="input-luxury"
+                style={{ padding: '8px 10px', fontSize: '0.72rem' }}
               />
             </div>
 

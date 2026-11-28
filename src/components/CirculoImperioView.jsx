@@ -28,7 +28,7 @@ function getPastWeekIds(count = 3) {
   return list;
 }
 
-export default function CirculoImperioView() {
+export default function CirculoImperioView({ hideHeader = false } = {}) {
   const circleEmpire = useRTGStore(state => state.circleEmpire) || [];
   const setCircleEmpire = useRTGStore(state => state.setCircleEmpire);
   const lang = useRTGStore(state => state.lang);
@@ -116,19 +116,21 @@ export default function CirculoImperioView() {
   return (
     <div className="animate-fadeIn" style={{ width: '100%' }}>
       {/* Header */}
-      <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
-          title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
-        >
-          {tDict.title}
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.15em' }}>
-          {tDict.subtitle}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
+            title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+          >
+            {tDict.title}
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.15em' }}>
+            {tDict.subtitle}
+          </p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useRTGStore } from '../store/useRTGStore.js';
-import { Sparkles, Edit2, Compass, Heart, Award, HelpCircle, Save, ChevronDown, ChevronUp, AlertCircle, BookOpen } from 'lucide-react';
+import { Sparkles, Edit2, Compass, Heart, Award, HelpCircle, Save, ChevronDown, ChevronUp, AlertCircle, BookOpen, Target } from 'lucide-react';
 import { t } from '../data/translations.js';
+import SpecGoalsModule from './SpecGoalsModule.jsx';
 
-export default function PropositoView() {
+export default function PropositoView({ hideHeader = false } = {}) {
   const lang = useRTGStore(state => state.lang);
   const theme = useRTGStore(state => state.theme);
   const isLight = theme === 'light';
@@ -13,7 +14,13 @@ export default function PropositoView() {
   const monthlyCompass = useRTGStore(state => state.monthlyCompass);
   const saveMonthlyCompass = useRTGStore(state => state.saveMonthlyCompass);
 
-  const [activeTab, setActiveTab] = useState('ikigai'); // 'ikigai' | 'compass'
+  const [activeTab, setActiveTab] = useState(() => {
+    if (typeof window !== 'undefined' && window.sessionStorage.getItem('rtg_open_spec_tab') === '1') {
+      window.sessionStorage.removeItem('rtg_open_spec_tab');
+      return 'spec';
+    }
+    return 'ikigai';
+  }); // 'ikigai' | 'spec' | 'compass'
   const [editingField, setEditingField] = useState(null); // 'amo' | 'bueno' | 'necesita' | 'pagan' | 'proposito'
   const [tempText, setTempText] = useState('');
   const [showInfo, setShowInfo] = useState(false);
@@ -66,19 +73,21 @@ export default function PropositoView() {
     <div style={{ maxWidth: '600px', margin: '0 auto', paddingBottom: '30px' }} className="animate-fadeUp">
       
       {/* HEADER — mismo patrón que Círculo */}
-      <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
-          title={isEs ? 'Clic para info' : 'Click for info'}
-        >
-          {txt.title}
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.15em' }}>
-          {txt.subtitle}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
+            title={isEs ? 'Clic para info' : 'Click for info'}
+          >
+            {txt.title}
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.15em' }}>
+            {txt.subtitle}
+          </p>
+        </div>
+      )}
 
 
       {showInfo && createPortal(
@@ -127,19 +136,19 @@ export default function PropositoView() {
         document.body
       )}
 
-      {/* SUB-TABS INTERNAS (IKIGAI / BRÚJULA) */}
-      <div style={{ display: 'flex', gap: '8px', marginBottom: '20px', background: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.01)', border: isLight ? '1px solid rgba(212,168,83,0.25)' : '1px solid var(--black-border)', padding: '4px', borderRadius: 'var(--radius-md)' }}>
+      {/* SUB-TABS INTERNAS (IKIGAI / METAS SPEC / BRÚJULA) */}
+      <div style={{ display: 'flex', gap: '6px', marginBottom: '20px', background: isLight ? 'rgba(0,0,0,0.04)' : 'rgba(255,255,255,0.01)', border: isLight ? '1px solid rgba(212,168,83,0.25)' : '1px solid var(--black-border)', padding: '4px', borderRadius: 'var(--radius-md)' }}>
         <button 
           onClick={() => setActiveTab('ikigai')}
           style={{
             flex: 1,
-            padding: '10px',
+            padding: '10px 6px',
             borderRadius: '8px',
             border: 'none',
             background: activeTab === 'ikigai' ? 'var(--gold-gradient)' : 'transparent',
             color: activeTab === 'ikigai' ? '#000' : 'var(--white-dim)',
             fontWeight: 700,
-            fontSize: '0.72rem',
+            fontSize: '0.68rem',
             cursor: 'pointer',
             transition: 'all 0.2s'
           }}
@@ -147,16 +156,33 @@ export default function PropositoView() {
           {txt.tab_ikigai}
         </button>
         <button 
+          onClick={() => setActiveTab('spec')}
+          style={{
+            flex: 1,
+            padding: '10px 6px',
+            borderRadius: '8px',
+            border: 'none',
+            background: activeTab === 'spec' ? 'var(--gold-gradient)' : 'transparent',
+            color: activeTab === 'spec' ? '#000' : 'var(--white-dim)',
+            fontWeight: 800,
+            fontSize: '0.68rem',
+            cursor: 'pointer',
+            transition: 'all 0.2s'
+          }}
+        >
+          🎯 {isEs ? 'Metas SPEC' : 'SPEC Goals'}
+        </button>
+        <button 
           onClick={() => setActiveTab('compass')}
           style={{
             flex: 1,
-            padding: '10px',
+            padding: '10px 6px',
             borderRadius: '8px',
             border: 'none',
             background: activeTab === 'compass' ? 'var(--gold-gradient)' : 'transparent',
             color: activeTab === 'compass' ? '#000' : 'var(--white-dim)',
             fontWeight: 700,
-            fontSize: '0.72rem',
+            fontSize: '0.68rem',
             cursor: 'pointer',
             transition: 'all 0.2s'
           }}
@@ -164,6 +190,9 @@ export default function PropositoView() {
           {txt.tab_compass}
         </button>
       </div>
+
+      {/* ─── PESTAÑA: METAS SPEC ─── */}
+      {activeTab === 'spec' && <SpecGoalsModule />}
 
       {/* ─── PESTAÑA: IKIGAI MAP ─── */}
       {activeTab === 'ikigai' && (

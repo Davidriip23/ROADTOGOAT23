@@ -1,20 +1,22 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { createPortal } from 'react-dom';
 import { VOICE } from '../data/voice.js';
 import { Wind, Target, Flame, CheckCircle2, ChevronRight, RotateCcw, Play, Pause, Square, Zap, Moon, Shield, Mountain, Droplets, ArrowRight, Info, Hand, Lock, Unlock, Timer, Sparkles, BookOpen, Coffee, ChevronDown, ChevronUp, Eye, EyeOff, AlertOctagon, RefreshCw, X, Heart, Trash2, Brain } from 'lucide-react';
 import { mudras, mudraPresets, mudraTips } from '../data/mudras.js';
 import { useLocalStorage, readHistory, calcStreak, getTodayKey, getScopedKey } from '../hooks/useLocalStorage.js';
-import BibliotecaTab from './BibliotecaTab.jsx';
-import NutricionView from './NutricionView.jsx';
-import SubconscienteView from '../components/SubconscienteView.jsx';
-import MentalidadView from '../components/MentalidadView.jsx';
-import PropositoView from '../components/PropositoView.jsx';
-import CirculoImperioView from '../components/CirculoImperioView.jsx';
-import CodexTab from './CodexTab.jsx';
 import { motion } from 'framer-motion';
 import { t } from '../data/translations.js';
 import { useRTGStore } from '../store/useRTGStore.js';
 import HealthManifest from '../components/HealthManifest.jsx';
+import { startAcousticShield, stopAcousticShield, playBreathPhaseCue } from '../utils/binauralAudio.js';
+
+const BibliotecaTab = lazy(() => import('./BibliotecaTab.jsx'));
+const NutricionView = lazy(() => import('./NutricionView.jsx'));
+const SubconscienteView = lazy(() => import('../components/SubconscienteView.jsx'));
+const MentalidadView = lazy(() => import('../components/MentalidadView.jsx'));
+const PropositoView = lazy(() => import('../components/PropositoView.jsx'));
+const CirculoImperioView = lazy(() => import('../components/CirculoImperioView.jsx'));
+const CodexTab = lazy(() => import('./CodexTab.jsx'));
 
 
 // ─── MOTORES DE ALIENTO (PERFORMANCE PROFILES) ─────────────────────────────────
@@ -261,6 +263,30 @@ const MOTORES_TECNICAS_ES = [
       'Termina llenando la parte superior del pecho (fase 3 - clavicular) en un total de 6 seg.',
       'Retén 2 seg en plenitud.',
       'Exhala soltando todo en orden inverso en 6 seg.'
+    ]
+  },
+  {
+    id: 'medula_01',
+    name: 'Respiración Ósea (Gu Sui Xi)',
+    emoji: '🦴',
+    rama: 'Rama del Jing (Médula)',
+    estado: 'DENSIDAD BIOELÉCTRICA',
+    color: '#F3D9A4',
+    glowColor: 'rgba(243,217,164,0.35)',
+    purpose: 'Cultivo de Médula, Esencia Vital (Jing) & Longevidad',
+    subtitle: 'El Qi sigue al Yi: absorbe energía vital hasta el interior de tus huesos.',
+    fundamento: 'Principio Taoísta (Mantak Chia): "El Qi sigue al Yi" — la sangre, el flujo bioeléctrico y la energía vital se concentran donde enfocas la intención. Los riñones gobiernan los huesos y nutren la médula (Jing).',
+    description: 'Técnica taoísta (Bone Marrow Nei Kung de Mantak Chia) que utiliza la intención mental (Yi) y la respiración somática para dirigir el flujo bioeléctrico hacia el sistema esquelético, fortaleciendo la médula ósea, los riñones y la energía vital profunda.',
+    useCase: 'Fatiga adrenal, desgaste profundo, recuperación estructural, meditación somática',
+    timing: { inhale: 5, hold: 3, exhale: 6, holdEmpty: 2 },
+    duracion: '5-10 min',
+    steps: [
+      'Paso 1 — Postura & Despeje: Acuéstate o siéntate con la columna y cuello alineados, ropa suelta, descalzo y palmas descansando hacia arriba.',
+      'Paso 2 — Conexión Respiratoria: Inhala lento por la nariz llenando pulmones y abdomen, y exhala por la boca con un suspiro profundo 3 veces.',
+      'Paso 3 — Escaneo a Tierra: Recorre tu cuerpo y, en cada exhalación, disuelve cualquier tensión residual hacia el suelo.',
+      'Paso 4 — Recorrido Óseo Secuencial: Respira sintiendo el calor entrar al hueso desde la punta hasta la base: Manos (índice izquierdo → cada dedo → mano derecha) → Pies, Piernas, Caderas y Pelvis → Columna (coxis a coronilla vértebra por vértebra) → Cráneo, Mandíbula y Costillas.',
+      'Paso 5 — El Qi sigue al Yi (Esponja Medular): Visualiza todo tu esqueleto absorbiendo energía limpia como una esponja luminosa al inhalar y nutriendo la médula hacia músculos y piel al exhalar.',
+      'Paso 6 — Transición Suave: Profundiza la respiración, mueve lentamente los dedos de manos y pies, y incorpórate despacio conservando la vitalidad.'
     ]
   }
 ];
@@ -509,6 +535,30 @@ const MOTORES_TECNICAS_EN = [
       'Hold full for 2 seconds in stillness.',
       'Exhale releasing everything in reverse order for 6 seconds.'
     ]
+  },
+  {
+    id: 'medula_01',
+    name: 'Bone Breathing (Gu Sui Xi)',
+    emoji: '🦴',
+    rama: 'Jing Branch (Bone Marrow)',
+    estado: 'BIOELECTRIC DENSITY',
+    color: '#F3D9A4',
+    glowColor: 'rgba(243,217,164,0.35)',
+    purpose: 'Marrow Cultivation, Vital Essence (Jing) & Longevity',
+    subtitle: 'Qi follows Yi: draw vital energy deep into your skeletal marrow.',
+    fundamento: 'Taoist Principle (Mantak Chia): "Qi follows Yi" — blood, bioelectric flow, and vitality concentrate wherever focused intention rests. The kidneys govern the bones and nourish marrow (Jing).',
+    description: 'Taoist Bone Marrow Nei Kung technique (Mantak Chia) using focused mental intention (Yi) and somatic breathwork to channel bioelectric energy into the skeletal system, strengthening bone marrow, kidneys, and deep vital energy.',
+    useCase: 'Adrenal fatigue, deep depletion, structural recovery, somatic meditation',
+    timing: { inhale: 5, hold: 3, exhale: 6, holdEmpty: 2 },
+    duracion: '5-10 min',
+    steps: [
+      'Step 1 — Posture & Setup: Lie down or sit with neck and spine aligned, loose clothes, barefoot, palms resting upwards.',
+      'Step 2 — Breath Connection: Inhale slowly through the nose filling lungs and belly, then exhale with a gentle mouth sigh 3 times.',
+      'Step 3 — Grounding Scan: Scan tension areas and dissolve all heaviness into the earth on every exhale.',
+      'Step 4 — Sequential Bone Traversal: Breathe warmth into each bone from tip to base: Hands (left index finger → each finger → right hand) → Toes, Feet, Legs, Hips & Pelvis → Spine (tailbone to crown vertebra by vertebra) → Skull, Jaw & Ribs.',
+      'Step 5 — Qi Follows Yi (Marrow Sponge): Visualize your skeleton absorbing clean energy like a luminous sponge on each inhale and radiating marrow vitality to muscles and skin on each exhale.',
+      'Step 6 — Gentle Transition: Deepen your breath, wiggle fingers and toes slowly, and rise calmly carrying grounded vitality.'
+    ]
   }
 ];
 
@@ -527,6 +577,7 @@ const ARBOL_ES = {
       { label: 'Estresado / Al límite', icon: '😤', desc: 'Frustración, ansiedad, mente acelerada', resultado: 'viento_01' },
       { label: 'Apagado / Sin energía', icon: '😴', desc: 'Letargo, neblina mental, sin motivación', resultado: 'fuego_01' },
       { label: 'Disperso / Abrumado', icon: '😵', desc: 'Saturado, no sabes por dónde empezar', resultado: 'hierro_01' },
+      { label: 'Desgaste profundo / Cultivar Jing', icon: '🦴', desc: 'Fatiga adrenal, revitalizar médula ósea y estructura interna', resultado: 'medula_01' },
       { label: 'Acelerado pero quiero dormir', icon: '🌙', desc: 'Cuerpo exhausto pero mente hiperactiva', resultado: 'noche_01' },
     ]
   },
@@ -536,6 +587,7 @@ const ARBOL_ES = {
       { label: 'Fuerza máxima / Impacto', icon: '💪🏼', desc: 'Calistenia pesada, sparring, sprint físico', resultado: 'roca_01' },
       { label: 'Trabajo profundo (Deep Work)', icon: '🧠', desc: 'Programación, escritura, diseño analítico', resultado: 'hierro_01' },
       { label: 'Explosividad / Sprint', icon: '🚀', desc: 'Reacción inmediata, foco competitivo', resultado: 'fuego_02' },
+      { label: 'Recuperación estructural & Jing', icon: '🦴', desc: 'Recargar médula, riñones y vitalidad post-esfuerzo', resultado: 'medula_01' },
       { label: 'Recuperación post-jornada', icon: '🛌🏼', desc: 'Descompresión después de un día intenso', resultado: 'noche_01' },
     ]
   },
@@ -555,6 +607,7 @@ const ARBOL_EN = {
       { label: 'Stressed / To the limit', icon: '😤', desc: 'Frustration, anxiety, racing mind', resultado: 'viento_01' },
       { label: 'Dull / Low energy', icon: '😴', desc: 'Lethargy, brain fog, lack of motivation', resultado: 'fuego_01' },
       { label: 'Scattered / Overwhelmed', icon: '😵', desc: 'Saturated, don\'t know where to start', resultado: 'hierro_01' },
+      { label: 'Deep fatigue / Cultivate Jing', icon: '🦴', desc: 'Adrenal exhaustion, revitalize bone marrow and deep core', resultado: 'medula_01' },
       { label: 'Wired but want to sleep', icon: '🌙', desc: 'Exhausted body but hyperactive mind', resultado: 'noche_01' },
     ]
   },
@@ -564,6 +617,7 @@ const ARBOL_EN = {
       { label: 'Max strength / Impact', icon: '💪🏼', desc: 'Heavy calisthenics, sparring, physical sprint', resultado: 'roca_01' },
       { label: 'Deep Work', icon: '🧠', desc: 'Programming, writing, analytical design', resultado: 'hierro_01' },
       { label: 'Explosiveness / Sprint', icon: '🚀', desc: 'Immediate reaction, competitive focus', resultado: 'fuego_02' },
+      { label: 'Structural & Jing recovery', icon: '🦴', desc: 'Recharge bone marrow, kidneys and post-effort vitality', resultado: 'medula_01' },
       { label: 'Post-workday recovery', icon: '🛌🏼', desc: 'Decompression after an intense day', resultado: 'noche_01' },
     ]
   },
@@ -623,6 +677,7 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
   const isLight = theme === 'light';
   const activeLang = lang || 'es';
   const [sub, setSub] = useState('alquimia');
+  const [showAlquimiaInfo, setShowAlquimiaInfo] = useState(false);
   const txt = t(activeLang, 'alquimia');
   const subtxt = t(activeLang, 'subconsciente');
   
@@ -642,6 +697,116 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
     { id: 'mentalidad', emoji: '🧠', label: activeLang.startsWith('en') ? 'MIND' : 'MENTE' },
   ];
 
+  const tabTitles = {
+    alquimia: {
+      title: activeLang.startsWith('en') ? 'Alchemy 🔮' : 'Alquimia 🔮',
+      subtitle: activeLang.startsWith('en') ? 'Bioenergetic Chamber' : 'CÁMARA DE BIOENERGÉTICA',
+      icon: '🔮',
+      desc: activeLang.startsWith('en') 
+        ? 'Somatic energy control, breathwork, and emotional transmutation.' 
+        : 'Control de energía somática, respiración y transmutación de emociones.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Sovereignty & Transmutation:' : 'Soberanía y Transmutación:', text: activeLang.startsWith('en') ? 'Convert base emotions into willpower and sign sovereign focus contracts.' : 'Transmuta deseos descontrolados y firma pactos solemnes de enfoque.' },
+        { label: activeLang.startsWith('en') ? 'Bioenergetic Triad:' : 'Tríada Bioenergética:', text: activeLang.startsWith('en') ? 'Wim Hof hyperoxygenation, Stoic calibration, and emergency grounding.' : 'Oxigenación Wim Hof, calibración estoica y protocolos vagales de emergencia.' },
+        { label: activeLang.startsWith('en') ? 'Mudra Code:' : 'Códice de Mudras:', text: activeLang.startsWith('en') ? 'Energetic hand positions connected to specific brain activation regions.' : 'Gestos energéticos con las manos conectados a zonas específicas de estimulación neural.' }
+      ]
+    },
+    codex: {
+      title: activeLang.startsWith('en') ? 'The Dynamic Codex 📜' : 'El Códice Dinámico 📜',
+      subtitle: activeLang.startsWith('en') ? 'CLASSICAL WISDOM + YOUR INDIVIDUAL PHILOSOPHY' : 'SABIDURÍA CLÁSICA + TU FILOSOFÍA INDIVIDUAL',
+      icon: '📜',
+      desc: activeLang.startsWith('en')
+        ? 'Your living book of sovereign rules, mental models, and decisions.'
+        : 'Tu libro viviente de reglas soberanas, modelos mentales y decisiones.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Transcendental Decisions:' : 'Decisiones Trascendentales:', text: activeLang.startsWith('en') ? 'Log pivotal decisions with expected value and emotional state.' : 'Registra decisiones estratégicas calculando valor esperado y serenidad.' },
+        { label: activeLang.startsWith('en') ? 'Premeditatio Malorum:' : 'Premeditatio Malorum:', text: activeLang.startsWith('en') ? 'Deconstruct worst-case scenarios before they happen.' : 'Desactiva el miedo analizando y neutralizando el peor escenario posible.' }
+      ]
+    },
+    nutricion: {
+      title: 'Fuel 🥩',
+      subtitle: activeLang.startsWith('en') ? 'TACTICAL NUTRITION FOR THE SOVEREIGN’S BRAIN' : 'BIOENERGÍA ESTRATÉGICA & COMBUSTIBLE DE LEYENDA',
+      icon: '🥩',
+      desc: activeLang.startsWith('en')
+        ? 'Precision metabolic fueling and circadian nutritional timing.'
+        : 'Combustible metabólico de precisión y crononutrición circadiana.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Circadian Windows:' : 'Ventanas Circadianas:', text: activeLang.startsWith('en') ? 'Sync food intake with peak insulin sensitivity.' : 'Sincroniza ingestas con la máxima sensibilidad a la insulina.' },
+        { label: activeLang.startsWith('en') ? 'Fuel Quality:' : 'Calidad de Combustible:', text: activeLang.startsWith('en') ? 'Prioritize nutrient density and clean energetic output.' : 'Prioriza densidad nutricional y suprime picos de glucosa.' }
+      ]
+    },
+    libros: {
+      title: activeLang.startsWith('en') ? 'Library of the Soul 📚' : 'Biblioteca del Ser 📚',
+      subtitle: activeLang.startsWith('en') ? 'SOUL NOURISHMENT — ACCUMULATED WISDOM' : 'ALIMENTO DEL ALMA — SABIDURÍA ACUMULADA',
+      icon: '📚',
+      desc: activeLang.startsWith('en')
+        ? 'Read, reflect, and assimilate foundational works of human mastery.'
+        : 'Lee, reflexiona y asimila obras fundamentales de la maestría humana.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Compound Knowledge:' : 'Conocimiento Compuesto:', text: activeLang.startsWith('en') ? 'Each page read is capital deposited in your mental fortress.' : 'Cada página leída es capital depositado en tu fortaleza mental.' }
+      ]
+    },
+    proposito: {
+      title: activeLang.startsWith('en') ? 'Sovereign Purpose ⚜️' : 'Propósito Soberano ⚜️',
+      subtitle: activeLang.startsWith('en') ? 'SOUL DIMENSION — YOUR NORTH DIRECTION' : 'DIMENSIÓN DEL ALMA — TU NORTE ESTRATÉGICO',
+      icon: '⚜️',
+      desc: activeLang.startsWith('en')
+        ? 'Align your daily actions with your lifelong Ikigai and strategic compass.'
+        : 'Alinea tus acciones diarias con tu Ikigai y brújula estratégica.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Ikigai Map:' : 'Mapa Ikigai:', text: activeLang.startsWith('en') ? 'Intersection of what you love, what you are good at, and what the world needs.' : 'Intersección de pasión, maestría, necesidad del mundo y retribución.' },
+        { label: activeLang.startsWith('en') ? 'Monthly Compass:' : 'Brújula Mensual:', text: activeLang.startsWith('en') ? 'Monthly strategic recalibration across 5 existential pillars.' : 'Recalibración estratégica mensual en 5 pilares vitales.' }
+      ]
+    },
+    relaciones: {
+      title: activeLang.startsWith('en') ? 'Circle of the Empire 👥' : 'Círculo del Imperio 👥',
+      subtitle: activeLang.startsWith('en') ? 'YOUR CIRCLE SHAPES YOUR DESTINY' : 'TU CÍRCULO FORJA TU DESTINO',
+      icon: '👥',
+      desc: activeLang.startsWith('en')
+        ? 'Nurture your closest 15 relationships with intentional presence.'
+        : 'Cultiva tus 15 relaciones clave con presencia intencional.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Dunbar Allocation:' : 'Asignación Dunbar:', text: activeLang.startsWith('en') ? 'Track quality time invested in high-value allies and family.' : 'Mide el tiempo de calidad invertido en aliados y personas sagradas.' }
+      ]
+    },
+    sincronia: {
+      title: activeLang.startsWith('en') ? 'Synchronicity Log ✨' : 'Bitácora de Sincronía ✨',
+      subtitle: activeLang.startsWith('en') ? 'PORTAL 11:11 & SOVEREIGN MANIFESTATION' : 'PORTAL 11:11 & MANIFESTACIÓN SOBERANA',
+      icon: '✨',
+      desc: activeLang.startsWith('en')
+        ? 'Record meaningful coincidences and calibrate your reticular activation system.'
+        : 'Registra coincidencias y calibra tu sistema de activación reticular.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Signs & Signals:' : 'Señales & Sincronías:', text: activeLang.startsWith('en') ? 'Log repeating numbers, serendipities, and intuitive insights.' : 'Documenta números maestros, sincronicidades e intuiciones clave.' }
+      ]
+    },
+    subconsciente: {
+      title: activeLang.startsWith('en') ? 'Subconscious 🌙' : 'Subconsciente 🌙',
+      subtitle: activeLang.startsWith('en') ? 'REPROGRAM YOUR SUBCONSCIOUS MIND' : 'REPROGRAMA TU MENTE SUBCONSCIENTE',
+      icon: '🌙',
+      desc: activeLang.startsWith('en')
+        ? 'Nightly SATS, circadian calculations, and binaural neural entrainment.'
+        : 'SATS nocturno, cálculo circadiano y arrastre neuronal con ondas binaurales.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Nightly SATS:' : 'SATS Nocturno:', text: activeLang.startsWith('en') ? 'State Akin to Sleep visualization before slumber.' : 'Visualización en estado previo al sueño para impregnar el subconsciente.' },
+        { label: activeLang.startsWith('en') ? 'Binaural Entrainment:' : 'Ondas Binaurales:', text: activeLang.startsWith('en') ? 'Delta, Theta, and Alpha frequencies for deep states.' : 'Frecuencias Delta, Theta y Alfa para estados mentales profundos.' }
+      ]
+    },
+    mentalidad: {
+      title: activeLang.startsWith('en') ? 'Mindset & Models 🧠' : 'Mentalidad & Modelos 🧠',
+      subtitle: activeLang.startsWith('en') ? 'TRAIN YOUR COGNITIVE FOCUS AND FORGE RESILIENCE' : 'ENTRENA TU ENFOQUE COGNITIVO Y FORJA RESILIENCIA',
+      icon: '🧠',
+      desc: activeLang.startsWith('en')
+        ? 'Stoic cognitive training, apnea tables, and sovereign mental frameworks.'
+        : 'Entrenamiento cognitivo estoico, tablas de apnea y modelos mentales.',
+      bullets: [
+        { label: activeLang.startsWith('en') ? 'Apnea Tables:' : 'Tablas de Apnea:', text: activeLang.startsWith('en') ? 'Hypoxia tolerance and vagal nerve stimulation under stress.' : 'Tolerancia a la hipoxia y activación del nervio vago bajo estrés.' }
+      ]
+    }
+  };
+
+  const currentHeader = tabTitles[sub] || tabTitles.alquimia;
+
   // Durante el tour mostramos el contenido (preview) sin marcar el manifiesto
   // como aceptado: el gate de salud sigue intacto una vez termina el tour.
   if (!manifestAccepted && !tourPreview) {
@@ -651,12 +816,32 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
           localStorage.setItem("rtg_health_manifest_accepted", "true");
           setManifestAccepted(true);
         }}
+        onCancel={() => {
+          useRTGStore.getState().setActiveTab('tracker');
+        }}
       />
     );
   }
 
   return (
     <div id="alquimia-container" className="animate-fadeUp" style={{ padding: '0 20px 20px', minHeight: '100%' }}>
+      
+      {/* 🔮 Cabecera Principal Alquimia (PRIMERO EL TÍTULO) */}
+      <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', width: '100%' }}>
+        <h3 
+          className="display-lg" 
+          onClick={() => setShowAlquimiaInfo(true)}
+          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer' }}
+          title={activeLang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+        >
+          {currentHeader.title}
+        </h3>
+        <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', marginTop: '4px', margin: 0, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+          {currentHeader.subtitle}
+        </p>
+      </div>
+
+      {/* 🔮 SUBTAB BAR MODULAR (ABAJO LAS OTRAS PESTAÑAS) */}
       <div id="alquimia-subtab-bar" className="subtab-container" style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '16px', WebkitOverflowScrolling: 'touch' }}>
         {TABS.map(t => (
           <button 
@@ -672,15 +857,70 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
         ))}
       </div>
 
-      {sub === 'alquimia' && <div id="alquimia-view-alquimia"><CamaraAlquimiaView lang={lang} /></div>}
-      {sub === 'codex' && <div id="alquimia-view-codex"><CodexTab /></div>}
-      {sub === 'nutricion' && <div id="alquimia-view-nutricion"><NutricionView lang={lang} /></div>}
-      {sub === 'libros' && <div id="alquimia-view-libros"><BibliotecaTab lang={lang} embedded={true} /></div>}
-      {sub === 'proposito' && <div id="alquimia-view-proposito"><PropositoView /></div>}
-      {sub === 'relaciones' && <div id="alquimia-view-relaciones"><CirculoImperioView /></div>}
-      {sub === 'sincronia' && <div id="alquimia-view-sincronia"><SincroniaView lang={lang} /></div>}
-      {sub === 'subconsciente' && <div id="alquimia-view-subconsciente"><SubconscienteView lang={lang} /></div>}
-      {sub === 'mentalidad' && <div id="alquimia-view-mentalidad"><MentalidadView lang={lang} /></div>}
+      {/* VISTAS MODULARES */}
+      {sub === 'alquimia' && <div id="alquimia-view-alquimia"><CamaraAlquimiaView lang={lang} hideHeader={true} /></div>}
+      {sub !== 'alquimia' && sub !== 'sincronia' && (
+        <div id={`alquimia-view-${sub}`} style={{ minHeight: '120px' }}>
+          <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
+            {sub === 'codex' && <CodexTab hideHeader={true} />}
+            {sub === 'nutricion' && <NutricionView lang={lang} hideHeader={true} />}
+            {sub === 'libros' && <BibliotecaTab lang={lang} embedded={true} hideHeader={true} />}
+            {sub === 'proposito' && <PropositoView hideHeader={true} />}
+            {sub === 'relaciones' && <CirculoImperioView hideHeader={true} />}
+            {sub === 'subconsciente' && <SubconscienteView lang={lang} hideHeader={true} />}
+            {sub === 'mentalidad' && <MentalidadView lang={lang} hideHeader={true} />}
+          </Suspense>
+        </div>
+      )}
+      {sub === 'sincronia' && <div id="alquimia-view-sincronia"><SincroniaView lang={lang} hideHeader={true} /></div>}
+
+      {/* Modal Informativo del Módulo */}
+      {showAlquimiaInfo && createPortal(
+        <div 
+          onClick={(e) => e.target === e.currentTarget && setShowAlquimiaInfo(false)}
+          style={{
+            position: 'fixed', inset: 0, zIndex: 9999999,
+            background: 'rgba(0,0,0,0.85)', backdropFilter: 'blur(8px)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            padding: '20px', animation: 'fadeIn 0.25s', boxSizing: 'border-box'
+          }}
+        >
+          <div style={{
+            background: 'var(--black-card)', border: '1.5px solid var(--gold-mid)',
+            borderRadius: 'var(--radius-lg)', padding: '20px', maxWidth: '340px', width: '100%',
+            maxHeight: '85vh', overflowY: 'auto', boxSizing: 'border-box',
+            textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
+            display: 'flex', flexDirection: 'column', gap: '10px'
+          }}>
+            <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>{currentHeader.icon || '🔮'}</div>
+            <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
+              {currentHeader.title}
+            </h4>
+            <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', fontStyle: 'italic', margin: 0 }}>
+              {currentHeader.desc || currentHeader.subtitle}
+            </p>
+            {currentHeader.bullets && (
+              <div style={{ textAlign: 'left', fontSize: '0.72rem', color: 'var(--white-soft)', lineHeight: 1.45, margin: '6px 0', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                {currentHeader.bullets.map((b, i) => (
+                  <p key={i} style={{ margin: 0 }}>⚡ <strong>{b.label}</strong> {b.text}</p>
+                ))}
+              </div>
+            )}
+            <button 
+              onClick={() => setShowAlquimiaInfo(false)} 
+              className="btn-gold card-glow"
+              style={{
+                width: '100%', padding: '10px', borderRadius: 'var(--radius-md)',
+                background: 'var(--gold-gradient)', border: 'none', color: '#000',
+                fontWeight: 900, fontSize: '0.72rem', letterSpacing: '0.1em', cursor: 'pointer'
+              }}
+            >
+              {activeLang.startsWith('en') ? 'UNDERSTOOD' : 'ENTENDIDO'}
+            </button>
+          </div>
+        </div>,
+        document.body
+      )}
     </div>
   );
 }
@@ -711,11 +951,6 @@ export function PoloATierraModal({ isOpen, onClose, streak }) {
   const [breathDone, setBreathDone] = useState(false);
   const timerRef = useRef(null);
 
-  // Web Audio Refs for binaural beats
-  const audioCtxRef = useRef(null);
-  const oscLeftRef = useRef(null);
-  const oscRightRef = useRef(null);
-
   const getSovereignName = () => {
     try {
       const user = JSON.parse(localStorage.getItem('rtg_google_user'));
@@ -729,83 +964,21 @@ export function PoloATierraModal({ isOpen, onClose, streak }) {
   const time = now.toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' });
   const date = now.toLocaleDateString('es-CO', { day: 'numeric', month: 'long', year: 'numeric' });
 
-  const startBinaural = (frequency, beatFreq) => {
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-      stopBinaural();
-
-      const oscLeft = ctx.createOscillator();
-      const oscRight = ctx.createOscillator();
-      const pannerLeft = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const pannerRight = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const gainNode = ctx.createGain();
-      
-      gainNode.gain.setValueAtTime(0.06, ctx.currentTime); // gentle, soothing volume
-
-      if (pannerLeft && pannerRight) {
-        pannerLeft.pan.value = -1;
-        pannerRight.pan.value = 1;
-        
-        oscLeft.connect(pannerLeft);
-        pannerLeft.connect(gainNode);
-        
-        oscRight.connect(pannerRight);
-        pannerRight.connect(gainNode);
-      } else {
-        oscLeft.connect(gainNode);
-        oscRight.connect(gainNode);
-      }
-      
-      oscLeft.type = 'sine';
-      oscLeft.frequency.value = frequency;
-      
-      oscRight.type = 'sine';
-      oscRight.frequency.value = frequency + beatFreq; // binaural differential (e.g. 10Hz alpha)
-      
-      gainNode.connect(ctx.destination);
-      
-      oscLeft.start(0);
-      oscRight.start(0);
-      
-      oscLeftRef.current = oscLeft;
-      oscRightRef.current = oscRight;
-    } catch (e) {
-      console.warn("Binaural beats initialization failed:", e);
-    }
-  };
-
-  const stopBinaural = () => {
-    try {
-      if (oscLeftRef.current) {
-        oscLeftRef.current.stop();
-        oscLeftRef.current.disconnect();
-        oscLeftRef.current = null;
-      }
-      if (oscRightRef.current) {
-        oscRightRef.current.stop();
-        oscRightRef.current.disconnect();
-        oscRightRef.current = null;
-      }
-    } catch (e) {
-      console.warn("Binaural stop error:", e);
-    }
-  };
-
   useEffect(() => {
     if (isPlaying && isOpen && step === 3) {
-      // 10Hz Alpha differential binaural beat for deep calming box breathing
-      startBinaural(150, 10);
+      // 10Hz Alpha differential + Brown Noise + WakeLock
+      startAcousticShield({ baseFreq: 160, beatFreq: 10, brownNoise: true, binauralVolume: 0.05 });
     } else {
-      stopBinaural();
+      stopAcousticShield();
     }
-    return () => stopBinaural();
+    return () => stopAcousticShield();
   }, [isPlaying, step, isOpen]);
+
+  useEffect(() => {
+    if (isPlaying && isOpen && step === 3 && currentPhase !== 'idle') {
+      playBreathPhaseCue(currentPhase, true);
+    }
+  }, [currentPhase, isPlaying, isOpen, step]);
 
   // Calming breath 4-7-8 timing
   const bp = { inhale: 4, hold: 7, exhale: 8 };
@@ -1288,7 +1461,7 @@ function AlquimiaMentalView() {
 }
 
 // ─── VISTA PRINCIPAL: CÁMARA DE ALQUIMIA UNIFICADA ─────────────────────────────
-function CamaraAlquimiaView({ lang }) {
+function CamaraAlquimiaView({ lang, hideHeader = false }) {
   const activeLang = lang || 'es';
   const txt = t(activeLang, 'alquimia');
   const MOTORES_TECNICAS = React.useMemo(() => getMotoresTecnicas(lang), [lang]);
@@ -1325,6 +1498,9 @@ function CamaraAlquimiaView({ lang }) {
   const [sessionTime, setSessionTime] = useState(0); // tiempo total de la sesión guiada
   const [isDone, setIsDone] = useState(false); // sesión finalizada con éxito
 
+  // --- Estado del Escudo Acústico (Ruido Marrón + Binaural + Guía Ojos Cerrados) ---
+  const [acousticShield, setAcousticShield] = useState(true);
+
   // --- Estados de Secciones Desplegables ---
   const [openSection, setOpenSection] = useState(null); // 'soberania_transmutacion', 'respiracion', 'triada', 'mental', 'mudras'
   const [subTabSoberania, setSubTabSoberania] = useState('deseo'); // 'deseo', 'contratos'
@@ -1353,14 +1529,54 @@ function CamaraAlquimiaView({ lang }) {
   const clockRef = useRef(null);
   const triadaIsomRef = useRef(null);
 
-  // Limpieza de intervalos al desmontar
+  const launchPlayerShield = (tech) => {
+    const SOLFEGGIO_MAP = {
+      muladhara: 396,
+      svadhisthana: 417,
+      manipura: 528,
+      anahata: 639,
+      vishuddha: 741,
+      ajna: 852,
+      sahasrara: 963
+    };
+    const isEnergizing = ['fuego_01', 'fuego_02', 'roca_01', 'prana_surya'].includes(tech?.id);
+    const baseFreq = tech?.id === 'medula_01'
+      ? 174
+      : SOLFEGGIO_MAP[tech?.id] || (isEnergizing ? 200 : 160);
+    startAcousticShield({
+      baseFreq,
+      beatFreq: isEnergizing ? 12 : 6,
+      brownNoise: true,
+      binauralVolume: 0.035,
+      noiseVolume: 0.014
+    });
+  };
+
+  // Limpieza de intervalos y audio al desmontar
   useEffect(() => {
     return () => {
       clearInterval(timerRef.current);
       clearInterval(clockRef.current);
       clearInterval(triadaIsomRef.current);
+      stopAcousticShield();
     };
   }, []);
+
+  // Sincronización de Escudo Acústico + WakeLock durante práctica activa
+  useEffect(() => {
+    if (isPlaying && activeTech && acousticShield && !isDone) {
+      launchPlayerShield(activeTech);
+    } else {
+      stopAcousticShield();
+    }
+  }, [isPlaying, activeTech, acousticShield, isDone]);
+
+  // Señal sonora al cambiar de fase (modo ojos cerrados)
+  useEffect(() => {
+    if (isPlaying && activeTech && acousticShield && currentPhase !== 'idle') {
+      playBreathPhaseCue(currentPhase, true);
+    }
+  }, [currentPhase, isPlaying, acousticShield]);
 
   // Calcular la racha actual para el Botón de Emergencia
   const history = readHistory();
@@ -1813,16 +2029,44 @@ function CamaraAlquimiaView({ lang }) {
           <div className="card-glow" style={{ background: 'var(--black-rich)', border: '1px solid var(--black-border)', borderRadius: '24px', padding: '24px', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
             
             {/* Cabecera Técnica */}
-            <div style={{ textAlign: 'center', marginBottom: '24px' }}>
+            <div style={{ textAlign: 'center', marginBottom: '18px' }}>
               <p style={{ fontSize: '0.6rem', fontWeight: 700, letterSpacing: '0.15em', color: activeTech.color, textTransform: 'uppercase', marginBottom: '4px' }}>
                 {activeTech.rama || `NIVEL ${activeTech.level} — ${activeTech.element || 'CHAKRA'}`}
               </p>
               <h3 style={{ fontSize: '1.25rem', fontWeight: 700, color: 'var(--white-soft)', letterSpacing: '0.02em', marginBottom: '2px' }}>
                 {activeTech.name} {activeTech.emoji || activeTech.icon}
               </h3>
-              <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)' }}>
+              <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)', marginBottom: '12px' }}>
                 {activeTech.subtitle || activeTech.purpose}
               </p>
+
+              {/* Toggle Escudo Acústico (Ruido Marrón + Binaural + Guía Ojos Cerrados) */}
+              <button
+                type="button"
+                onClick={() => setAcousticShield(prev => !prev)}
+                style={{
+                  background: acousticShield ? `${activeTech.color}15` : 'rgba(255,255,255,0.03)',
+                  border: `1px solid ${acousticShield ? `${activeTech.color}55` : 'var(--black-border)'}`,
+                  color: acousticShield ? activeTech.color : 'var(--white-dim)',
+                  borderRadius: '999px',
+                  padding: '6px 14px',
+                  fontSize: '0.58rem',
+                  fontWeight: 800,
+                  letterSpacing: '0.06em',
+                  cursor: 'pointer',
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: '6px',
+                  transition: 'all 0.2s'
+                }}
+              >
+                <span>{acousticShield ? '🎧' : '🔇'}</span>
+                <span>
+                  {acousticShield
+                    ? (activeLang.startsWith('en') ? 'ACOUSTIC SHIELD: ON (Brown Noise + Binaural + Audio Cues)' : 'ESCUDO ACÚSTICO: ACTIVO (Ruido Marrón + Binaural + Ojos Cerrados)')
+                    : (activeLang.startsWith('en') ? 'ACOUSTIC SHIELD: OFF' : 'ESCUDO ACÚSTICO: APAGADO')}
+                </span>
+              </button>
             </div>
 
             {/* ORBE CENTRAL ANIMADO (Framer Motion Elastic Premium) */}
@@ -1888,6 +2132,43 @@ function CamaraAlquimiaView({ lang }) {
                 )}
               </div>
             </motion.div>
+
+            {/* Guía Anatómica Dinámica por Ciclo para Respiración Ósea (Gu Sui Xi) */}
+            {activeTech.id === 'medula_01' && (
+              <div style={{
+                width: '100%',
+                background: 'rgba(243,217,164,0.06)',
+                border: '1px solid rgba(243,217,164,0.28)',
+                borderRadius: '12px',
+                padding: '10px 14px',
+                marginBottom: '18px',
+                textAlign: 'center'
+              }}>
+                <p style={{ fontSize: '0.52rem', fontWeight: 900, color: '#F3D9A4', letterSpacing: '0.1em', textTransform: 'uppercase', margin: '0 0 4px 0' }}>
+                  {activeLang.startsWith('en') ? 'QI FOLLOWS YI — CURRENT SKELETAL FOCUS' : 'EL QI SIGUE AL YI — FOCO ÓSEO ACTUAL'}
+                </p>
+                <p style={{ fontSize: '0.74rem', fontWeight: 700, color: 'var(--white-soft)', margin: 0, lineHeight: 1.4 }}>
+                  {(() => {
+                    const zonesEs = [
+                      '🦴 Fase 1/5: Dedos y Huesos de las Manos (índice izquierdo → mano derecha)',
+                      '🦴 Fase 2/5: Dedos de los Pies, Tobillos, Piernas, Caderas y Pelvis',
+                      '🦴 Fase 3/5: Columna Vertebral (del coxis a la coronilla, vértebra por vértebra)',
+                      '🦴 Fase 4/5: Cráneo, Mandíbula y Costillas irradiando calor',
+                      '🦴 Fase 5/5: Esqueleto Completo como Esponja Luminosa nutriendo la Médula'
+                    ];
+                    const zonesEn = [
+                      '🦴 Phase 1/5: Fingers & Hand Bones (left index → right hand)',
+                      '🦴 Phase 2/5: Toes, Feet, Ankles, Legs, Hips & Pelvis',
+                      '🦴 Phase 3/5: Spine (tailbone to crown, vertebra by vertebra)',
+                      '🦴 Phase 4/5: Skull, Jaw & Ribs radiating warm vitality',
+                      '🦴 Phase 5/5: Full Skeleton as a Luminous Sponge nourishing Marrow'
+                    ];
+                    const list = activeLang.startsWith('en') ? zonesEn : zonesEs;
+                    return list[Math.min(cycleCount, list.length - 1)];
+                  })()}
+                </p>
+              </div>
+            )}
 
             {/* Cronómetro acumulado de sesión */}
             <div style={{ display: 'flex', gap: '30px', justifyContent: 'center', marginBottom: '24px' }}>
@@ -2030,9 +2311,27 @@ function CamaraAlquimiaView({ lang }) {
               ) : (
                 // Guía técnica normal
                 <>
+                  {activeTech.fundamento && (
+                    <div style={{
+                      background: `${activeTech.color}10`,
+                      border: `1px solid ${activeTech.color}33`,
+                      borderRadius: '10px',
+                      padding: '10px 12px',
+                      marginBottom: '12px'
+                    }}>
+                      <p style={{ fontSize: '0.58rem', fontWeight: 800, color: activeTech.color, letterSpacing: '0.08em', textTransform: 'uppercase', margin: '0 0 4px 0' }}>
+                        🧠 {activeLang.startsWith('en') ? 'SOMATIC PRINCIPLE' : 'FUNDAMENTO SOMÁTICO'}
+                      </p>
+                      <p style={{ fontSize: '0.72rem', color: 'var(--white-soft)', lineHeight: 1.45, margin: 0 }}>
+                        {activeTech.fundamento}
+                      </p>
+                    </div>
+                  )}
                   <div style={{ display: 'flex', gap: '8px', alignItems: 'center', marginBottom: '10px' }}>
                     <Info size={14} color={activeTech.color} />
-                    <span style={{ fontSize: '0.62rem', fontWeight: 700, color: activeTech.color, letterSpacing: '0.1em' }}>INSTRUCCIONES DE EJECUCIÓN</span>
+                    <span style={{ fontSize: '0.62rem', fontWeight: 700, color: activeTech.color, letterSpacing: '0.1em' }}>
+                      {activeLang.startsWith('en') ? 'EXECUTION STEPS' : 'INSTRUCCIONES DE EJECUCIÓN'}
+                    </span>
                   </div>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
                     {(activeTech.steps || []).map((step, idx) => (
@@ -2061,17 +2360,19 @@ function CamaraAlquimiaView({ lang }) {
     <div className="animate-fadeUp" style={{ padding: '0 20px 20px' }}>
       
       {/* Cabecera Unificada */}
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', gap: '4px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer' }}
-          title={activeLang.startsWith('en') ? 'Click for info' : 'Clic para info'}
-        >
-          {activeLang.startsWith('en') ? 'Alchemy 🔮' : 'Alquimia 🔮'}
-        </h3>
-        <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', margin: 0 }}>Cámara de Bioenergética</p>
-      </div>
+      {!hideHeader && (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', gap: '4px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer' }}
+            title={activeLang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+          >
+            {activeLang.startsWith('en') ? 'Alchemy 🔮' : 'Alquimia 🔮'}
+          </h3>
+          <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', margin: 0 }}>Cámara de Bioenergética</p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 
@@ -3725,7 +4026,7 @@ function CamaraAlquimiaView({ lang }) {
 // ─────────────────────────────────────────────────────────────────────────────
 // COMPONENTE: PORTAL DE SINCRONICIDAD Y NÚMEROS REPETIDOS (11:11)
 // ─────────────────────────────────────────────────────────────────────────────
-function SincroniaView({ lang }) {
+function SincroniaView({ lang, hideHeader = false }) {
   const theme = useRTGStore(state => state.theme);
   const isLight = theme === 'light';
   const [synchList, setSynchList] = useLocalStorage('rtg_synchronies', []);
@@ -4045,20 +4346,21 @@ function SincroniaView({ lang }) {
   return (
     <div className="animate-fadeUp" style={{ width: '100%' }}>
       {/* HEADER */}
-      {/* HEADER */}
-      <div style={{ textAlign: 'center', marginBottom: '22px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
-          title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
-        >
-          {lang.startsWith('en') ? 'Synchronicity Log ✨' : 'Bitácora de Sincronía ✨'}
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.15em' }}>
-          {lang.startsWith('en') ? 'PORTAL 11:11 & SOVEREIGN MANIFESTATION' : 'PORTAL 11:11 & MANIFESTACIÓN SOBERANA'}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ textAlign: 'center', marginBottom: '22px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
+            title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+          >
+            {lang.startsWith('en') ? 'Synchronicity Log ✨' : 'Bitácora de Sincronía ✨'}
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.15em' }}>
+            {lang.startsWith('en') ? 'PORTAL 11:11 & SOVEREIGN MANIFESTATION' : 'PORTAL 11:11 & MANIFESTACIÓN SOBERANA'}
+          </p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 

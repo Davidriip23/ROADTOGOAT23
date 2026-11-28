@@ -7,6 +7,7 @@ import {
   BookOpen, Star, Sparkles, Heart, Brain, Library, Lock, Unlock, Calendar, Check, AlertTriangle, HelpCircle, Clock, Shield, ChevronDown, ChevronUp, Trash2
 } from 'lucide-react';
 import { tocaRevisionHoy, diasTranscurridos } from '../utils/spacedRepetition.js';
+import { ApolloDionysusDecisionRitual } from '../components/ApolloDionysusModule.jsx';
 
 const CURATED_STOIC_MAXIMS = [
   { quote: "No nos atrevemos a muchas cosas porque son difíciles, pero son difíciles porque no nos atrevemos.", author: "Séneca" },
@@ -21,7 +22,7 @@ const CURATED_STOIC_MAXIMS = [
   { quote: "El destino guía a los que están dispuestos y arrastra a los que no.", author: "Séneca" }
 ];
 
-export default function CodexTab() {
+export default function CodexTab({ hideHeader = false } = {}) {
   const lang = useRTGStore(state => state.lang);
   const booksRead = useRTGStore(state => state.booksRead) || [];
   
@@ -257,19 +258,21 @@ export default function CodexTab() {
   return (
     <div className="animate-fadeUp" style={{ padding: '0 20px 20px', boxSizing: 'border-box' }}>
       
-      <div style={{ textAlign: 'center', marginBottom: '20px' }}>
-        <h3 
-          className="display-lg" 
-          onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
-          title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
-        >
-          {tDict.title}
-        </h3>
-        <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.1em' }}>
-          {tDict.subtitle}
-        </p>
-      </div>
+      {!hideHeader && (
+        <div style={{ textAlign: 'center', marginBottom: '20px' }}>
+          <h3 
+            className="display-lg" 
+            onClick={() => setShowInfo(true)}
+            style={{ color: 'var(--gold-light)', marginBottom: '4px', cursor: 'pointer' }}
+            title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
+          >
+            {tDict.title}
+          </h3>
+          <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', letterSpacing: '0.1em' }}>
+            {tDict.subtitle}
+          </p>
+        </div>
+      )}
 
       {showInfo && createPortal(
         <div 
@@ -322,6 +325,7 @@ export default function CodexTab() {
       <div className="subtab-container" style={{ marginBottom: '20px' }}>
         {[
           { id: 'decisions', emoji: '⚖️', label: tDict.tab_decisions },
+          { id: 'apollo_dionysus', emoji: '🏛️', label: lang.startsWith('en') ? 'APOLLO · DIONYSUS' : 'APOLO · DIONISO' },
           { id: 'antifragility', emoji: '🛡️', label: tDict.tab_resilience },
           { id: 'futureLetters', emoji: '✉️', label: tDict.tab_future_self },
           { id: 'premeditatio', emoji: '🌪️', label: 'PREMEDITATIO' },
@@ -355,6 +359,9 @@ export default function CodexTab() {
       </div>
 
       {/* RENDER ACTIVE TAB */}
+      {activeSubTab === 'apollo_dionysus' && (
+        <ApolloDionysusDecisionRitual lang={lang} />
+      )}
       
 
 

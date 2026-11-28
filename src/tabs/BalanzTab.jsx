@@ -5,9 +5,11 @@ import { Home, Heart, PiggyBank, Plus, Minus, Trash2, Lightbulb, ChevronLeft, Ch
 import { useLocalStorage, readHistory } from '../hooks/useLocalStorage.js';
 import { motion } from 'framer-motion';
 import BabylonProjector from '../components/BabylonProjector.jsx';
+import DecisionEVBoveda from '../components/DecisionEVBoveda.jsx';
+import EmpirePhasesRoadmap from '../components/EmpirePhasesRoadmap.jsx';
 
 
-const API_KEY = import.meta.env.VITE_GEMINI_API_KEY || "";
+const API_KEY = "AIzaSyBfdH-HOAYi0k9kCf6lHr8504QIl8BTdW4";
 const TIPS = [
   { q: "No ahorres lo que sobra, gasta lo que sobra después de ahorrar.", a: "Warren Buffett" },
   { q: "Una décima parte de todo lo que ganes es tuyo para guardarlo.", a: "El Hombre Más Rico de Babilonia" },
@@ -78,12 +80,13 @@ export default function BalanzTab() {
         USD: { locale: 'en-US', currency: 'USD', digits: 2 }
       };
       const cfg = formats[globalCurrency] || formats.USD;
-      return new Intl.NumberFormat(cfg.locale, {
+      const formatted = new Intl.NumberFormat(cfg.locale, {
         style: 'currency',
         currency: cfg.currency,
         minimumFractionDigits: cfg.digits,
         maximumFractionDigits: cfg.digits
       }).format(v || 0);
+      return globalCurrency === 'COP' ? `${formatted} COP` : formatted;
     };
   }, [globalCurrency]);
 
@@ -106,7 +109,7 @@ export default function BalanzTab() {
   const en = lang.startsWith('en');
   const isEs = lang.startsWith('es');
   const txt = {
-    title: en ? 'Capital Empire' : 'Imperio Capital',
+    title: en ? 'Capital Empire 💰' : 'Imperio Capital 💰',
     method: en ? 'BABYLON 10% METHOD' : 'MÉTODO BABILONIA 10%',
     guide: en ? 'System Guide' : 'Guía del Sistema',
     back: en ? 'Back' : 'Volver',
@@ -312,6 +315,15 @@ export default function BalanzTab() {
   };
 
   const [view, setView] = useState('dash');
+  const [balanzSub, setBalanzSub] = useState('resumen');
+
+  const BALANZ_SUBTABS = [
+    { id: 'resumen', emoji: '🏛️', label: isEs ? 'RESUMEN' : 'SUMMARY' },
+    { id: 'defensa', emoji: '🛡️', label: isEs ? 'FUGAS' : 'LEAKS' },
+    { id: 'babilonia', emoji: '📈', label: isEs ? 'BABILONIA' : 'BABYLON' },
+    { id: 'escalera', emoji: '🏰', label: isEs ? 'ESCALERA' : 'LADDER' },
+    { id: 'boveda_ev', emoji: '⚖️', label: isEs ? 'BÓVEDA EV' : 'EV VAULT' }
+  ];
 
   useEffect(() => {
     fetch('https://open.er-api.com/v6/latest/USD').then(r => r.json()).then(d => { if (d?.rates?.COP) setTrm(d.rates.COP); }).catch(() => { });
@@ -729,9 +741,6 @@ export default function BalanzTab() {
 
       {view === 'dash' && (
         <div className="animate-fadeIn" style={{
-          maxHeight: 'calc(100vh - 200px)',
-          overflowY: 'auto',
-          paddingRight: '4px',
           borderRadius: 'var(--radius-lg)',
           border: theme === 'light' ? '1px solid rgba(212,168,83,0.25)' : '1px solid var(--black-border)',
           padding: '16px',
@@ -740,7 +749,37 @@ export default function BalanzTab() {
           boxSizing: 'border-box'
         }}>
 
-          {/* Selector de Meses */}
+          {/* ⚜️ SUBTAB BAR MODULAR (Estilo Alquimia) */}
+          <div 
+            id="balanz-subtab-bar" 
+            className="subtab-container" 
+            style={{ 
+              display: 'flex', 
+              gap: '6px', 
+              overflowX: 'auto', 
+              paddingBottom: '8px', 
+              marginBottom: '16px', 
+              WebkitOverflowScrolling: 'touch' 
+            }}
+          >
+            {BALANZ_SUBTABS.map(t => (
+              <button 
+                key={t.id} 
+                id={`balanz-subtab-${t.id}`}
+                onClick={() => setBalanzSub(t.id)} 
+                className={`btn-tab ${balanzSub === t.id ? 'active' : ''}`}
+                style={{ flex: '0 0 auto', minWidth: '95px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
+              >
+                <span>{t.emoji}</span>
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+
+          {/* ─── 1. SUBTAB: RESUMEN & FLUJO ─── */}
+          {balanzSub === 'resumen' && (
+            <div id="balanz-view-resumen" className="animate-fadeIn">
+              {/* Selector de Meses */}
           <div className="card" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '12px 16px', marginBottom: '20px' }}>
             <button onClick={() => navM(-1)} style={{ background: 'none', border: 'none', color: 'var(--gold-mid)', cursor: 'pointer' }}><ChevronLeft size={20} /></button>
             <span style={{ fontFamily: 'var(--font-ui)', fontWeight: 600, color: 'var(--gold-light)', fontSize: '1.1rem' }}>{mTitle(monthD)}</span>
@@ -775,7 +814,166 @@ export default function BalanzTab() {
             <button className="btn-ghost" onClick={() => setView('add-exp')} style={{ flex: 1, padding: '12px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '8px', cursor: 'pointer' }}><Minus size={16} />{txt.expense}</button>
           </div>
 
-          {/* 🎯 ALERTA Y GESTIÓN DÍA 1 DE CADA MES */}
+              {/* 💼 FUENTES DE INGRESOS MENSUALES */}
+          <div className="card animate-fadeUp" style={{ padding: '18px', marginBottom: '16px' }}>
+            <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', width: '100%' }}>
+              <div>
+                <p className="label" style={{ color: 'var(--white-dim)', marginBottom: '4px' }}>{txt.income_sources_title}</p>
+                <p style={{ fontSize: '0.72rem', color: 'var(--gold-mid)', fontWeight: 600, margin: 0 }}>
+                  {isEs ? `Ingreso mensual total: ${fc(fin.inc)}` : `Total monthly income: ${fc(fin.inc)}`}
+                </p>
+              </div>
+              <button onClick={() => setView('cfg-income')} style={{ background: 'none', border: '1px solid rgba(212,168,83,0.3)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', color: 'var(--gold-mid)', cursor: 'pointer', fontSize: '0.65rem', fontWeight: 700 }}>
+                {txt.manage}
+              </button>
+            </div>
+
+            {incomeBreakdown.length > 0 ? (
+              <div style={{ marginBottom: '12px' }}>
+                <svg viewBox="0 0 100 6" width="100%" height="8px" style={{ display: 'block', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
+                  {(() => {
+                    let accumulatedWidth = 0;
+                    const colors = {
+                      Trabajo: 'var(--violet-elite)',
+                      Freelance: '#A78BFA',
+                      Inversión: '#34D399',
+                      Contenido: 'var(--gold-mid)'
+                    };
+                    return incomeBreakdown.map((item, idx) => {
+                      const x = accumulatedWidth;
+                      accumulatedWidth += item.pct;
+                      return (
+                        <rect 
+                          key={idx} 
+                          x={x} 
+                          y="0" 
+                          width={item.pct} 
+                          height="6" 
+                          fill={colors[item.type] || 'gray'} 
+                        />
+                      );
+                    });
+                  })()}
+                </svg>
+                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', fontSize: '0.65rem', color: 'var(--white-dim)' }}>
+                  {incomeBreakdown.map((item, idx) => {
+                    const colors = {
+                      Trabajo: 'var(--violet-elite)',
+                      Freelance: '#A78BFA',
+                      Inversión: '#34D399',
+                      Contenido: 'var(--gold-mid)'
+                    };
+                    return (
+                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+                        <div style={{ width: '8px', height: '8px', background: colors[item.type], borderRadius: '50%' }} />
+                        <span>{item.type}: <strong>{item.pct.toFixed(0)}%</strong> ({fshort(item.amount)})</span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            ) : (
+              <p style={{ fontSize: '0.75rem', color: 'var(--white-dim)', textAlign: 'center', padding: '10px 0', margin: '0 0 12px 0' }}>
+                {isEs ? 'No has configurado ninguna fuente de ingresos.' : 'No income sources configured.'}
+              </p>
+            )}
+            
+            <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '10px', display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+              <span style={{ fontSize: '0.68rem', color: 'var(--white-dim)', fontWeight: 600 }}>⏳ {txt.life_hour_value}</span>
+              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', fontWeight: 700, color: 'var(--gold-light)' }}>
+                {fc(valorHoraVida)}/h
+              </span>
+            </div>
+          </div>
+
+              {/* Plan Babilonia Detallado */}
+          <div className="card" style={{ padding: '18px', marginBottom: '16px', background: 'rgba(212,168,83,0.03)', borderColor: 'rgba(212,168,83,0.2)' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
+              <p className="label" style={{ color: 'var(--gold-mid)' }}>{txt.babylon_flow}</p>
+              <button onClick={() => setInfoOpen(true)} style={{ background: 'none', border: 'none', color: 'var(--gold-mid)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.62rem', fontWeight: 700 }}>
+                {txt.how} <Info size={12} />
+              </button>
+            </div>
+            {[
+              { step: '1', label: txt.step_labels[0], val: fc(fin.sacred), color: '#D4A853', note: txt.sacred_note },
+              { step: '2', label: txt.step_labels[1], val: fc(fin.fxTot), color: '#60A5FA', note: txt.fx_note(fx.length) },
+              { step: '3', label: txt.step_labels[2], val: fc(fin.debtPay), color: '#FB7185', note: txt.debt_note(fin.mFree) },
+              { step: '4', label: txt.step_labels[3], val: fc(fin.sacredAndExtra), color: '#34D399', note: txt.pool_note },
+            ].map((s, i) => (
+              <div key={i} style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < 3 ? '1px solid var(--black-border)' : 'none', width: '100%' }}>
+                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                  <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: s.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 700, color: '#000', flexShrink: 0 }}>{s.step}</span>
+                  <div>
+                    <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--white-soft)', margin: 0 }}>{s.label}</p>
+                    <p style={{ fontSize: '0.65rem', color: 'var(--white-dim)', margin: 0 }}>{s.note}</p>
+                  </div>
+                </div>
+                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.85rem', color: s.color, whiteSpace: 'nowrap' }}>{s.val}</span>
+              </div>
+            ))}
+          </div>
+
+              {/* Movimientos Recientes */}
+          <div className="card" style={{ padding: '18px', marginBottom: '20px' }}>
+            <p className="label" style={{ color: 'var(--white-dim)', marginBottom: '14px' }}>{txt.recent_mvmts}</p>
+            {monthly.length === 0 ? (
+              <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--white-dim)', padding: '16px 0' }}>{VOICE.empty_transactions}</p>
+            ) : monthly.slice(0, 6).map(t => (
+              <div key={t.id} style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', marginBottom: '12px', borderBottom: '1px solid var(--black-border)', width: '100%' }}>
+                <div>
+                  <p style={{ fontSize: '0.85rem', color: 'var(--white-soft)', margin: 0 }}>{t.description || txt.no_desc}</p>
+                  <p style={{ fontSize: '0.6rem', color: 'var(--white-dim)', marginTop: '3px', margin: '3px 0 0' }}>{fmtD(t.date)}{t.isAnt ? ` ${txt.ant_label}` : ''} - {t.type === 'income' ? txt.income_label : (cats[t.category]?.label || txt.expense).toUpperCase()}{t.type === 'expense' && ` • ⏳ ${(t.amount / (valorHoraVida || 1)).toFixed(1)}h de vida`}</p>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', fontWeight: 700, color: t.type === 'income' ? 'var(--violet-elite)' : 'var(--white-soft)' }}>{t.type === 'income' ? '+' : '-'}{fc(t.amount)}</span>
+                  <button onClick={() => delTx(t.id)} style={{ background: 'none', border: 'none', color: 'var(--white-dim)', cursor: 'pointer' }}><Trash2 size={13} /></button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+              {/* Frase / Tip */}
+          <div className="card" style={{ padding: '16px 36px 16px 16px', marginBottom: '20px', background: theme === 'light' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(212,168,83,0.03)', borderColor: 'rgba(212,168,83,0.18)', position: 'relative', overflow: 'hidden' }}>
+            {/* Botón de recarga rotativo */}
+            <button 
+              onClick={handleRotateTip}
+              style={{
+                position: 'absolute',
+                top: '12px',
+                right: '12px',
+                background: 'none',
+                border: 'none',
+                color: 'var(--gold-mid)',
+                opacity: 0.4,
+                cursor: 'pointer',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'all 0.2s',
+                padding: '4px',
+                zIndex: 10
+              }}
+              onMouseEnter={e => e.currentTarget.style.opacity = 1}
+              onMouseLeave={e => e.currentTarget.style.opacity = 0.4}
+              title="Siguiente máxima financiera"
+            >
+              <RotateCcw size={12} />
+            </button>
+            <div style={{ display: 'flex', gap: '10px' }}>
+              <Lightbulb size={18} color="var(--gold-mid)" style={{ flexShrink: 0 }} />
+              <div>
+                <p style={{ fontStyle: 'italic', fontSize: '0.82rem', color: 'var(--white-soft)', marginBottom: '6px', margin: 0 }}>"{activeTip.q}"</p>
+                <p className="label" style={{ color: 'var(--gold-deep)', textAlign: 'right', margin: 0 }}>— {activeTip.a}</p>
+              </div>
+            </div>
+          </div>
+            </div>
+          )}
+
+          {/* ─── 2. SUBTAB: DEFENSA & FUGAS ─── */}
+          {balanzSub === 'defensa' && (
+            <div id="balanz-view-defensa" className="animate-fadeIn">
+              {/* 🎯 ALERTA Y GESTIÓN DÍA 1 DE CADA MES */}
           {needsDayOneAlert && (
             <div 
               className="card-gold animate-shake" 
@@ -931,34 +1129,7 @@ export default function BalanzTab() {
             )}
           </div>
 
-          {/* Plan Babilonia Detallado */}
-          <div className="card" style={{ padding: '18px', marginBottom: '16px', background: 'rgba(212,168,83,0.03)', borderColor: 'rgba(212,168,83,0.2)' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px' }}>
-              <p className="label" style={{ color: 'var(--gold-mid)' }}>{txt.babylon_flow}</p>
-              <button onClick={() => setInfoOpen(true)} style={{ background: 'none', border: 'none', color: 'var(--gold-mid)', cursor: 'pointer', display: 'flex', alignItems: 'center', gap: '4px', fontSize: '0.62rem', fontWeight: 700 }}>
-                {txt.how} <Info size={12} />
-              </button>
-            </div>
-            {[
-              { step: '1', label: txt.step_labels[0], val: fc(fin.sacred), color: '#D4A853', note: txt.sacred_note },
-              { step: '2', label: txt.step_labels[1], val: fc(fin.fxTot), color: '#60A5FA', note: txt.fx_note(fx.length) },
-              { step: '3', label: txt.step_labels[2], val: fc(fin.debtPay), color: '#FB7185', note: txt.debt_note(fin.mFree) },
-              { step: '4', label: txt.step_labels[3], val: fc(fin.sacredAndExtra), color: '#34D399', note: txt.pool_note },
-            ].map((s, i) => (
-              <div key={i} style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', padding: '10px 0', borderBottom: i < 3 ? '1px solid var(--black-border)' : 'none', width: '100%' }}>
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                  <span style={{ width: '22px', height: '22px', borderRadius: '50%', background: s.color, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '0.6rem', fontWeight: 700, color: '#000', flexShrink: 0 }}>{s.step}</span>
-                  <div>
-                    <p style={{ fontSize: '0.8rem', fontWeight: 600, color: 'var(--white-soft)', margin: 0 }}>{s.label}</p>
-                    <p style={{ fontSize: '0.65rem', color: 'var(--white-dim)', margin: 0 }}>{s.note}</p>
-                  </div>
-                </div>
-                <span style={{ fontFamily: 'var(--font-mono)', fontWeight: 700, fontSize: '0.85rem', color: s.color, whiteSpace: 'nowrap' }}>{s.val}</span>
-              </div>
-            ))}
-          </div>
-
-          {/* ─── UPGRADE: GASTOS FIJOS INTERACTIVOS CON CHECKMENSUAL ─── */}
+              {/* ─── UPGRADE: GASTOS FIJOS INTERACTIVOS CON CHECKMENSUAL ─── */}
           <div className="card" style={{ padding: '18px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
               <div>
@@ -1063,7 +1234,162 @@ export default function BalanzTab() {
             )}
           </div>
 
-          {/* Deudas Activas */}
+              {/* 🔍 DETECTOR DE FUGAS DE GASTOS */}
+          <div className="card animate-fadeUp" style={{ padding: '18px', marginBottom: '16px', borderLeft: '4px solid #F59E0B' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <AlertTriangle size={18} color="#F59E0B" />
+                <span className="label" style={{ color: 'var(--gold-mid)', letterSpacing: '0.1em', fontSize: '0.65rem', fontWeight: 800 }}>
+                  {isEs ? 'DETECTOR DE FUGAS DE GASTOS' : 'EXPENSE LEAK DETECTOR'}
+                </span>
+              </div>
+              <div style={{
+                display: 'flex', alignItems: 'center', gap: '6px',
+                background: leakAnalysis.healthLevel === 'red' ? 'rgba(239,68,68,0.1)' : leakAnalysis.healthLevel === 'yellow' ? 'rgba(251,191,36,0.1)' : 'rgba(52,211,153,0.1)',
+                border: `1px solid ${leakAnalysis.healthLevel === 'red' ? '#EF4444' : leakAnalysis.healthLevel === 'yellow' ? '#FBBF24' : '#34D399'}`,
+                borderRadius: '20px', padding: '3px 10px'
+              }}>
+                <span style={{ fontSize: '0.65rem' }}>{leakAnalysis.healthEmoji}</span>
+                <span style={{ fontSize: '0.58rem', fontWeight: 800, color: leakAnalysis.healthLevel === 'red' ? '#EF4444' : leakAnalysis.healthLevel === 'yellow' ? '#FBBF24' : '#34D399' }}>
+                  {leakAnalysis.healthLabel}
+                </span>
+              </div>
+            </div>
+
+            {/* Radiografía: Real vs Ideal 50/30/20 */}
+            <p style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--white-dim)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', margin: '0 0 8px' }}>
+              {isEs ? 'RADIOGRAFÍA DE GASTO VS REGLA 50/30/20' : 'SPENDING X-RAY VS 50/30/20 RULE'}
+            </p>
+            {leakAnalysis.catBreakdown.map((c, i) => {
+              const label = c.cat === 'needs' ? (isEs ? 'Necesidades' : 'Needs') : c.cat === 'wants' ? (isEs ? 'Deseos' : 'Wants') : (isEs ? 'Inversión' : 'Savings');
+              const color = c.cat === 'needs' ? '#60A5FA' : c.cat === 'wants' ? '#FB7185' : '#34D399';
+              const isOver = c.pctReal > c.pctIdeal;
+              return (
+                <div key={i} style={{ marginBottom: '10px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', marginBottom: '3px' }}>
+                    <span style={{ color: 'var(--white-soft)', fontWeight: 600 }}>{label}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', color: isOver ? '#EF4444' : color, fontWeight: 700 }}>
+                      {c.pctReal.toFixed(0)}% {isOver ? `↑` : '✓'} <span style={{ color: 'var(--white-dim)', fontWeight: 400 }}>({isEs ? 'ideal' : 'ideal'}: {c.pctIdeal}%)</span>
+                    </span>
+                  </div>
+                  <div style={{ height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.06)', position: 'relative' }}>
+                    {/* Barra ideal (fondo sutil) */}
+                    <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${c.pctIdeal}%`, background: `${color}22`, borderRadius: '2px' }} />
+                    {/* Barra real */}
+                    <div style={{ position: 'relative', height: '100%', width: `${Math.min(c.pctReal, 100)}%`, background: isOver ? '#EF4444' : color, borderRadius: '2px', transition: 'width 0.3s' }} />
+                  </div>
+                </div>
+              );
+            })}
+
+            {/* Gasto total vs ingreso */}
+            <div style={{
+              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+              background: 'rgba(255,255,255,0.02)', border: '1px solid var(--black-border)',
+              borderRadius: '8px', padding: '10px', marginBottom: '14px', marginTop: '4px'
+            }}>
+              <span style={{ fontSize: '0.65rem', color: 'var(--white-dim)' }}>
+                {isEs ? 'Ratio gasto/ingreso:' : 'Spend/income ratio:'}
+              </span>
+              <span style={{
+                fontFamily: 'var(--font-mono)', fontSize: '0.82rem', fontWeight: 900,
+                color: leakAnalysis.spendRatio > 95 ? '#EF4444' : leakAnalysis.spendRatio > 80 ? '#FBBF24' : '#34D399'
+              }}>
+                {leakAnalysis.spendRatio.toFixed(0)}%
+              </span>
+            </div>
+
+            {/* Top Fugas Hormiga */}
+            {leakAnalysis.antExpenses.length > 0 && (
+              <div style={{ marginBottom: '14px' }}>
+                <p style={{ fontSize: '0.62rem', fontWeight: 800, color: '#FB7185', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', margin: '0 0 8px' }}>
+                  🐜 {isEs ? `TOP FUGAS HORMIGA DEL MES (${fc(leakAnalysis.antTotal)} = ${leakAnalysis.antHours.toFixed(1)}h de vida)` : `TOP ANT LEAKS THIS MONTH (${fc(leakAnalysis.antTotal)} = ${leakAnalysis.antHours.toFixed(1)}h of life)`}
+                </p>
+                {leakAnalysis.antExpenses.map((t, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: i < leakAnalysis.antExpenses.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--white-soft)' }}>
+                      <span style={{ color: '#FB7185', fontWeight: 700 }}>#{i + 1}</span> {t.description || (isEs ? 'Sin descripción' : 'No description')}
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: '#FB7185' }}>-{fc(t.amount)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {/* Gastos Repetitivos */}
+            {leakAnalysis.repetitive.length > 0 && (
+              <div>
+                <p style={{ fontSize: '0.62rem', fontWeight: 800, color: '#F59E0B', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', margin: '0 0 8px' }}>
+                  🔄 {isEs ? 'GASTOS REPETITIVOS DETECTADOS' : 'REPETITIVE EXPENSES DETECTED'}
+                </p>
+                {leakAnalysis.repetitive.map((r, i) => (
+                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: i < leakAnalysis.repetitive.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
+                    <span style={{ fontSize: '0.72rem', color: 'var(--white-soft)' }}>
+                      "{r.desc}" <span style={{ color: 'var(--white-dim)', fontSize: '0.6rem' }}>×{r.count}</span>
+                    </span>
+                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: '#F59E0B' }}>{fc(r.total)}</span>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {leakAnalysis.antExpenses.length === 0 && leakAnalysis.repetitive.length === 0 && (
+              <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)', textAlign: 'center', padding: '8px 0', margin: 0 }}>
+                {isEs ? 'Sin fugas detectadas este mes. Registra gastos para activar el análisis.' : 'No leaks detected. Log expenses to activate analysis.'}
+              </p>
+            )}
+          </div>
+
+
+
+          {/* 🏛️ COHERENCIA DEL IMPERIO COMPACTO */}
+          <div 
+            onClick={() => setShowCoherenceModal(true)}
+            className="card-gold card-glow" 
+            style={{ 
+              padding: '14px 20px', 
+              marginBottom: '20px', 
+              background: theme === 'light' ? 'linear-gradient(135deg, #FFFFFF 0%, #FAF6F0 100%)' : 'radial-gradient(circle at top right, rgba(212,168,83,0.08), var(--black-card))',
+              border: '1px solid rgba(212,168,83,0.3)',
+              borderRadius: 'var(--radius-lg)',
+              cursor: 'pointer',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+              boxShadow: '0 4px 20px rgba(212,168,83,0.1)',
+              transition: 'all 0.3s ease'
+            }}
+          >
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+              <div style={{
+                background: 'rgba(212,168,83,0.1)', width: '36px', height: '36px', borderRadius: '50%',
+                display: 'flex', alignItems: 'center', justifyContent: 'center',
+                border: '1px solid rgba(212,168,83,0.3)'
+              }}>
+                <Award size={18} color="var(--gold-mid)" />
+              </div>
+              <div>
+                <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.65rem', letterSpacing: '0.12em', fontWeight: 800, display: 'block', marginBottom: '2px' }}>
+                  {lang.startsWith('en') ? 'FINANCIAL COHERENCE SCORE' : 'SCORE DE COHERENCIA FINANCIERA'}
+                </span>
+                <span style={{ fontSize: '0.55rem', color: 'var(--white-dim)' }}>
+                  {lang.startsWith('en') ? 'Tap to view details' : 'Toca para ver el análisis'}
+                </span>
+              </div>
+            </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+              <span style={{ 
+                fontFamily: 'var(--font-mono)', fontSize: '1.4rem', fontWeight: 900, 
+                color: coherenceScore >= 80 ? '#6EE7B7' : coherenceScore >= 50 ? 'var(--gold-mid)' : '#FB7185',
+                textShadow: coherenceScore >= 80 ? '0 0 10px rgba(110, 231, 183, 0.4)' : 'none'
+              }}>
+                {coherenceScore}%
+              </span>
+              <ChevronRight size={18} color="var(--white-dim)" />
+            </div>
+          </div>
+
+              {/* Deudas Activas */}
           <div className="card" style={{ padding: '18px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', width: '100%' }}>
               <p className="label" style={{ color: 'var(--white-dim)' }}>{txt.debts_title}</p>
@@ -1245,235 +1571,16 @@ export default function BalanzTab() {
               )}
             </div>
           </div>
-
-          {/* 💼 FUENTES DE INGRESOS MENSUALES */}
-          <div className="card animate-fadeUp" style={{ padding: '18px', marginBottom: '16px' }}>
-            <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px', width: '100%' }}>
-              <div>
-                <p className="label" style={{ color: 'var(--white-dim)', marginBottom: '4px' }}>{txt.income_sources_title}</p>
-                <p style={{ fontSize: '0.72rem', color: 'var(--gold-mid)', fontWeight: 600, margin: 0 }}>
-                  {isEs ? `Ingreso mensual total: ${fc(fin.inc)}` : `Total monthly income: ${fc(fin.inc)}`}
-                </p>
-              </div>
-              <button onClick={() => setView('cfg-income')} style={{ background: 'none', border: '1px solid rgba(212,168,83,0.3)', borderRadius: 'var(--radius-sm)', padding: '4px 10px', color: 'var(--gold-mid)', cursor: 'pointer', fontSize: '0.65rem', fontWeight: 700 }}>
-                {txt.manage}
-              </button>
             </div>
+          )}
 
-            {incomeBreakdown.length > 0 ? (
-              <div style={{ marginBottom: '12px' }}>
-                <svg viewBox="0 0 100 6" width="100%" height="8px" style={{ display: 'block', borderRadius: '3px', overflow: 'hidden', marginBottom: '10px' }}>
-                  {(() => {
-                    let accumulatedWidth = 0;
-                    const colors = {
-                      Trabajo: 'var(--violet-elite)',
-                      Freelance: '#A78BFA',
-                      Inversión: '#34D399',
-                      Contenido: 'var(--gold-mid)'
-                    };
-                    return incomeBreakdown.map((item, idx) => {
-                      const x = accumulatedWidth;
-                      accumulatedWidth += item.pct;
-                      return (
-                        <rect 
-                          key={idx} 
-                          x={x} 
-                          y="0" 
-                          width={item.pct} 
-                          height="6" 
-                          fill={colors[item.type] || 'gray'} 
-                        />
-                      );
-                    });
-                  })()}
-                </svg>
-                <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', fontSize: '0.65rem', color: 'var(--white-dim)' }}>
-                  {incomeBreakdown.map((item, idx) => {
-                    const colors = {
-                      Trabajo: 'var(--violet-elite)',
-                      Freelance: '#A78BFA',
-                      Inversión: '#34D399',
-                      Contenido: 'var(--gold-mid)'
-                    };
-                    return (
-                      <div key={idx} style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <div style={{ width: '8px', height: '8px', background: colors[item.type], borderRadius: '50%' }} />
-                        <span>{item.type}: <strong>{item.pct.toFixed(0)}%</strong> ({fshort(item.amount)})</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            ) : (
-              <p style={{ fontSize: '0.75rem', color: 'var(--white-dim)', textAlign: 'center', padding: '10px 0', margin: '0 0 12px 0' }}>
-                {isEs ? 'No has configurado ninguna fuente de ingresos.' : 'No income sources configured.'}
-              </p>
-            )}
-            
-            <div style={{ borderTop: '1px solid rgba(255,255,255,0.05)', paddingTop: '10px', display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
-              <span style={{ fontSize: '0.68rem', color: 'var(--white-dim)', fontWeight: 600 }}>⏳ {txt.life_hour_value}</span>
-              <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.85rem', fontWeight: 700, color: 'var(--gold-light)' }}>
-                {fc(valorHoraVida)}/h
-              </span>
-            </div>
-          </div>
+          {/* ─── 3. SUBTAB: BABILONIA & PROYECCIÓN ─── */}
+          {balanzSub === 'babilonia' && (
+            <div id="balanz-view-babilonia" className="animate-fadeIn">
+              {/* 📈 BABYLON PROJECTOR — La Calculadora del Imperio */}
+              <BabylonProjector />
 
-          {/* 🔍 DETECTOR DE FUGAS DE GASTOS */}
-          <div className="card animate-fadeUp" style={{ padding: '18px', marginBottom: '16px', borderLeft: '4px solid #F59E0B' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '14px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <AlertTriangle size={18} color="#F59E0B" />
-                <span className="label" style={{ color: 'var(--gold-mid)', letterSpacing: '0.1em', fontSize: '0.65rem', fontWeight: 800 }}>
-                  {isEs ? 'DETECTOR DE FUGAS DE GASTOS' : 'EXPENSE LEAK DETECTOR'}
-                </span>
-              </div>
-              <div style={{
-                display: 'flex', alignItems: 'center', gap: '6px',
-                background: leakAnalysis.healthLevel === 'red' ? 'rgba(239,68,68,0.1)' : leakAnalysis.healthLevel === 'yellow' ? 'rgba(251,191,36,0.1)' : 'rgba(52,211,153,0.1)',
-                border: `1px solid ${leakAnalysis.healthLevel === 'red' ? '#EF4444' : leakAnalysis.healthLevel === 'yellow' ? '#FBBF24' : '#34D399'}`,
-                borderRadius: '20px', padding: '3px 10px'
-              }}>
-                <span style={{ fontSize: '0.65rem' }}>{leakAnalysis.healthEmoji}</span>
-                <span style={{ fontSize: '0.58rem', fontWeight: 800, color: leakAnalysis.healthLevel === 'red' ? '#EF4444' : leakAnalysis.healthLevel === 'yellow' ? '#FBBF24' : '#34D399' }}>
-                  {leakAnalysis.healthLabel}
-                </span>
-              </div>
-            </div>
-
-            {/* Radiografía: Real vs Ideal 50/30/20 */}
-            <p style={{ fontSize: '0.62rem', fontWeight: 800, color: 'var(--white-dim)', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', margin: '0 0 8px' }}>
-              {isEs ? 'RADIOGRAFÍA DE GASTO VS REGLA 50/30/20' : 'SPENDING X-RAY VS 50/30/20 RULE'}
-            </p>
-            {leakAnalysis.catBreakdown.map((c, i) => {
-              const label = c.cat === 'needs' ? (isEs ? 'Necesidades' : 'Needs') : c.cat === 'wants' ? (isEs ? 'Deseos' : 'Wants') : (isEs ? 'Inversión' : 'Savings');
-              const color = c.cat === 'needs' ? '#60A5FA' : c.cat === 'wants' ? '#FB7185' : '#34D399';
-              const isOver = c.pctReal > c.pctIdeal;
-              return (
-                <div key={i} style={{ marginBottom: '10px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.65rem', marginBottom: '3px' }}>
-                    <span style={{ color: 'var(--white-soft)', fontWeight: 600 }}>{label}</span>
-                    <span style={{ fontFamily: 'var(--font-mono)', color: isOver ? '#EF4444' : color, fontWeight: 700 }}>
-                      {c.pctReal.toFixed(0)}% {isOver ? `↑` : '✓'} <span style={{ color: 'var(--white-dim)', fontWeight: 400 }}>({isEs ? 'ideal' : 'ideal'}: {c.pctIdeal}%)</span>
-                    </span>
-                  </div>
-                  <div style={{ height: '4px', borderRadius: '2px', background: 'rgba(255,255,255,0.06)', position: 'relative' }}>
-                    {/* Barra ideal (fondo sutil) */}
-                    <div style={{ position: 'absolute', left: 0, top: 0, height: '100%', width: `${c.pctIdeal}%`, background: `${color}22`, borderRadius: '2px' }} />
-                    {/* Barra real */}
-                    <div style={{ position: 'relative', height: '100%', width: `${Math.min(c.pctReal, 100)}%`, background: isOver ? '#EF4444' : color, borderRadius: '2px', transition: 'width 0.3s' }} />
-                  </div>
-                </div>
-              );
-            })}
-
-            {/* Gasto total vs ingreso */}
-            <div style={{
-              display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-              background: 'rgba(255,255,255,0.02)', border: '1px solid var(--black-border)',
-              borderRadius: '8px', padding: '10px', marginBottom: '14px', marginTop: '4px'
-            }}>
-              <span style={{ fontSize: '0.65rem', color: 'var(--white-dim)' }}>
-                {isEs ? 'Ratio gasto/ingreso:' : 'Spend/income ratio:'}
-              </span>
-              <span style={{
-                fontFamily: 'var(--font-mono)', fontSize: '0.82rem', fontWeight: 900,
-                color: leakAnalysis.spendRatio > 95 ? '#EF4444' : leakAnalysis.spendRatio > 80 ? '#FBBF24' : '#34D399'
-              }}>
-                {leakAnalysis.spendRatio.toFixed(0)}%
-              </span>
-            </div>
-
-            {/* Top Fugas Hormiga */}
-            {leakAnalysis.antExpenses.length > 0 && (
-              <div style={{ marginBottom: '14px' }}>
-                <p style={{ fontSize: '0.62rem', fontWeight: 800, color: '#FB7185', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', margin: '0 0 8px' }}>
-                  🐜 {isEs ? `TOP FUGAS HORMIGA DEL MES (${fc(leakAnalysis.antTotal)} = ${leakAnalysis.antHours.toFixed(1)}h de vida)` : `TOP ANT LEAKS THIS MONTH (${fc(leakAnalysis.antTotal)} = ${leakAnalysis.antHours.toFixed(1)}h of life)`}
-                </p>
-                {leakAnalysis.antExpenses.map((t, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: i < leakAnalysis.antExpenses.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--white-soft)' }}>
-                      <span style={{ color: '#FB7185', fontWeight: 700 }}>#{i + 1}</span> {t.description || (isEs ? 'Sin descripción' : 'No description')}
-                    </span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: '#FB7185' }}>-{fc(t.amount)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {/* Gastos Repetitivos */}
-            {leakAnalysis.repetitive.length > 0 && (
-              <div>
-                <p style={{ fontSize: '0.62rem', fontWeight: 800, color: '#F59E0B', letterSpacing: '0.08em', textTransform: 'uppercase', marginBottom: '8px', margin: '0 0 8px' }}>
-                  🔄 {isEs ? 'GASTOS REPETITIVOS DETECTADOS' : 'REPETITIVE EXPENSES DETECTED'}
-                </p>
-                {leakAnalysis.repetitive.map((r, i) => (
-                  <div key={i} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', padding: '6px 0', borderBottom: i < leakAnalysis.repetitive.length - 1 ? '1px solid rgba(255,255,255,0.04)' : 'none' }}>
-                    <span style={{ fontSize: '0.72rem', color: 'var(--white-soft)' }}>
-                      "{r.desc}" <span style={{ color: 'var(--white-dim)', fontSize: '0.6rem' }}>×{r.count}</span>
-                    </span>
-                    <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 700, color: '#F59E0B' }}>{fc(r.total)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-
-            {leakAnalysis.antExpenses.length === 0 && leakAnalysis.repetitive.length === 0 && (
-              <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)', textAlign: 'center', padding: '8px 0', margin: 0 }}>
-                {isEs ? 'Sin fugas detectadas este mes. Registra gastos para activar el análisis.' : 'No leaks detected. Log expenses to activate analysis.'}
-              </p>
-            )}
-          </div>
-
-
-
-          {/* 🏛️ COHERENCIA DEL IMPERIO COMPACTO */}
-          <div 
-            onClick={() => setShowCoherenceModal(true)}
-            className="card-gold card-glow" 
-            style={{ 
-              padding: '14px 20px', 
-              marginBottom: '20px', 
-              background: theme === 'light' ? 'linear-gradient(135deg, #FFFFFF 0%, #FAF6F0 100%)' : 'radial-gradient(circle at top right, rgba(212,168,83,0.08), var(--black-card))',
-              border: '1px solid rgba(212,168,83,0.3)',
-              borderRadius: 'var(--radius-lg)',
-              cursor: 'pointer',
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              boxShadow: '0 4px 20px rgba(212,168,83,0.1)',
-              transition: 'all 0.3s ease'
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-              <div style={{
-                background: 'rgba(212,168,83,0.1)', width: '36px', height: '36px', borderRadius: '50%',
-                display: 'flex', alignItems: 'center', justifyContent: 'center',
-                border: '1px solid rgba(212,168,83,0.3)'
-              }}>
-                <Award size={18} color="var(--gold-mid)" />
-              </div>
-              <div>
-                <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.65rem', letterSpacing: '0.12em', fontWeight: 800, display: 'block', marginBottom: '2px' }}>
-                  {lang.startsWith('en') ? 'FINANCIAL COHERENCE SCORE' : 'SCORE DE COHERENCIA FINANCIERA'}
-                </span>
-                <span style={{ fontSize: '0.55rem', color: 'var(--white-dim)' }}>
-                  {lang.startsWith('en') ? 'Tap to view details' : 'Toca para ver el análisis'}
-                </span>
-              </div>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <span style={{ 
-                fontFamily: 'var(--font-mono)', fontSize: '1.4rem', fontWeight: 900, 
-                color: coherenceScore >= 80 ? '#6EE7B7' : coherenceScore >= 50 ? 'var(--gold-mid)' : '#FB7185',
-                textShadow: coherenceScore >= 80 ? '0 0 10px rgba(110, 231, 183, 0.4)' : 'none'
-              }}>
-                {coherenceScore}%
-              </span>
-              <ChevronRight size={18} color="var(--white-dim)" />
-            </div>
-          </div>
-
-          {/* 📈 PROYECCIÓN IMPERIAL A 5 AÑOS */}
+              {/* 📈 PROYECCIÓN IMPERIAL A 5 AÑOS */}
           <div className="card animate-fadeUp" style={{ padding: '18px', marginBottom: '16px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
               <TrendingUp size={16} color="var(--gold-mid)" />
@@ -1589,65 +1696,24 @@ export default function BalanzTab() {
               </strong>
             </div>
           </div>
-
-          {/* 📈 BABYLON PROJECTOR — La Calculadora del Imperio */}
-          <BabylonProjector />
-
-          {/* Movimientos Recientes */}
-          <div className="card" style={{ padding: '18px', marginBottom: '20px' }}>
-            <p className="label" style={{ color: 'var(--white-dim)', marginBottom: '14px' }}>{txt.recent_mvmts}</p>
-            {monthly.length === 0 ? (
-              <p style={{ textAlign: 'center', fontSize: '0.8rem', color: 'var(--white-dim)', padding: '16px 0' }}>{VOICE.empty_transactions}</p>
-            ) : monthly.slice(0, 6).map(t => (
-              <div key={t.id} style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center', paddingBottom: '12px', marginBottom: '12px', borderBottom: '1px solid var(--black-border)', width: '100%' }}>
-                <div>
-                  <p style={{ fontSize: '0.85rem', color: 'var(--white-soft)', margin: 0 }}>{t.description || txt.no_desc}</p>
-                  <p style={{ fontSize: '0.6rem', color: 'var(--white-dim)', marginTop: '3px', margin: '3px 0 0' }}>{fmtD(t.date)}{t.isAnt ? ` ${txt.ant_label}` : ''} - {t.type === 'income' ? txt.income_label : (cats[t.category]?.label || txt.expense).toUpperCase()}{t.type === 'expense' && ` • ⏳ ${(t.amount / (valorHoraVida || 1)).toFixed(1)}h de vida`}</p>
-                </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                  <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.82rem', fontWeight: 700, color: t.type === 'income' ? 'var(--violet-elite)' : 'var(--white-soft)' }}>{t.type === 'income' ? '+' : '-'}{fc(t.amount)}</span>
-                  <button onClick={() => delTx(t.id)} style={{ background: 'none', border: 'none', color: 'var(--white-dim)', cursor: 'pointer' }}><Trash2 size={13} /></button>
-                </div>
-              </div>
-            ))}
-          </div>
-
-
-          {/* Frase / Tip */}
-          <div className="card" style={{ padding: '16px 36px 16px 16px', marginBottom: '20px', background: theme === 'light' ? 'rgba(255, 255, 255, 0.9)' : 'rgba(212,168,83,0.03)', borderColor: 'rgba(212,168,83,0.18)', position: 'relative', overflow: 'hidden' }}>
-            {/* Botón de recarga rotativo */}
-            <button 
-              onClick={handleRotateTip}
-              style={{
-                position: 'absolute',
-                top: '12px',
-                right: '12px',
-                background: 'none',
-                border: 'none',
-                color: 'var(--gold-mid)',
-                opacity: 0.4,
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                transition: 'all 0.2s',
-                padding: '4px',
-                zIndex: 10
-              }}
-              onMouseEnter={e => e.currentTarget.style.opacity = 1}
-              onMouseLeave={e => e.currentTarget.style.opacity = 0.4}
-              title="Siguiente máxima financiera"
-            >
-              <RotateCcw size={12} />
-            </button>
-            <div style={{ display: 'flex', gap: '10px' }}>
-              <Lightbulb size={18} color="var(--gold-mid)" style={{ flexShrink: 0 }} />
-              <div>
-                <p style={{ fontStyle: 'italic', fontSize: '0.82rem', color: 'var(--white-soft)', marginBottom: '6px', margin: 0 }}>"{activeTip.q}"</p>
-                <p className="label" style={{ color: 'var(--gold-deep)', textAlign: 'right', margin: 0 }}>— {activeTip.a}</p>
-              </div>
             </div>
-          </div>
+          )}
+
+          {/* ─── 4. SUBTAB: ESCALERA DEL IMPERIO ─── */}
+          {balanzSub === 'escalera' && (
+            <div id="balanz-view-escalera" className="animate-fadeIn">
+              {/* 🏰 ESCALERA DEL IMPERIO — Get Rich, Stay Rich */}
+              <EmpirePhasesRoadmap />
+            </div>
+          )}
+
+          {/* ─── 5. SUBTAB: BÓVEDA EV ─── */}
+          {balanzSub === 'boveda_ev' && (
+            <div id="balanz-view-boveda_ev" className="animate-fadeIn">
+              {/* ⚖️ BÓVEDA DE DECISIONES & EV — Bill Benter */}
+              <DecisionEVBoveda />
+            </div>
+          )}
 
         </div>
       )}
@@ -1857,7 +1923,7 @@ export default function BalanzTab() {
           }}>
             <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>💰</div>
             <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
-              {lang.startsWith('en') ? 'Imperio Capital' : 'Imperio Capital'}
+              {lang.startsWith('en') ? 'Capital Empire 💰' : 'Imperio Capital 💰'}
             </h4>
             <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', fontStyle: 'italic', margin: 0 }}>
               {lang.startsWith('en') 

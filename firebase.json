@@ -1,0 +1,15 @@
+{
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "auth": {
+    "providers": {
+      "emailPassword": true,
+      "googleSignIn": {
+        "oAuthBrandDisplayName": "Road To GOAT",
+        "supportEmail": "davidrip428@gmail.com"
+      }
+    }
+  }
+}
+

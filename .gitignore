@@ -1,37 +1,12 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-pnpm-debug.log*
-lerna-debug.log*
-
-# Dependencies
-node_modules
-dist
-dist-ssr
-*.local
-
-# Environment files
-.env
-.env.*
-!.env.example
-
-# Editor & System
-.vscode/*
-!.vscode/extensions.json
-.idea
+node_modules/
+dist/
+# macOS junk
 .DS_Store
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# Capacitor & Native Builds
-ios/App/App/public/assets
-ios/App/Pods
-ios/App/Podfile.lock
-android/.gradle
-android/app/build
+**/.DS_Store
+# Local Netlify folder
+.netlify
+.vercel
+scratch/
+node_modules
+node_modules.nosync/
+.env*

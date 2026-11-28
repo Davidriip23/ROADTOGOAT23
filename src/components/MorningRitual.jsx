@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useRTGStore } from '../store/useRTGStore.js';
+import { startAcousticShield, stopAcousticShield, playBreathPhaseCue } from '../utils/binauralAudio.js';
 
 const CHAKRAS_DATA = [
   {
@@ -12,7 +13,18 @@ const CHAKRAS_DATA = [
     frequency: 396,
     teaching: 'Este chakra se bloquea por el MIEDO. ¿Qué es lo que más temes? Déjalo entrar en tu mente por un momento... Tus miedos no son reales. Son la proyección de un dolor que aún no ha ocurrido. El miedo es una ilusión que tu mente fabrica para mantenerte inmóvil. Pero tú no estás aquí para quedarte inmóvil — estás aquí para conquistar.',
     affirmation: 'Yo soy tierra firme. Mis raíces son profundas e inquebrantables.',
-    image: '/chakras/1.webp'
+    image: '/chakras/1.webp',
+    breathConfig: {
+      techName: 'Respiración Ósea de Enraizamiento (4-4-6-2)',
+      techDesc: 'Absorbe energía desde la tierra hacia tus huesos y médula (Gu Sui Xi) y descarga el miedo hacia el suelo.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 4, scale: 1.3, label: '🦴 Inhala hacia tus huesos y base espinal (4s)...' },
+        { type: 'hold', duration: 4, scale: 1.35, label: '🪨 Retén: densifica tu médula y raíz (4s)...' },
+        { type: 'exhale', duration: 6, scale: 0.82, label: '🌱 Exhala: disuelve el miedo en la tierra (6s)...' },
+        { type: 'holdEmpty', duration: 2, scale: 0.82, label: '⚓ Vacío firme: siente tu peso inamovible (2s)...' }
+      ]
+    }
   },
   {
     step: 2,
@@ -24,7 +36,17 @@ const CHAKRAS_DATA = [
     frequency: 417,
     teaching: 'Este chakra se bloquea por la CULPA. ¿Qué te culpas a ti mismo? ¿Qué decisiones del pasado te persiguen? Acepta la realidad de que esas cosas sucedieron, pero no te defines por ellas. No permitas que la culpa te envenene la energía creativa que necesitas para construir tu imperio.',
     affirmation: 'Me perdono completamente. Mi energía creativa fluye sin restricción.',
-    image: '/chakras/2.webp'
+    image: '/chakras/2.webp',
+    breathConfig: {
+      techName: 'Flujo de Ola Continua (4-2-6)',
+      techDesc: 'Respiración pélvica circular como una ola de agua, sin pausas en vacío, para disolver la rigidez de la culpa.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 4, scale: 1.35, label: '🌊 Inhala fluido inflando el bajo abdomen (4s)...' },
+        { type: 'hold', duration: 2, scale: 1.4, label: '💧 Suspende suave como la cresta de una ola (2s)...' },
+        { type: 'exhale', duration: 6, scale: 0.85, label: '🌊 Exhala continuo soltando toda culpa pasada (6s)...' }
+      ]
+    }
   },
   {
     step: 3,
@@ -36,7 +58,17 @@ const CHAKRAS_DATA = [
     frequency: 528,
     teaching: 'Este chakra se bloquea por la VERGÜENZA. ¿Qué te avergüenza de ti mismo? Todos cometemos errores. Pero no debes dejar que esas acciones definan quién eres. En vez de vergüenza, acepta cada parte de ti mismo — incluso las sombras. De las cenizas surge el fuego más poderoso.',
     affirmation: 'Acepto mi totalidad. Mi poder personal arde con fuerza imparable.',
-    image: '/chakras/3.webp'
+    image: '/chakras/3.webp',
+    breathConfig: {
+      techName: 'Fuelle de Fuego Solar (2-4-2)',
+      techDesc: 'Inhalación explosiva y compresión térmica en el plexo solar para encender la voluntad y quemar la vergüenza.',
+      cycles: 4,
+      phases: [
+        { type: 'inhale', duration: 2, scale: 1.35, label: '🔥 Inhala potente expandiendo el plexo solar (2s)...' },
+        { type: 'hold', duration: 4, scale: 1.45, label: '⚡ Comprime el abdomen: enciende tu fuego interno (4s)...' },
+        { type: 'exhale', duration: 2, scale: 0.8, label: '💥 Exhala con fuerza incinerando la vergüenza (2s)...' }
+      ]
+    }
   },
   {
     step: 4,
@@ -48,7 +80,18 @@ const CHAKRAS_DATA = [
     frequency: 639,
     teaching: 'Este chakra se bloquea por el DOLOR. El duelo es la sombra del amor. Donde hubo pérdida, hubo conexión. No intentes borrar el dolor — deja que fluya a través de ti. El amor que recibiste no desapareció; se transformó en la fuerza que te sostiene hoy. Ese amor sigue presente.',
     affirmation: 'El amor que di y recibí me fortalece. Mi corazón está abierto y es invencible.',
-    image: '/chakras/4.webp'
+    image: '/chakras/4.webp',
+    breathConfig: {
+      techName: 'Suspiro Fisiológico Cardíaco (2-1-1-6)',
+      techDesc: 'Doble inhalación alveolar seguida de un suspiro prolongado para liberar la opresión torácica del duelo.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale1', duration: 2, scale: 1.2, label: '💚 Inhala profundo abriendo el pecho (1/2)...' },
+        { type: 'inhale2', duration: 1, scale: 1.45, label: '👃🏼 ¡Segundo inhalo corto al tope pulmonar (2/2)!' },
+        { type: 'hold', duration: 1, scale: 1.45, label: '🫀 Siente el latido y abre el corazón...' },
+        { type: 'exhale', duration: 6, scale: 0.82, label: '🕊️ Exhala en suspiro largo liberando el dolor (6s)...' }
+      ]
+    }
   },
   {
     step: 5,
@@ -60,7 +103,17 @@ const CHAKRAS_DATA = [
     frequency: 741,
     teaching: 'Este chakra se bloquea por las MENTIRAS — especialmente las que nos decimos a nosotros mismos. Las excusas que te inventas, las verdades que evitas, las promesas que rompes contigo mismo. Hoy decides vivir en radical honestidad. Tu palabra es tu imperio.',
     affirmation: 'Mi verdad es mi poder. Hablo, actúo y vivo con integridad absoluta.',
-    image: '/chakras/5.webp'
+    image: '/chakras/5.webp',
+    breathConfig: {
+      techName: 'Aliento Oceánico Ujjayi & Vibración HAM (4-4-8)',
+      techDesc: 'Fricción suave en la glotis al exhalar durante 8 segundos para activar el nervio vago laríngeo y liberar tu voz.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 4, scale: 1.3, label: '🔵 Inhala por la nariz abriendo la garganta (4s)...' },
+        { type: 'hold', duration: 4, scale: 1.35, label: '🔒 Retén alineando cuello y verdad (4s)...' },
+        { type: 'exhale', duration: 8, scale: 0.82, label: '🗣️ Exhala en Ujjayi vibrando "HAM" en la garganta (8s)...' }
+      ]
+    }
   },
   {
     step: 6,
@@ -72,7 +125,17 @@ const CHAKRAS_DATA = [
     frequency: 852,
     teaching: 'Este chakra se bloquea por la ILUSIÓN. La ilusión más grande es la de la separación — creer que estás solo, que eres diferente, que nadie entiende. Pero todo está conectado. Los elementos, la naturaleza, tú y el universo entero son uno. Cuando dejas de sentirte separado, tu visión se vuelve infinita.',
     affirmation: 'Todo está conectado. Mi intuición ve más allá de lo visible.',
-    image: '/chakras/6.webp'
+    image: '/chakras/6.webp',
+    breathConfig: {
+      techName: 'Tríada Pineal Equilátera (5-5-5)',
+      techDesc: 'Simetría triangular exacta con enfoque en el entrecejo y zumbido craneal para sincronizar ambos hemisferios.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 5, scale: 1.35, label: '👁️ Inhala dirigiendo la atención al entrecejo (5s)...' },
+        { type: 'hold', duration: 5, scale: 1.4, label: '🟣 Retén en quietud absoluta en el centro pineal (5s)...' },
+        { type: 'exhale', duration: 5, scale: 0.85, label: '🐝 Exhala en zumbido suave ("Mmmm") disipando la ilusión (5s)...' }
+      ]
+    }
   },
   {
     step: 7,
@@ -84,23 +147,29 @@ const CHAKRAS_DATA = [
     frequency: 963,
     teaching: 'El último chakra se bloquea por el APEGO terrenal. Para que la energía cósmica fluya libremente a través de ti, debes aprender a soltar. Desapego no significa dejar de amar — significa dejar de aferrarte. Cuando sueltas el control, paradójicamente, ganas el poder absoluto sobre ti mismo.',
     affirmation: 'Suelto lo que ya no me sirve. Soy libre, soberano y completo.',
-    image: '/chakras/7.webp'
+    image: '/chakras/7.webp',
+    breathConfig: {
+      techName: 'Expansión Coronaria & Vacío de Desapego (6-4-6-4)',
+      techDesc: 'Eleva el aliento hasta la coronilla y entrena la suspensión en vacío (sin aire) para dominar el desapego absoluto.',
+      cycles: 3,
+      phases: [
+        { type: 'inhale', duration: 6, scale: 1.4, label: '👑 Inhala elevando energía desde el coxis a la coronilla (6s)...' },
+        { type: 'hold', duration: 4, scale: 1.45, label: '✨ Retén: irradia luz dorada sobre tu cabeza (4s)...' },
+        { type: 'exhale', duration: 6, scale: 0.82, label: '🌌 Exhala soltando todo apego y necesidad de control (6s)...' },
+        { type: 'holdEmpty', duration: 4, scale: 0.78, label: '🕊️ Vacío puro: descansa sin aire y sin aferrarte a nada (4s)...' }
+      ]
+    }
   }
 ];
 
 export default function MorningRitual({ onComplete, sovereignName = 'Soberano' }) {
   const theme = useRTGStore(state => state.theme);
   const [step, setStep] = useState(0); // 0: Intro, 1-7: Chakras, 8: Completion
-  const [breathPhase, setBreathPhase] = useState('idle'); // idle -> inhale1 -> inhale2 -> hold -> exhale -> complete
+  const [breathPhase, setBreathPhase] = useState('idle'); // 'idle', phase type, or 'complete'
+  const [phaseIndex, setPhaseIndex] = useState(0);
   const [breathTimer, setBreathTimer] = useState(0);
   const [totalCompletions, setTotalCompletions] = useState(0);
   const [breathCycles, setBreathCycles] = useState(0);
-
-  const audioCtxRef = useRef(null);
-  const oscLeftRef = useRef(null);
-  const oscRightRef = useRef(null);
-  const binauralGainRef = useRef(null);
-  const noiseSourceRef = useRef(null);
 
   useEffect(() => {
     // Inicializar estadísticas
@@ -114,160 +183,85 @@ export default function MorningRitual({ onComplete, sovereignName = 'Soberano' }
 
   useEffect(() => {
     stopFrequency();
+    setBreathPhase('idle');
+    setPhaseIndex(0);
+    setBreathTimer(0);
     setBreathCycles(0);
   }, [step]);
 
-  const startFrequency = (freq) => {
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') ctx.resume();
-      stopFrequency();
-
-      // 6 Hz Theta Binaural beat difference for deep mental state alignment in the morning
-      const beatFreq = 6;
-
-      const oscLeft = ctx.createOscillator();
-      const oscRight = ctx.createOscillator();
-      const pannerLeft = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const pannerRight = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const gainNode = ctx.createGain();
-      
-      gainNode.gain.setValueAtTime(0.035, ctx.currentTime); // gentle binaural volume
-
-      if (pannerLeft && pannerRight) {
-        pannerLeft.pan.value = -1;
-        pannerRight.pan.value = 1;
-        
-        oscLeft.connect(pannerLeft);
-        pannerLeft.connect(gainNode);
-        
-        oscRight.connect(pannerRight);
-        pannerRight.connect(gainNode);
-      } else {
-        oscLeft.connect(gainNode);
-        oscRight.connect(gainNode);
-      }
-      
-      oscLeft.type = 'sine';
-      oscLeft.frequency.value = freq - (beatFreq / 2);
-      
-      oscRight.type = 'sine';
-      oscRight.frequency.value = freq + (beatFreq / 2);
-
-      gainNode.connect(ctx.destination);
-      oscLeft.start();
-      oscRight.start();
-      
-      oscLeftRef.current = oscLeft;
-      oscRightRef.current = oscRight;
-      binauralGainRef.current = gainNode;
-
-      // Add Brown Noise Soundscape
-      const bufferSize = 10 * ctx.sampleRate;
-      const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-      const output = noiseBuffer.getChannelData(0);
-      let lastOut = 0.0;
-      for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        output[i] = (lastOut + (0.02 * white)) / 1.02;
-        lastOut = output[i];
-        output[i] *= 3.5;
-      }
-      
-      const noiseSource = ctx.createBufferSource();
-      noiseSource.buffer = noiseBuffer;
-      noiseSource.loop = true;
-      
-      const noiseGain = ctx.createGain();
-      noiseGain.gain.setValueAtTime(0.012, ctx.currentTime); // subtle ambient brown noise
-      
-      noiseSource.connect(noiseGain);
-      noiseGain.connect(ctx.destination);
-      noiseSource.start();
-      
-      noiseSourceRef.current = noiseSource;
-
-    } catch (e) {
-      console.warn("Audio failed in ritual:", e);
+  useEffect(() => {
+    if (breathPhase !== 'idle' && breathPhase !== 'complete') {
+      playBreathPhaseCue(breathPhase, true);
     }
+  }, [breathPhase]);
+
+  const startFrequency = (freq) => {
+    startAcousticShield({ baseFreq: freq, beatFreq: 6, brownNoise: true, binauralVolume: 0.035, noiseVolume: 0.012 });
   };
 
   const stopFrequency = () => {
-    if (oscLeftRef.current) {
-      try { oscLeftRef.current.stop(); } catch (e) {}
-      oscLeftRef.current = null;
-    }
-    if (oscRightRef.current) {
-      try { oscRightRef.current.stop(); } catch (e) {}
-      oscRightRef.current = null;
-    }
-    if (noiseSourceRef.current) {
-      try { noiseSourceRef.current.stop(); } catch (e) {}
-      noiseSourceRef.current = null;
-    }
-    binauralGainRef.current = null;
+    stopAcousticShield();
   };
 
-  // Lógica del temporizador de respiración para el Suspiro Fisiológico (Huberman)
-  // Ciclo: Inhale1 (2s) -> Inhale2/Sniff (1s) -> Hold (1s) -> Exhale (5s)
-  useEffect(() => {
-    if (breathPhase === 'idle' || breathPhase === 'complete') return;
+  const currentChakra = step >= 1 && step <= 7 ? CHAKRAS_DATA[step - 1] : null;
+  const currentBreathConfig = currentChakra?.breathConfig || null;
+  const currentPhaseObj = currentBreathConfig?.phases?.[phaseIndex] || null;
+  const totalBreathCycles = currentBreathConfig?.cycles || 3;
 
-    const interval = setInterval(() => {
-      setBreathTimer((prev) => {
-        if (prev <= 1) {
-          if (breathPhase === 'inhale1') {
-            setBreathPhase('inhale2');
-            return 1; // 1s extra quick inhale
-          } else if (breathPhase === 'inhale2') {
-            setBreathPhase('hold');
-            return 1; // 1s hold
-          } else if (breathPhase === 'hold') {
-            setBreathPhase('exhale');
-            return 5; // 5s extended release
-          } else if (breathPhase === 'exhale') {
-            setBreathCycles((c) => {
-              const nextCycles = c + 1;
-              if (nextCycles >= 3) {
-                setBreathPhase('complete');
-                stopFrequency();
-                return nextCycles;
-              } else {
-                setBreathPhase('inhale1');
-                return nextCycles;
-              }
-            });
-            return 2; // 2s deep inhale for next cycle
-          }
+  // Lógica dinámica del temporizador de respiración específica por cada Chakra
+  useEffect(() => {
+    if (breathPhase === 'idle' || breathPhase === 'complete' || !currentBreathConfig) return;
+    const phases = currentBreathConfig.phases;
+
+    const timer = setTimeout(() => {
+      if (breathTimer > 1) {
+        setBreathTimer(breathTimer - 1);
+        return;
+      }
+
+      const nextIdx = phaseIndex + 1;
+      if (nextIdx < phases.length) {
+        setPhaseIndex(nextIdx);
+        setBreathPhase(phases[nextIdx].type);
+        setBreathTimer(phases[nextIdx].duration);
+      } else {
+        const nextCycle = breathCycles + 1;
+        if (nextCycle >= totalBreathCycles) {
+          setBreathPhase('complete');
+          stopFrequency();
+        } else {
+          setBreathCycles(nextCycle);
+          setPhaseIndex(0);
+          setBreathPhase(phases[0].type);
+          setBreathTimer(phases[0].duration);
         }
-        return prev - 1;
-      });
+      }
     }, 1000);
 
-    return () => clearInterval(interval);
-  }, [breathPhase]);
+    return () => clearTimeout(timer);
+  }, [breathPhase, phaseIndex, breathTimer, breathCycles, currentBreathConfig, totalBreathCycles]);
 
   const startBreathing = () => {
-    setBreathPhase('inhale1');
-    setBreathTimer(2); // Inicia con 2 segundos de inhalación profunda
+    if (!currentChakra?.breathConfig?.phases?.length) return;
+    const firstPhase = currentChakra.breathConfig.phases[0];
+    setPhaseIndex(0);
+    setBreathPhase(firstPhase.type);
+    setBreathTimer(firstPhase.duration);
     setBreathCycles(0);
-    if (currentChakra) {
-      startFrequency(currentChakra.frequency);
-    }
+    startFrequency(currentChakra.frequency);
   };
 
   const handleNext = () => {
     if (step === 0) {
       setStep(1);
       setBreathPhase('idle');
+      setPhaseIndex(0);
       setBreathTimer(0);
       setBreathCycles(0);
     } else if (step >= 1 && step < 7) {
       setStep((prev) => prev + 1);
       setBreathPhase('idle');
+      setPhaseIndex(0);
       setBreathTimer(0);
       setBreathCycles(0);
     } else if (step === 7) {
@@ -282,11 +276,11 @@ export default function MorningRitual({ onComplete, sovereignName = 'Soberano' }
   };
 
   const handleSkip = () => {
+    const todayStr = new Date().toISOString().split('T')[0];
+    localStorage.setItem('rtg_last_ritual_date', todayStr);
     stopFrequency();
     onComplete();
   };
-
-  const currentChakra = step >= 1 && step <= 7 ? CHAKRAS_DATA[step - 1] : null;
 
   return (
     <div style={{
@@ -618,11 +612,27 @@ export default function MorningRitual({ onComplete, sovereignName = 'Soberano' }
             alignItems: 'center',
             marginBottom: '24px'
           }}>
+            {currentBreathConfig && (
+              <div style={{ marginBottom: '12px', textAlign: 'center' }}>
+                <span style={{
+                  fontSize: '0.62rem',
+                  fontWeight: 900,
+                  color: currentChakra.color,
+                  letterSpacing: '0.1em',
+                  textTransform: 'uppercase',
+                  display: 'block',
+                  marginBottom: '4px'
+                }}>
+                  {currentBreathConfig.techName}
+                </span>
+                <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)', lineHeight: 1.4, margin: 0 }}>
+                  {currentBreathConfig.techDesc}
+                </p>
+              </div>
+            )}
+
             {breathPhase === 'idle' && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
-                <p style={{ fontSize: '0.78rem', color: 'var(--white-dim)', marginBottom: '12px' }}>
-                  Realiza una respiración de anclaje vagal (Suspiro Fisiológico) para liberar la emoción.
-                </p>
                 <button
                   onClick={startBreathing}
                   style={{
@@ -646,52 +656,46 @@ export default function MorningRitual({ onComplete, sovereignName = 'Soberano' }
                     e.currentTarget.style.color = currentChakra.color;
                   }}
                 >
-                  💨 Iniciar Respiración
+                  💨 Iniciar Respiración ({totalBreathCycles} ciclos)
                 </button>
               </div>
             )}
 
-            {(breathPhase.startsWith('inhale') || breathPhase === 'hold' || breathPhase === 'exhale') && (
+            {breathPhase !== 'idle' && breathPhase !== 'complete' && currentPhaseObj && (
               <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
                 {/* Círculo de respiración dinámico */}
                 <div style={{
-                  width: '60px',
-                  height: '60px',
+                  width: '72px',
+                  height: '72px',
                   borderRadius: '50%',
                   background: 'none',
                   border: `3px solid ${currentChakra.color}`,
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  marginBottom: '12px',
-                  transform: breathPhase === 'inhale1' 
-                    ? 'scale(1.2)' 
-                    : breathPhase === 'inhale2'
-                      ? 'scale(1.45)'
-                      : breathPhase === 'hold' 
-                        ? 'scale(1.45)' 
-                        : 'scale(0.85)',
-                  opacity: breathPhase === 'hold' ? 1 : 0.8,
-                  transition: 'transform 4s linear, opacity 0.5s ease',
-                  boxShadow: `0 0 20px ${currentChakra.color}`
+                  marginBottom: '14px',
+                  transform: `scale(${currentPhaseObj.scale})`,
+                  opacity: breathPhase === 'hold' || breathPhase === 'holdEmpty' ? 1 : 0.85,
+                  transition: `transform ${Math.max(1, currentPhaseObj.duration)}s ease-in-out, opacity 0.4s ease`,
+                  boxShadow: `0 0 22px ${currentChakra.color}`
                 }}>
-                  <span style={{ fontSize: '0.9rem', color: currentChakra.color, fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
+                  <span style={{ fontSize: '1.05rem', color: currentChakra.color, fontWeight: 'bold', fontFamily: 'var(--font-mono)' }}>
                     {breathTimer}
                   </span>
                 </div>
                 <div style={{
-                  fontSize: '0.85rem',
+                  fontSize: '0.82rem',
                   fontWeight: 'bold',
-                  letterSpacing: '0.1em',
+                  letterSpacing: '0.06em',
                   textTransform: 'uppercase',
                   color: 'var(--white-soft)',
-                  marginBottom: '6px',
+                  marginBottom: '4px',
                   minHeight: '24px'
                 }}>
-                  {breathPhase === 'inhale1' && '👃🏼 Inhala por la nariz (1/2)...'}
-                  {breathPhase === 'inhale2' && '👃🏼 ¡Sniff rápido (2/2)!'}
-                  {breathPhase === 'hold' && '🌀 Retén y confronta...'}
-                  {breathPhase === 'exhale' && `💨 Exhala lento por la boca...`}
+                  {currentPhaseObj.label}
+                </div>
+                <div style={{ fontSize: '0.62rem', color: currentChakra.color, fontFamily: 'var(--font-mono)', marginBottom: '6px', fontWeight: 700 }}>
+                  Ciclo {breathCycles + 1} / {totalBreathCycles}
                 </div>
                 <div style={{ fontSize: '0.58rem', color: 'var(--white-dim)', fontFamily: 'var(--font-mono)', textAlign: 'center', display: 'flex', flexDirection: 'column', gap: '2px' }}>
                   <div>Resonancia Binaural: <strong>{currentChakra.frequency} Hz</strong> (Pulso Theta 6Hz)</div>

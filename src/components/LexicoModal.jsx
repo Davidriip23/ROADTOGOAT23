@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { BookOpen, Sparkles, X, Lightbulb } from 'lucide-react';
 import { t } from '../data/translations.js';
@@ -11,6 +11,18 @@ export default function LexicoModal({ isOpen, onClose }) {
   
   const isEs = !lang || lang.startsWith('es');
   const isLight = theme === 'light';
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') {
+        localStorage.setItem('rtg_lexicon_seen', '1');
+        onClose?.();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -84,7 +96,14 @@ export default function LexicoModal({ isOpen, onClose }) {
   });
 
   return createPortal(
-    <div style={{
+    <div
+      onClick={(e) => {
+        if (e.target === e.currentTarget) {
+          localStorage.setItem('rtg_lexicon_seen', '1');
+          onClose?.();
+        }
+      }}
+      style={{
       position: 'fixed',
       inset: 0,
       background: 'rgba(5, 5, 8, 0.85)',
@@ -93,9 +112,10 @@ export default function LexicoModal({ isOpen, onClose }) {
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'center',
-      zIndex: 999999,
+      zIndex: 1000010,
+      pointerEvents: 'auto',
       padding: '16px',
-      animation: 'modal-fade-in 0.25s ease-out',
+      animation: 'modal-fade-in 0.16s ease-out',
       boxSizing: 'border-box'
     }}>
       <div 
@@ -253,7 +273,18 @@ export default function LexicoModal({ isOpen, onClose }) {
 
         {/* Botón de cierre */}
         <button
-          onClick={onClose}
+          type="button"
+          onPointerDown={(e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            localStorage.setItem('rtg_lexicon_seen', '1');
+            onClose?.();
+          }}
+          onClick={(e) => {
+            e.stopPropagation();
+            localStorage.setItem('rtg_lexicon_seen', '1');
+            onClose?.();
+          }}
           className="btn-gold card-glow"
           style={{
             width: '100%',
@@ -267,10 +298,14 @@ export default function LexicoModal({ isOpen, onClose }) {
             alignItems: 'center',
             justifyContent: 'center',
             gap: '6px',
-            border: 'none'
+            border: 'none',
+            color: '#0B0B0D',
+            pointerEvents: 'auto',
+            position: 'relative',
+            zIndex: 2
           }}
         >
-          <Sparkles size={13} />
+          <Sparkles size={13} color="#0B0B0D" />
           {glossary.btn}
         </button>
       </div>

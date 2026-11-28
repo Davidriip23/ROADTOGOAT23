@@ -1,4 +1,4 @@
-const BUILTIN_KEY = '';
+const BUILTIN_KEY = import.meta.env.VITE_OPENROUTER_API_KEY || '';
 
 /**
  * Llama a la API de Gemini con conversación multi-turn ultra-conversacional.
@@ -39,7 +39,7 @@ export async function queryGeminiMultiTurn(conversationHistory, apiKey, systemIn
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${key}`,
-        'HTTP-Referer': 'https://roadtogoat23.netlify.app',
+        'HTTP-Referer': 'https://roadtogoat23.vercel.app',
         'X-Title': 'Road To GOAT'
       },
       body: JSON.stringify({
@@ -114,7 +114,7 @@ export async function queryGemini(prompt, apiKey, systemInstruction = '') {
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${key}`,
-        'HTTP-Referer': 'https://roadtogoat23.netlify.app',
+        'HTTP-Referer': 'https://roadtogoat23.vercel.app',
         'X-Title': 'Road To GOAT'
       },
       body: JSON.stringify({

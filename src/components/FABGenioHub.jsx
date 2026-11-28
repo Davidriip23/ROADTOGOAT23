@@ -89,7 +89,7 @@ export default function FABGenioHub({
   };
 
   return (
-    <div ref={menuRef} style={{ position: 'fixed', bottom: '95px', right: '16px', zIndex: 9999 }}>
+    <div ref={menuRef} style={{ position: 'fixed', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', right: 'max(16px, calc(50vw - 440px))', zIndex: 9999 }}>
       {/* Backdrop */}
       {isOpen && (
         <div 

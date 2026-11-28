@@ -9,6 +9,15 @@ import { t } from '../data/translations.js';
 
 import { useRTGStore, selectCurrentPhaseHabits, selectProgress, selectExcellentDays, selectIsReadyForNextPhase } from '../store/useRTGStore.js';
 import Celebration100 from '../components/Celebration100.jsx';
+import { SpecGoalsTodayQuickCard } from '../components/SpecGoalsModule.jsx';
+import {
+  canActivateHabit,
+  getMinimumVersion,
+  countRestDaysInWeek,
+  getWhiteElephantSuggestions,
+  evaluateLowStreakMode,
+  getVisibleTodayHabits
+} from '../utils/abiTrackerEngine.js';
 
 const HABIT_EXAMPLES_ES = {
   h0_gratitud: "El hombre que agradece al despertar gobierna su mente y atrae abundancia.",
@@ -88,6 +97,20 @@ export default function TrackerTab() {
   const ikigaiMap = useRTGStore(state => state.ikigaiMap);
   const identityDeclarations = useRTGStore(state => state.identityDeclarations);
   const setIdentityDeclaration = useRTGStore(state => state.setIdentityDeclaration);
+  const setActiveTab = useRTGStore(state => state.setActiveTab);
+
+  // Protocolo ABI store hooks
+  const abiSettings = useRTGStore(state => state.abiSettings);
+  const updateAbiSettings = useRTGStore(state => state.updateAbiSettings);
+  const abiHabitMeta = useRTGStore(state => state.abiHabitMeta) || {};
+  const updateAbiHabitMeta = useRTGStore(state => state.updateAbiHabitMeta);
+  const abiCheckins = useRTGStore(state => state.abiCheckins) || {};
+  const setHabitCheckinState = useRTGStore(state => state.setHabitCheckinState);
+  const recordAbiReview = useRTGStore(state => state.recordAbiReview);
+  const [abiLimitMsg, setAbiLimitMsg] = useState('');
+  const [showElephantReview, setShowElephantReview] = useState(false);
+  const [editingMinId, setEditingMinId] = useState(null);
+  const [tempMinText, setTempMinText] = useState('');
 
   // Derived selectors
   const progress = useRTGStore(selectProgress);
@@ -207,26 +230,51 @@ export default function TrackerTab() {
     { id: 'custom', label: lang.startsWith('en') ? "My Custom Disciplines" : "Mis Custom Disciplinas", icon: "🛡️", color: "var(--white-soft)" }
   ];
 
-  // Núcleo de hábitos no negociables (Siempre activos y fijos)
-  const coreLockedIds = ['h0_gratitud', 'h1', 'h2'];
+  // Regla de foco ABI (5/25 adaptada: ningún hábito forzado; tope duro configurable 1..5)
+  const coreLockedIds = [];
 
   const toggleActiveHabit = (id) => {
-    if (coreLockedIds.includes(id)) return; // No negociable
-    
     if (activeHabitsIds.includes(id)) {
+      if (activeHabitsIds.length <= 1) return;
       setActiveHabitsIds(prev => prev.filter(x => x !== id));
-      // Desmarcar si estaba completo hoy para recalcular bien el progreso
+      updateAbiHabitMeta(id, { status: 'backlog' });
+      setAbiLimitMsg('');
       if (habitsStatus[id]) {
-        handleToggleHabit(id);
+        setHabitCheckinState(id, null);
       }
     } else {
+      const gate = canActivateHabit(activeHabitsIds, abiSettings, lang || 'es');
+      if (!gate.allowed) {
+        setAbiLimitMsg(gate.message);
+        return;
+      }
+      setAbiLimitMsg('');
+      updateAbiHabitMeta(id, { status: 'active' });
       setActiveHabitsIds(prev => [...prev, id]);
     }
   };
 
-  // Agrupar hábitos activos por categoría para mostrarlos en el tracker
+  // Filtrar hábitos visibles en Hoy bajo Protocolo ABI (oculta Lista B y reduce a 1 hábito ancla en Modo Mala Racha)
+  const visibleTodayHabits = getVisibleTodayHabits(currentPhaseHabits, abiHabitMeta, abiSettings);
+  const todayCheckinMap = abiCheckins[todayDateStr] || {};
+  const restUsedThisWeek = countRestDaysInWeek(abiCheckins, null, todayDateStr);
+  const elephantSuggestions = getWhiteElephantSuggestions({
+    activeHabits: currentPhaseHabits,
+    checkinsByDate: abiCheckins,
+    abiMeta: abiHabitMeta,
+    settings: abiSettings,
+    todayDateStr
+  });
+  const lowStreakEval = evaluateLowStreakMode({
+    checkinsByDate: abiCheckins,
+    historyByDate: history,
+    settings: abiSettings,
+    todayDateStr
+  });
+
+  // Agrupar hábitos activos visibles por categoría para mostrarlos en el tracker
   const groupedActiveHabits = categories.reduce((acc, cat) => {
-    acc[cat.id] = currentPhaseHabits.filter(h => {
+    acc[cat.id] = visibleTodayHabits.filter(h => {
       if (cat.id === 'custom') return h.isCustom;
       const original = habitCatalog.find(x => x.id === h.id);
       return original && original.cat === cat.id;
@@ -284,12 +332,14 @@ export default function TrackerTab() {
               <p style={{ margin: 0 }}>⚡ <strong>{lang.startsWith('en') ? 'Custom Habits:' : 'Hábitos Personalizados:'}</strong> {lang.startsWith('en') ? 'Add your own dynamic habits to customize your alignment path.' : 'Agrega tus propios hábitos dinámicos para calibrar tu camino de alineación.'}</p>
             </div>
             <button 
-              onClick={() => setShowInfo(false)} 
+              type="button"
+              onClick={(e) => { e.stopPropagation(); setShowInfo(false); }} 
               className="btn-gold card-glow"
               style={{
                 width: '100%', padding: '10px', borderRadius: 'var(--radius-md)',
-                background: 'var(--gold-gradient)', border: 'none', color: '#000',
-                fontWeight: 900, fontSize: '0.72rem', letterSpacing: '0.1em', cursor: 'pointer'
+                background: 'var(--gold-gradient)', border: 'none', color: '#0B0B0D',
+                fontWeight: 900, fontSize: '0.72rem', letterSpacing: '0.1em', cursor: 'pointer',
+                pointerEvents: 'auto', position: 'relative', zIndex: 2
               }}
             >
               {lang.startsWith('en') ? 'UNDERSTOOD' : 'ENTENDIDO'}
@@ -308,37 +358,245 @@ export default function TrackerTab() {
         <span className="label" style={{ color: 'var(--gold-mid)' }}>— {q.author}</span>
       </div>
 
-      {/* Tarjeta de Propósito Soberano */}
-      {ikigaiMap?.proposito && (
-        <div id="tracker-ikigai" className="animate-scaleIn" style={{
+      {/* Tarjeta de Propósito Soberano (Siempre presente para anclaje e identidad) */}
+      <div 
+        id="tracker-ikigai" 
+        className="animate-scaleIn" 
+        onClick={() => {
+          if (!ikigaiMap?.proposito) {
+            setActiveTab('breathing');
+          }
+        }}
+        style={{
           background: 'rgba(212,168,83,0.02)',
-          border: '1px dashed rgba(212,168,83,0.2)',
+          border: '1px dashed rgba(212,168,83,0.22)',
           borderRadius: 'var(--radius-lg)',
           padding: '12px 16px',
           marginBottom: '24px',
           textAlign: 'center',
-          boxShadow: '0 0 15px rgba(212,168,83,0.02)'
+          boxShadow: '0 0 15px rgba(212,168,83,0.02)',
+          cursor: !ikigaiMap?.proposito ? 'pointer' : 'default',
+          transition: 'all 0.2s'
+        }}
+      >
+        <span style={{ fontSize: '0.58rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.12em', display: 'block', marginBottom: '6px', textTransform: 'uppercase' }}>
+          ⚜️ {lang.startsWith('en') ? 'MY SOVEREIGN PURPOSE (IKIGAI)' : 'MI PROPÓSITO SOBERANO (IKIGAI)'}
+        </span>
+        <p style={{ 
+          fontFamily: "var(--font-ui)",
+          fontSize: '0.92rem', 
+          fontWeight: 800, 
+          margin: 0, 
+          lineHeight: 1.4,
+          background: 'linear-gradient(185deg, #FFE8A3 0%, #D4A853 45%, #9A7426 80%, #F5E5C0 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))'
         }}>
-          <span style={{ fontSize: '0.58rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.12em', display: 'block', marginBottom: '6px', textTransform: 'uppercase' }}>
-            ⚜️ {lang.startsWith('en') ? 'MY SOVEREIGN PURPOSE (IKIGAI)' : 'MI PROPÓSITO SOBERANO (IKIGAI)'}
-          </span>
-          <p style={{ 
-            fontFamily: "var(--font-ui)",
-            fontSize: '0.95rem', 
-            fontWeight: 800, 
-            margin: 0, 
-            lineHeight: 1.4,
-            background: 'linear-gradient(185deg, #FFE8A3 0%, #D4A853 45%, #9A7426 80%, #F5E5C0 100%)',
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))'
-          }}>
-            "{ikigaiMap.proposito}"
-          </p>
-        </div>
-      )}
+          {(() => {
+            const cleanProp = (ikigaiMap?.proposito || '').replace(/^\+\s*|\s*\+$/g, '').trim();
+            return cleanProp && cleanProp !== '+'
+              ? `"${cleanProp}"`
+              : (lang.startsWith('en') ? '✨ Tap here to define your Sovereign Purpose in Alchemy > Purpose' : '✨ Toca aquí para definir tu Propósito Soberano en Alquimia > Propósito');
+          })()}
+        </p>
+      </div>
 
-      {/* Anillo de Progreso y Datos Principales */}
+      {/* 🎯 METAS SPEC ACTIVAS — TARJETA RÁPIDA HOY (≤ 3 TOQUES) */}
+      <SpecGoalsTodayQuickCard
+        onGoToFullSpec={() => {
+          window.sessionStorage.setItem('rtg_open_spec_tab', '1');
+          setActiveTab('breathing');
+        }}
+      />
+
+      {/* 🕊️ PROTOCOLO ABI: BARRA DE MODO MALA RACHA & REVISIÓN DEL ELEFANTE BLANCO */}
+      <div className="card" style={{ padding: '14px 16px', marginBottom: '20px', border: abiSettings?.low_streak_mode ? '1.5px solid #6EE7B7' : '1px solid rgba(212,168,83,0.22)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div>
+            <span style={{ fontSize: '0.6rem', fontWeight: 900, color: abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-mid)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block' }}>
+              {abiSettings?.low_streak_mode
+                ? (lang.startsWith('en') ? '🕊️ LOW-STREAK MODE ACTIVE (1 ANCHOR HABIT)' : '🕊️ MODO MALA RACHA ACTIVO · "VÍSTETE PARA LA FIESTA"')
+                : (lang.startsWith('en') ? `⚖️ ABI FOCUS · ${activeHabitsIds.length}/${abiSettings?.max_active || 3} ACTIVE` : `⚖️ PROTOCOLO ABI · FOCO ${activeHabitsIds.length}/${abiSettings?.max_active || 3} · DESCANSO ${restUsedThisWeek}/${abiSettings?.rest_days_per_week ?? 1} SEM`)}
+            </span>
+            <span style={{ fontSize: '0.68rem', color: 'var(--white-dim)' }}>
+              {abiSettings?.low_streak_mode
+                ? (lang.startsWith('en')
+                    ? '1 anchor habit in 2-minute version. Zero pressure. One small step today is enough.'
+                    : 'Un solo hábito ancla en versión de 2 minutos. Sin presión ni culpas: dar un paso hoy basta.')
+                : (lang.startsWith('en')
+                    ? 'Fewer priorities, minimum 2-min version, rest days do not break your streak.'
+                    : 'Pocas prioridades, versión mínima de 2 min y descanso semanal sin romper tu racha.')}
+            </span>
+          </div>
+          <div style={{ display: 'flex', gap: '6px' }}>
+            <button
+              type="button"
+              onClick={() => setShowElephantReview(!showElephantReview)}
+              style={{
+                minHeight: '34px',
+                padding: '5px 10px',
+                borderRadius: '8px',
+                border: elephantSuggestions.length > 0 ? '1px solid #FBBF24' : '1px solid var(--black-border)',
+                background: elephantSuggestions.length > 0 ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.03)',
+                color: elephantSuggestions.length > 0 ? '#FDE68A' : 'var(--white-soft)',
+                fontSize: '0.62rem',
+                fontWeight: 800,
+                cursor: 'pointer'
+              }}
+            >
+              🐘 {lang.startsWith('en') ? 'Review' : 'Elefante Blanco'} {elephantSuggestions.length > 0 ? `(${elephantSuggestions.length})` : ''}
+            </button>
+            <button
+              type="button"
+              onClick={() => updateAbiSettings({
+                low_streak_mode: !abiSettings?.low_streak_mode,
+                anchor_habit_id: abiSettings?.anchor_habit_id || currentPhaseHabits[0]?.id || null,
+                low_streak_started_at: !abiSettings?.low_streak_mode ? todayDateStr : null
+              })}
+              style={{
+                minHeight: '34px',
+                padding: '5px 10px',
+                borderRadius: '8px',
+                border: abiSettings?.low_streak_mode ? '1px solid #6EE7B7' : '1px solid var(--gold-mid)',
+                background: abiSettings?.low_streak_mode ? 'rgba(110,231,183,0.15)' : 'rgba(212,168,83,0.1)',
+                color: abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-light)',
+                fontSize: '0.62rem',
+                fontWeight: 800,
+                cursor: 'pointer'
+              }}
+            >
+              {abiSettings?.low_streak_mode
+                ? (lang.startsWith('en') ? 'Exit Low Mode' : 'Plan Normal')
+                : (lang.startsWith('en') ? 'Low-Streak Mode' : 'Modo Mala Racha')}
+            </button>
+          </div>
+        </div>
+
+        {/* Sugerencia automática de entrada o salida de Mala Racha */}
+        {!abiSettings?.low_streak_mode && lowStreakEval.shouldSuggestEnter && (
+          <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(110,231,183,0.08)', border: '1px solid rgba(110,231,183,0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '0.68rem', color: 'var(--white-soft)' }}>
+              {lang.startsWith('en')
+                ? 'Lately has been heavy. Want to switch to 1 single 2-minute anchor habit for a few days?'
+                : 'Llevas varios días sin registrar. ¿Quieres activar Modo Mala Racha con 1 solo hábito de 2 minutos sin presión?'}
+            </span>
+            <button
+              type="button"
+              onClick={() => updateAbiSettings({ low_streak_mode: true, anchor_habit_id: currentPhaseHabits[0]?.id || null, low_streak_started_at: todayDateStr })}
+              className="btn-gold"
+              style={{ padding: '6px 12px', fontSize: '0.62rem', whiteSpace: 'nowrap' }}
+            >
+              {lang.startsWith('en') ? 'Activate' : 'Activar'}
+            </button>
+          </div>
+        )}
+
+        {abiSettings?.low_streak_mode && (
+          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '0.62rem', color: 'var(--white-dim)' }}>
+                {lang.startsWith('en') ? 'Anchor habit:' : 'Hábito ancla:'}
+              </span>
+              <select
+                value={abiSettings?.anchor_habit_id || currentPhaseHabits[0]?.id || ''}
+                onChange={e => updateAbiSettings({ anchor_habit_id: e.target.value })}
+                style={{ background: 'var(--black-void)', color: 'var(--white-soft)', border: '1px solid var(--black-border)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.68rem' }}
+              >
+                {currentPhaseHabits.map(ch => (
+                  <option key={ch.id} value={ch.id}>{ch.icon} {ch.name}</option>
+                ))}
+              </select>
+            </div>
+            {lowStreakEval.shouldSuggestExit && (
+              <span style={{ fontSize: '0.64rem', color: '#6EE7B7', fontWeight: 700 }}>
+                ✨ {lang.startsWith('en') ? '7 check-in days completed! Ready to return to your normal plan whenever you wish.' : '¡7 días cumplidos! Cuando quieras puedes volver al plan normal.'}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Panel desplegable: Revisión del Elefante Blanco */}
+        {showElephantReview && (
+          <div className="animate-fadeIn" style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--black-border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <p style={{ margin: 0, fontSize: '0.74rem', fontWeight: 800, color: 'var(--gold-light)' }}>
+              🐘 {lang.startsWith('en') ? '"If I didn\'t have this habit today, would I still choose it?"' : 'Pregunta central: "Si hoy no tuviera este hábito, ¿lo elegiría?"'}
+            </p>
+            <p style={{ margin: 0, fontSize: '0.65rem', color: 'var(--white-dim)' }}>
+              {lang.startsWith('en')
+                ? 'Letting go of a habit that no longer fits is a smart decision, never a failure.'
+                : 'Soltar un hábito que hoy te pesa es una decisión estratégica, no un fracaso.'}
+            </p>
+            {currentPhaseHabits.map(ch => {
+              const sug = elephantSuggestions.find(s => s.habitId === ch.id);
+              const isHeavy = Boolean(abiHabitMeta[ch.id]?.feels_heavy);
+              return (
+                <div key={ch.id} style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', border: sug ? '1px solid rgba(251,191,36,0.4)' : '1px solid var(--black-border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--white-soft)' }}>
+                      {ch.icon} {ch.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateAbiHabitMeta(ch.id, { feels_heavy: !isHeavy })}
+                      style={{ background: isHeavy ? 'rgba(251,191,36,0.15)' : 'transparent', border: '1px solid var(--black-border)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.58rem', color: isHeavy ? '#FDE68A' : 'var(--white-dim)', cursor: 'pointer' }}
+                    >
+                      {isHeavy ? '⚠️ Me pesa' : '¿Me pesa?'}
+                    </button>
+                  </div>
+                  {sug && (
+                    <span style={{ fontSize: '0.62rem', color: '#FDE68A' }}>
+                      💡 {lang.startsWith('en') ? 'Suggested review: low recent traction or marked heavy.' : 'Sugerencia automática: baja tracción reciente o marcado como carga.'}
+                    </span>
+                  )}
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {[
+                      { d: 'keep', label: lang.startsWith('en') ? 'Keep' : 'Mantener' },
+                      { d: 'reduce', label: lang.startsWith('en') ? 'Reduce (2m)' : 'Reducir' },
+                      { d: 'pause', label: lang.startsWith('en') ? 'Pause (List B)' : 'Pausar' },
+                      { d: 'archive', label: lang.startsWith('en') ? 'Archive' : 'Archivar' }
+                    ].map(btn => (
+                      <button
+                        key={btn.d}
+                        type="button"
+                        onClick={() => {
+                          if (btn.d === 'reduce') {
+                            const nextMin = window.prompt(
+                              lang.startsWith('en') ? 'New 2-minute minimum version:' : 'Nueva versión mínima de 2 minutos:',
+                              getMinimumVersion(ch, abiHabitMeta, lang || 'es')
+                            );
+                            if (nextMin !== null) {
+                              recordAbiReview({ habitId: ch.id, period: 'weekly', decision: 'reduce', newMinimumVersion: nextMin });
+                            }
+                          } else {
+                            recordAbiReview({ habitId: ch.id, period: 'weekly', decision: btn.d });
+                          }
+                        }}
+                        style={{
+                          minHeight: '32px',
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          border: '1px solid var(--black-border)',
+                          background: 'var(--black-void)',
+                          color: 'var(--white-soft)',
+                          fontSize: '0.62rem',
+                          fontWeight: 700,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+      </div>
+
+      {/* Anillo de Progreso y Datos Principales (se oculta en Modo Mala Racha para evitar presión) */}
+      {!abiSettings?.low_streak_mode && (
       <div id="tracker-progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
         <svg width="120" height="120" viewBox="0 0 120 120" style={{ flexShrink: 0 }}>
           <circle cx="60" cy="60" r="52" fill="none" stroke="var(--black-border)" strokeWidth="6" />
@@ -362,6 +620,7 @@ export default function TrackerTab() {
           </div>
         </div>
       </div>
+      )}
 
 
       {/* ⚙️ CONFIGURAR ARSENAL SOBERANO (Acordeón de selección de hábitos por categoría) */}
@@ -397,8 +656,53 @@ export default function TrackerTab() {
 
         {arsenalExpanded && (
           <div className="animate-fadeIn" style={{ marginTop: '16px', borderTop: '1px solid var(--black-border)', paddingTop: '16px' }}>
-            <p style={{ fontSize: '0.72rem', color: 'var(--white-dim)', marginBottom: '14px', lineHeight: 1.4 }}>
-              {txt.adjust_desc || 'Selecciona las disciplinas que forjarás activamente hoy. Los 9 hábitos mínimos indispensables son **no negociables** fijos por código de honor. Añade más a tu propio criterio.'}
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--white-soft)', fontWeight: 700 }}>
+                {lang.startsWith('en')
+                  ? `Focus limit (List A): ${activeHabitsIds.length} / ${abiSettings?.max_active || 3}`
+                  : `Límite de foco (Lista A): ${activeHabitsIds.length} / ${abiSettings?.max_active || 3} activos`}
+              </span>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.6rem', color: 'var(--white-dim)' }}>{lang.startsWith('en') ? 'Max:' : 'Tope:'}</span>
+                {[1, 2, 3, 4, 5].map(n => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => {
+                      updateAbiSettings({ max_active: n });
+                      if (activeHabitsIds.length > n) {
+                        setActiveHabitsIds(activeHabitsIds.slice(0, n));
+                      }
+                      setAbiLimitMsg('');
+                    }}
+                    style={{
+                      minWidth: '28px',
+                      minHeight: '28px',
+                      borderRadius: '6px',
+                      border: (abiSettings?.max_active || 3) === n ? '1px solid var(--gold-mid)' : '1px solid var(--black-border)',
+                      background: (abiSettings?.max_active || 3) === n ? 'var(--gold-gradient)' : 'transparent',
+                      color: (abiSettings?.max_active || 3) === n ? '#0B0B0D' : 'var(--white-dim)',
+                      fontSize: '0.65rem',
+                      fontWeight: 800,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {abiLimitMsg && (
+              <div role="alert" style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.4)', color: '#FDE68A', fontSize: '0.72rem', fontWeight: 700 }}>
+                {abiLimitMsg}
+              </div>
+            )}
+
+            <p style={{ fontSize: '0.7rem', color: 'var(--white-dim)', marginBottom: '14px', lineHeight: 1.4 }}>
+              {lang.startsWith('en')
+                ? 'Active habits appear in Today (List A). Unchecked habits stay safely in Out of Focus (List B) until you release an active slot.'
+                : 'Los marcados forman tu Lista A (Hoy). Los demás quedan guardados en Lista B (Fuera de foco) sin aparecer en Hoy hasta que sueltes uno.'}
             </p>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
@@ -491,10 +795,13 @@ export default function TrackerTab() {
       </div>
 
 
-      {/* 🏛️ CONSOLA DE CAPITAL COGNITIVO & VOLUNTAD */}
-      {(() => {
-        const totalActiveCount = currentPhaseHabits.length;
-        const completedActiveCount = currentPhaseHabits.filter(h => habitsStatus[h.id]).length;
+      {/* 🏛️ CONSOLA DE CAPITAL COGNITIVO & VOLUNTAD (oculta en Modo Mala Racha para reducir carga) */}
+      {!abiSettings?.low_streak_mode && (() => {
+        const totalActiveCount = visibleTodayHabits.length;
+        const completedActiveCount = visibleTodayHabits.filter(h => {
+          const st = todayCheckinMap[h.id] || (habitsStatus[h.id] ? 'done' : null);
+          return st === 'done' || st === 'minimum';
+        }).length;
         const accumulatedCapital = completedActiveCount * 100;
         const maxPotentialCapital = totalActiveCount * 100;
         const wpcPercentage = Math.round((accumulatedCapital / (maxPotentialCapital || 1)) * 100);
@@ -696,13 +1003,18 @@ export default function TrackerTab() {
                           <p style={{ margin: 0, fontWeight: 700, fontSize: '0.88rem', color: habitsStatus[h.id] ? 'var(--gold-mid)' : 'var(--white-soft)' }}>
                             {h.name}
                           </p>
-                          <p style={{ margin: '2px 0 0 0', fontSize: '0.72rem', color: 'var(--gold-mid)', fontStyle: 'italic', fontWeight: 300, opacity: identityDeclarations?.[h.id] ? 1 : 0.75 }}>
-                            "{identityDeclarations?.[h.id] || (
-                              (lang || 'es').startsWith('en') 
-                                ? HABIT_EXAMPLES_EN[h.id] || `The man who practices "${h.name}" daily forges his sovereignty.`
-                                : HABIT_EXAMPLES_ES[h.id] || `El hombre que practica "${h.name}" a diario forja su propia disciplina y destino.`
-                            )}"
+                          <p style={{ margin: '3px 0 0 0', fontSize: '0.68rem', color: '#6EE7B7', fontWeight: 600 }}>
+                            ⚡ {lang.startsWith('en') ? '2-min minimum:' : 'Versión 2 min:'} {getMinimumVersion(h, abiHabitMeta, lang || 'es')}
                           </p>
+                          {!abiSettings?.low_streak_mode && (
+                            <p style={{ margin: '2px 0 0 0', fontSize: '0.7rem', color: 'var(--gold-mid)', fontStyle: 'italic', fontWeight: 300, opacity: identityDeclarations?.[h.id] ? 1 : 0.75 }}>
+                              "{identityDeclarations?.[h.id] || (
+                                (lang || 'es').startsWith('en') 
+                                  ? HABIT_EXAMPLES_EN[h.id] || `The man who practices "${h.name}" daily forges his sovereignty.`
+                                  : HABIT_EXAMPLES_ES[h.id] || `El hombre que practica "${h.name}" a diario forja su propia disciplina y destino.`
+                              )}"
+                            </p>
+                          )}
                           <p style={{ margin: 0, fontSize: '0.62rem', color: 'var(--white-dim)', marginTop: '2px' }}>
                             {expandedHabit === h.id ? (txt.ver_menos || 'Ver menos ▲') : (txt.ver_protocolo || 'Ver protocolo ▼')}
                           </p>
@@ -783,6 +1095,74 @@ export default function TrackerTab() {
                         </button>
                       </div>
                     </div>
+
+                    {/* Botonera rápida ABI: Hecho / Mínimo (2 min) / Descanso (sin romper racha) / Omitir */}
+                    <div style={{ display: 'flex', gap: '6px', marginTop: '10px', flexWrap: 'wrap' }}>
+                      {[
+                        { st: 'done', label: lang.startsWith('en') ? '✓ Done' : '✓ Completo', col: '#34D399' },
+                        { st: 'minimum', label: lang.startsWith('en') ? '⚡ 2-Min' : '⚡ Mínimo 2m', col: 'var(--gold-mid)' },
+                        { st: 'rest', label: lang.startsWith('en') ? '🌙 Rest' : '🌙 Descanso', col: '#60A5FA' },
+                        { st: 'skipped', label: lang.startsWith('en') ? 'Skip' : 'Saltar hoy', col: 'var(--white-dim)' }
+                      ].map(opt => {
+                        const curSt = todayCheckinMap[h.id] || (habitsStatus[h.id] ? 'done' : null);
+                        const isSel = curSt === opt.st;
+                        const restBlocked = opt.st === 'rest' && !isSel && restUsedThisWeek >= (abiSettings?.rest_days_per_week ?? 1);
+                        return (
+                          <button
+                            key={opt.st}
+                            type="button"
+                            disabled={restBlocked}
+                            onClick={() => setHabitCheckinState(h.id, isSel ? null : opt.st)}
+                            style={{
+                              minHeight: '32px',
+                              padding: '4px 10px',
+                              borderRadius: '99px',
+                              border: isSel ? `1px solid ${opt.col}` : '1px solid var(--black-border)',
+                              background: isSel ? 'rgba(212,168,83,0.14)' : 'transparent',
+                              color: restBlocked ? '#555' : (isSel ? opt.col : 'var(--white-dim)'),
+                              fontSize: '0.6rem',
+                              fontWeight: isSel ? 800 : 600,
+                              cursor: restBlocked ? 'not-allowed' : 'pointer'
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEditingMinId(editingMinId === h.id ? null : h.id);
+                          setTempMinText(getMinimumVersion(h, abiHabitMeta, lang || 'es'));
+                        }}
+                        style={{ marginLeft: 'auto', background: 'none', border: 'none', color: 'var(--white-dim)', fontSize: '0.58rem', cursor: 'pointer', textDecoration: 'underline' }}
+                      >
+                        {lang.startsWith('en') ? 'Edit 2m' : 'Editar 2m'}
+                      </button>
+                    </div>
+
+                    {editingMinId === h.id && (
+                      <div style={{ display: 'flex', gap: '6px', marginTop: '8px' }}>
+                        <input
+                          type="text"
+                          value={tempMinText}
+                          onChange={e => setTempMinText(e.target.value)}
+                          className="input-luxury"
+                          style={{ flex: 1, padding: '6px 10px', fontSize: '0.72rem' }}
+                        />
+                        <button
+                          type="button"
+                          onClick={() => {
+                            updateAbiHabitMeta(h.id, { minimum_version: tempMinText.trim() });
+                            setEditingMinId(null);
+                          }}
+                          className="btn-gold"
+                          style={{ padding: '0 12px', fontSize: '0.65rem' }}
+                        >
+                          OK
+                        </button>
+                      </div>
+                    )}
 
                     {/* Protocolo expandible */}
                     {expandedHabit === h.id && h.details && (
@@ -912,7 +1292,8 @@ export default function TrackerTab() {
         })}
       </div>
 
-      {/* Sistema de Mando: Excelencia e Intervalos */}
+      {/* Sistema de Mando: Excelencia e Intervalos (se oculta en Modo Mala Racha) */}
+      {!abiSettings?.low_streak_mode && (
       <div className="card" style={{ padding: '20px', marginTop: '24px', marginBottom: '24px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
           <Brain size={15} color="var(--gold-mid)" />
@@ -940,11 +1321,14 @@ export default function TrackerTab() {
           </div>
         )}
         {!isReadyForNextPhase && (
-          <div style={{ marginTop: '10px', background: 'rgba(251,113,133,0.08)', borderLeft: '3px solid var(--red-alert)', padding: '10px', borderRadius: '6px' }}>
-            <span style={{ color: 'var(--red-alert)', fontSize: '0.82rem' }}>{txt.keep_forging || '⚠️ Sigue forjando. Mantén la disciplina.'}</span>
+          <div style={{ marginTop: '10px', background: 'rgba(212,168,83,0.06)', borderLeft: '3px solid var(--gold-mid)', padding: '10px', borderRadius: '6px' }}>
+            <span style={{ color: 'var(--white-soft)', fontSize: '0.8rem' }}>
+              {lang.startsWith('en') ? 'One step a day, rest when needed, repeat.' : 'Un paso al día, descansa cuando toque y repite con constancia.'}
+            </span>
           </div>
         )}
       </div>
+      )}
 
       {/* SECCIÓN AÑADIR NUEVA DISCIPLINA CUSTOM */}
       {addCustomHabit && (

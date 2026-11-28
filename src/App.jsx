@@ -1,8 +1,8 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
-  Calendar as CalendarIcon, Target, Wind, BookOpen, ListChecks, X, Flame, Wallet, Settings as SettingsIcon, Bell
+  Calendar as CalendarIcon, Target, Wind, BookOpen, ListChecks, X, Flame, Wallet, Settings as SettingsIcon, Bell, Cloud
 } from 'lucide-react';
-import { auth, getCloudData, syncLocalDataToCloud } from './firebase.js';
+import { auth, getCloudData, syncLocalDataToCloud, collectLocalRTGData, resolveRedirectLogin } from './firebase.js';
 import { onAuthStateChanged } from 'firebase/auth';
 
 // Auto-retry helper for dynamic imports on new deployments
@@ -54,6 +54,7 @@ import AppTour from './components/AppTour.jsx';
 import LexicoModal from './components/LexicoModal.jsx';
 import ModuleLockScreen from './components/ModuleLockScreen.jsx';
 import MentorAIChat from './components/MentorAIChat.jsx';
+import SovereignAuthModal from './components/SovereignAuthModal.jsx';
 
 import { useRTGStore, selectCurrentPhaseHabits, selectProgress, selectStreak, sanitizeSovereignName } from './store/useRTGStore.js';
 import { saveDayClose, readHistory } from './hooks/useLocalStorage.js';
@@ -95,11 +96,16 @@ function LuxuryClock({ clock24h = true, lang = 'es' }) {
 
 // ─── APP PRINCIPAL ────────────────────────────────────────────────────────────
 export default function App() {
-  const [showSplash, setShowSplash] = useState(true);
-  const [splashQuote, setSplashQuote] = useState({ latin: '', translation: '' });
+  const [showSplash, setShowSplash] = useState(() => window.sessionStorage.getItem('rtg_splash_seen') !== '1');
+  const [splashQuote, setSplashQuote] = useState({
+    latin: 'SEMPER FIDELIS',
+    translation: 'Siempre fiel. Leal a tu visión y a tus principios sin importar la tormenta.'
+  });
   const [isNightAmbient, setIsNightAmbient] = useState(false);
   const [showDailyDecree, setShowDailyDecree] = useState(false);
   const [genieChatOpen, setGenieChatOpen] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [firebaseUserState, setFirebaseUserState] = useState(null);
   
   // ─── ESTADOS GLOBALES DE ZUSTAND ───
   const sovereignName = useRTGStore(state => state.sovereignName);
@@ -212,7 +218,8 @@ export default function App() {
 
   useEffect(() => {
     const isTourDone = localStorage.getItem('rtg_app_tour_done') === '1';
-    if (showSplash || showOnboarding || showAppTour || !isTourDone) return;
+    const isJustOnboarded = window.sessionStorage.getItem('rtg_just_onboarded') === '1';
+    if (showSplash || showOnboarding || showAppTour || showLexicon || !isTourDone || isJustOnboarded) return;
     const timer = setTimeout(() => {
       const now = new Date();
       const dayOfWeek = now.getDay(); // 0=Sun, 1=Mon
@@ -223,11 +230,12 @@ export default function App() {
       }
     }, 3500);
     return () => clearTimeout(timer);
-  }, [showSplash, showOnboarding, showAppTour]);
+  }, [showSplash, showOnboarding, showAppTour, showLexicon]);
 
   useEffect(() => {
     const isTourDone = localStorage.getItem('rtg_app_tour_done') === '1';
-    if (showSplash || showOnboarding || showAppTour || !isTourDone) return;
+    const isJustOnboarded = window.sessionStorage.getItem('rtg_just_onboarded') === '1';
+    if (showSplash || showOnboarding || showAppTour || showLexicon || !isTourDone || isJustOnboarded) return;
     const timer = setTimeout(() => {
       const isDisabled = localStorage.getItem('rtg_daily_decree_disabled') === 'true';
       if (isDisabled) return;
@@ -239,7 +247,7 @@ export default function App() {
       }
     }, 3500);
     return () => clearTimeout(timer);
-  }, [showSplash, showOnboarding, showAppTour]);
+  }, [showSplash, showOnboarding, showAppTour, showLexicon]);
 
 
 
@@ -296,34 +304,41 @@ export default function App() {
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
   }, [todayClosed]);
-  // ── FIREBASE CLOUD AUTO-SYNC ENGINE ──
+  // ── FIREBASE CLOUD AUTO-SYNC ENGINE (SILENT & CRASH-PROOF) ──
   useEffect(() => {
+    resolveRedirectLogin().catch(() => {});
     if (!auth) return;
-    const unsubscribeAuth = onAuthStateChanged(auth, async (firebaseUser) => {
+    let unsubscribeStore = null;
+    let timeoutId = null;
+
+    const unsubscribeAuth = onAuthStateChanged(auth, (firebaseUser) => {
+      setFirebaseUserState(firebaseUser || null);
+      if (unsubscribeStore) {
+        unsubscribeStore();
+        unsubscribeStore = null;
+      }
+      clearTimeout(timeoutId);
+
       if (firebaseUser) {
-        // Suscribirse a cambios del store para auto-sincronizar con debounce
-        let timeoutId;
-        const unsubscribeStore = useRTGStore.subscribe(() => {
+        window.localStorage.setItem('rtg_active_user_uid', firebaseUser.uid);
+        unsubscribeStore = useRTGStore.subscribe(() => {
           clearTimeout(timeoutId);
           timeoutId = setTimeout(() => {
-            const dataToSync = {};
-            for (let i = 0; i < localStorage.length; i++) {
-              const key = localStorage.key(i);
-              if (key && key.startsWith('rtg_')) {
-                dataToSync[key] = localStorage.getItem(key);
-              }
-            }
-            syncLocalDataToCloud(firebaseUser.uid, dataToSync);
-          }, 4000); // 4 segundos de debounce
+            syncLocalDataToCloud(firebaseUser.uid, collectLocalRTGData(), { silent: true });
+          }, 4000);
         });
-        
-        return () => {
-          unsubscribeStore();
-          clearTimeout(timeoutId);
-        };
       }
     });
-    return unsubscribeAuth;
+
+    const onOpenAuth = () => setShowAuthModal(true);
+    window.addEventListener('rtg:open-auth', onOpenAuth);
+
+    return () => {
+      unsubscribeAuth();
+      if (unsubscribeStore) unsubscribeStore();
+      clearTimeout(timeoutId);
+      window.removeEventListener('rtg:open-auth', onOpenAuth);
+    };
   }, []);
   // ── NUDGE ENGINE ──
   const [currentNudge, setCurrentNudge] = useState(null);
@@ -394,22 +409,46 @@ export default function App() {
 
   useEffect(() => {
     const isTourDone = localStorage.getItem('rtg_app_tour_done') === '1';
-    if (!showSplash && !showOnboarding && !showAppTour && isTourDone) {
+    const isJustOnboarded = window.sessionStorage.getItem('rtg_just_onboarded') === '1';
+    if (!showSplash && !showOnboarding && !showAppTour && !showLexicon && isTourDone && !isJustOnboarded) {
       const timer = setTimeout(() => {
-        const todayStr = new Date().toISOString().split('T')[0];
+        const now = new Date();
+        const hrs = now.getHours();
+        const isMorningWindow = hrs >= 5 && hrs < 12;
+        const todayStr = now.toISOString().split('T')[0];
         const lastCelebration = localStorage.getItem('rtg_last_celebration_date');
         const lastRitual = localStorage.getItem('rtg_last_ritual_date');
 
-        if (lastCelebration !== todayStr) {
+        if (isMorningWindow && lastCelebration !== todayStr) {
           useRTGStore.getState().setShowCelebration(true);
-        } else if (lastRitual !== todayStr) {
+        } else if (isMorningWindow && lastRitual !== todayStr) {
           useRTGStore.getState().setShowRitual(true);
         }
-      }, 3500);
+      }, 2500);
 
       return () => clearTimeout(timer);
     }
-  }, [showSplash, showOnboarding, showAppTour]);
+  }, [showSplash, showOnboarding, showAppTour, showLexicon]);
+
+  // ponytail: Prefetch all lazy tab chunks after first render to kill "CALIBRANDO ARSENAL..." spinner on tab switch
+  useEffect(() => {
+    const t = setTimeout(() => {
+      import('./tabs/BalanzTab.jsx');
+      import('./tabs/TodoTab.jsx');
+      import('./tabs/AlquimiaTab.jsx');
+      import('./tabs/CalendarTab.jsx');
+      import('./tabs/ConfigTab.jsx');
+    }, 300);
+    return () => clearTimeout(t);
+  }, []);
+
+  // ponytail: When AppTour activates (e.g. REPETIR TOUR from ConfigTab), dismiss blocking modals
+  useEffect(() => {
+    if (showAppTour) {
+      setShowWeeklyContract(false);
+      setShowDailyDecree(false);
+    }
+  }, [showAppTour]);
 
   // Sincronizar selección del onboarding si existe
   const syncOnboardingHabits = () => {
@@ -487,6 +526,14 @@ export default function App() {
     if (detail.theme) setTheme(detail.theme);
     if (detail.lang) setLang(detail.lang);
     if (detail.clock) setClock24h(detail.clock === '24h');
+    window.sessionStorage.setItem('rtg_just_onboarded', '1');
+    // Marcar tour inicial como opcional desde Ajustes para que el usuario nuevo aterrice directo al Tracker en <30s
+    localStorage.setItem('rtg_app_tour_done', '1');
+    const todayStr = new Date().toISOString().split('T')[0];
+    localStorage.setItem('rtg_daily_decree_seen', todayStr);
+    localStorage.setItem('rtg_last_celebration_date', todayStr);
+    localStorage.setItem('rtg_last_ritual_date', todayStr);
+    useRTGStore.getState().setShowAppTour(false);
     setShowOnboarding(false);
     // Sincronizar inmediatamente al completar onboarding
     syncOnboardingHabits();
@@ -689,7 +736,10 @@ export default function App() {
         translation: lang.startsWith('es') ? selected.es : selected.en
       });
     }
-    const t = setTimeout(() => setShowSplash(false), 3800);
+    const t = setTimeout(() => {
+      window.sessionStorage.setItem('rtg_splash_seen', '1');
+      setShowSplash(false);
+    }, 1800);
     return () => clearTimeout(t);
   }, [lang]);
 
@@ -728,36 +778,42 @@ export default function App() {
         <div style={{ 
           position: 'fixed', 
           top: 0, left: 0, right: 0, bottom: 0, 
-          background: 'var(--black-void)', 
+          background: 'radial-gradient(circle at 50% 42%, rgba(212, 168, 83, 0.08) 0%, rgba(13, 13, 13, 0.96) 60%, #050505 100%)', 
           zIndex: 9999, 
           display: 'flex', 
           flexDirection: 'column', 
           alignItems: 'center', 
           justifyContent: 'center', 
-          animation: 'fadeOut 0.6s cubic-bezier(0.16, 1, 0.3, 1) 3.2s forwards',
+          gap: '20px',
+          animation: 'fadeOut 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards',
           padding: '24px'
         }}>
-          {/* GOAT en Círculo Dorado */}
+          {/* GOAT en Círculo Dorado 8K Master */}
           <div className="animate-scaleIn" style={{
-            width: '220px',
-            height: '220px',
+            width: 'clamp(190px, 28vw, 230px)',
+            height: 'clamp(190px, 28vw, 230px)',
             borderRadius: '50%',
-            border: '4px solid var(--gold-mid)',
-            boxShadow: '0 12px 40px rgba(0,0,0,0.9), 0 0 30px rgba(212,168,83,0.25)',
+            border: '3px solid rgba(212,168,83,0.75)',
+            boxShadow: '0 25px 60px rgba(0,0,0,0.95), 0 0 50px rgba(212,168,83,0.35), 0 0 100px rgba(212,168,83,0.15), inset 0 0 25px rgba(212,168,83,0.2)',
             overflow: 'hidden',
-            marginBottom: '32px',
+            marginBottom: '18px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
-            background: 'var(--black-card)'
+            background: 'radial-gradient(circle, #18140d 0%, #0b0b0e 100%)',
+            position: 'relative'
           }}>
             <img 
-              src="/OPEN_RTG1.webp" 
-              alt="RTG Opening GOAT" 
+              src="/logo_pwa_ofc.webp" 
+              alt="Road to GOAT Emblem" 
+              decoding="sync"
+              fetchpriority="high"
               style={{ 
                 width: '100%', 
                 height: '100%', 
-                objectFit: 'cover'
+                objectFit: 'cover',
+                imageRendering: '-webkit-optimize-contrast',
+                filter: 'contrast(1.04) brightness(1.02)'
               }} 
             />
           </div>
@@ -766,50 +822,53 @@ export default function App() {
           <div className="animate-fadeUp" style={{
             animationDelay: '0.2s',
             animationFillMode: 'both',
-            marginBottom: '24px',
-            fontSize: '0.65rem',
+            marginBottom: '22px',
+            fontSize: '0.68rem',
             fontFamily: 'var(--font-mono)',
             fontWeight: 800,
-            color: 'var(--gold-mid)',
-            letterSpacing: '0.15em',
-            border: '1px solid rgba(212,168,83,0.3)',
-            padding: '4px 12px',
+            color: 'var(--gold-light)',
+            letterSpacing: '0.2em',
+            border: '1px solid rgba(212,168,83,0.45)',
+            padding: '5px 14px',
             borderRadius: '99px',
-            background: 'rgba(212,168,83,0.04)',
-            boxShadow: '0 0 10px rgba(212,168,83,0.1)'
+            background: 'linear-gradient(135deg, rgba(212,168,83,0.12) 0%, rgba(212,168,83,0.02) 100%)',
+            boxShadow: '0 0 15px rgba(212,168,83,0.18)'
           }}>
             V1.0
           </div>
 
-          <div className="animate-fadeUp" style={{ animationDelay: '0.4s', animationFillMode: 'both', textAlign: 'center', padding: '0 20px', maxWidth: '440px' }}>
+          <div className="animate-fadeUp" style={{ animationDelay: '0.4s', animationFillMode: 'both', textAlign: 'center', padding: '0 20px', maxWidth: '460px' }}>
             {/* Frase en Latín Majestic */}
             <p style={{ 
               fontFamily: 'var(--font-ui)', 
-              fontSize: '1.45rem', 
+              fontSize: 'clamp(1.45rem, 4.5vw, 1.75rem)', 
               fontWeight: 900, 
-              color: 'var(--gold-mid)', 
-              letterSpacing: '0.15em', 
+              background: 'linear-gradient(135deg, #FFF6D6 0%, #E3C274 40%, #D4A853 70%, #997328 100%)',
+              WebkitBackgroundClip: 'text',
+              WebkitTextFillColor: 'transparent',
+              letterSpacing: '0.18em', 
               textTransform: 'uppercase', 
               marginBottom: '10px',
-              textShadow: '0 0 10px rgba(212,168,83,0.2)'
+              filter: 'drop-shadow(0 2px 14px rgba(212,168,83,0.35))'
             }}>
               {splashQuote.latin}
             </p>
-            {/* Traducción de Élite */}
+            {/* Divisor Dorado */}
             <div style={{
-              width: '60px',
-              height: '1px',
-              background: 'rgba(212,168,83,0.3)',
-              margin: '12px auto'
+              width: '80px',
+              height: '2px',
+              background: 'linear-gradient(90deg, transparent, rgba(212,168,83,0.85), transparent)',
+              margin: '14px auto',
+              boxShadow: '0 0 10px rgba(212,168,83,0.4)'
             }} />
             <p style={{ 
               fontFamily: 'var(--font-ui)', 
-              fontSize: '0.8rem', 
-              color: 'var(--white-dim)', 
+              fontSize: '0.85rem', 
+              color: 'rgba(243, 232, 207, 0.92)', 
               fontStyle: 'italic', 
-              letterSpacing: '0.03em', 
-              lineHeight: 1.6, 
-              opacity: 0.95 
+              letterSpacing: '0.04em', 
+              lineHeight: 1.65, 
+              textShadow: '0 1px 4px rgba(0,0,0,0.8)'
             }}>
               "{splashQuote.translation}"
             </p>
@@ -888,6 +947,34 @@ export default function App() {
                   <div id="header-clock">
                     <LuxuryClock clock24h={clock24h} lang={lang} />
                   </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowAuthModal(true)}
+                    title={
+                      firebaseUserState
+                        ? `${lang.startsWith('es') ? 'Cuenta conectada' : 'Connected'}: ${firebaseUserState.email || 'Cloud'}`
+                        : lang.startsWith('es') ? 'Iniciar Sesión / Sincronizar Nube' : 'Sign In / Cloud Sync'
+                    }
+                    style={{
+                      background: firebaseUserState ? 'rgba(16,185,129,0.12)' : 'rgba(212,168,83,0.08)',
+                      border: firebaseUserState ? '1px solid rgba(16,185,129,0.4)' : '1px solid rgba(212,168,83,0.28)',
+                      borderRadius: '99px',
+                      height: '32px',
+                      padding: firebaseUserState ? '0 9px' : '0 10px',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: '5px',
+                      cursor: 'pointer',
+                      color: firebaseUserState ? '#6EE7B7' : 'var(--gold-light)',
+                      fontSize: '0.58rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.06em',
+                      transition: 'all 0.2s',
+                    }}
+                  >
+                    <Cloud size={13} />
+                    <span>{firebaseUserState ? 'SYNC' : (lang.startsWith('es') ? 'ENTRAR' : 'SIGN IN')}</span>
+                  </button>
                   <button
                     id="header-config"
                     onClick={() => setActiveTab('config')}
@@ -982,10 +1069,10 @@ export default function App() {
             )}
 
             {/* ── CONTENIDO PRINCIPAL CON LAZY LOADING ── */}
-            <main style={{ paddingTop: '20px', paddingBottom: 'calc(100px + env(safe-area-inset-bottom, 0px))', flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <main style={{ paddingTop: '20px', paddingBottom: 'calc(168px + env(safe-area-inset-bottom, 0px))', flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
               <Suspense fallback={
-                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '12px' }}>
-                  <div className="spinner-gold" style={{ width: '30px', height: '30px', borderRadius: '50%', border: '2px solid rgba(212,168,83,0.1)', borderTopColor: 'var(--gold-mid)', animation: 'spin 0.8s linear infinite' }} />
+                <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '20px' }}>
+                  <div className="spinner-gold" style={{ width: '34px', height: '34px', borderRadius: '50%', border: '2px solid rgba(212,168,83,0.15)', borderTopColor: 'var(--gold-mid)', animation: 'spin 0.8s linear infinite' }} />
                   <span style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--gold-mid)', letterSpacing: '0.15em', textTransform: 'uppercase' }}>
                     {lang.startsWith('es') ? 'CALIBRANDO ARSENAL...' : 'CALIBRATING ARSENAL...'}
                   </span>
@@ -1067,8 +1154,8 @@ export default function App() {
               })}
             </nav>
 
-            {/* Botón Flotante del Genio (sustituye al SOS y despliega sub-botones flotantes) */}
-            {!showSplash && (
+            {/* Botón Flotante del Genio (oculto en Alquimia o cuando hay un modal activo) */}
+            {!showSplash && activeTab !== 'breathing' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showCommitModal && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
               <FABGenioHub
                 lang={lang}
                 onOpenChat={() => setGenieChatOpen(true)}
@@ -1229,8 +1316,10 @@ export default function App() {
             <MorningCelebration
               onComplete={() => {
                 setShowCelebration(false);
-                const todayStr = new Date().toISOString().split('T')[0];
-                if (localStorage.getItem('rtg_last_ritual_date') !== todayStr) {
+                const now = new Date();
+                const hrs = now.getHours();
+                const todayStr = now.toISOString().split('T')[0];
+                if (hrs >= 5 && hrs < 12 && localStorage.getItem('rtg_last_ritual_date') !== todayStr) {
                   setShowRitual(true);
                 }
               }}
@@ -1242,7 +1331,11 @@ export default function App() {
 
           {showRitual && (
             <MorningRitual
-              onComplete={() => setShowRitual(false)}
+              onComplete={() => {
+                const todayStr = new Date().toISOString().split('T')[0];
+                localStorage.setItem('rtg_last_ritual_date', todayStr);
+                setShowRitual(false);
+              }}
               sovereignName={sovereignName}
             />
           )}
@@ -1268,7 +1361,7 @@ export default function App() {
         
         .pwa-container {
           width: 100%;
-          max-width: 540px;
+          max-width: 640px;
           margin: 0 auto;
           height: 100vh;
           height: 100dvh;
@@ -1780,6 +1873,14 @@ export default function App() {
           </div>
         </div>
       )}
+
+      <SovereignAuthModal
+        isOpen={showAuthModal}
+        onClose={() => setShowAuthModal(false)}
+        currentUser={firebaseUserState}
+        lang={lang}
+        onAuthSuccess={(u) => setFirebaseUserState(u)}
+      />
     </div>
   );
 }

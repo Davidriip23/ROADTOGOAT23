@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { X, Eye, BookOpen, Volume2, VolumeX, Shield, Check } from 'lucide-react';
 import { useRTGStore } from '../store/useRTGStore.js';
 import { t } from '../data/translations.js';
+import { startAcousticShield, stopAcousticShield, playBreathPhaseCue } from '../utils/binauralAudio.js';
 
 export default function SatsSessionModal({ lang, isOpen, onClose }) {
   const theme = useRTGStore(state => state.theme);
@@ -18,10 +19,6 @@ export default function SatsSessionModal({ lang, isOpen, onClose }) {
   
   // Audio state
   const [audioActive, setAudioActive] = useState(true);
-  const audioCtxRef = useRef(null);
-  const oscLeftRef = useRef(null);
-  const oscRightRef = useRef(null);
-  const gainNodeRef = useRef(null);
 
   // Timer states
   const [visionTime, setVisionTime] = useState(30);
@@ -36,74 +33,12 @@ export default function SatsSessionModal({ lang, isOpen, onClose }) {
   const breathIntervalRef = useRef(null);
   const sealIntervalRef = useRef(null);
 
-  // Web Audio Binaural beats helper (4Hz Theta differential)
   const startBinaural = (baseFreq, beatFreq) => {
-    try {
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new (window.AudioContext || window.webkitAudioContext)();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-      stopBinaural();
-
-      const oscLeft = ctx.createOscillator();
-      const oscRight = ctx.createOscillator();
-      const pannerLeft = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const pannerRight = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
-      const gainNode = ctx.createGain();
-
-      gainNode.gain.setValueAtTime(0.04, ctx.currentTime); // Soft volume
-
-      if (pannerLeft && pannerRight) {
-        pannerLeft.pan.value = -1;
-        pannerRight.pan.value = 1;
-        oscLeft.connect(pannerLeft);
-        pannerLeft.connect(gainNode);
-        oscRight.connect(pannerRight);
-        pannerRight.connect(gainNode);
-      } else {
-        oscLeft.connect(gainNode);
-        oscRight.connect(gainNode);
-      }
-
-      oscLeft.type = 'sine';
-      oscLeft.frequency.value = baseFreq;
-      oscRight.type = 'sine';
-      oscRight.frequency.value = baseFreq + beatFreq;
-
-      gainNode.connect(ctx.destination);
-      oscLeft.start(0);
-      oscRight.start(0);
-
-      oscLeftRef.current = oscLeft;
-      oscRightRef.current = oscRight;
-      gainNodeRef.current = gainNode;
-    } catch (e) {
-      console.warn("Binaural Beats failed to start:", e);
-    }
+    startAcousticShield({ baseFreq, beatFreq, brownNoise: true, binauralVolume: 0.04 });
   };
 
   const stopBinaural = () => {
-    try {
-      if (oscLeftRef.current) {
-        oscLeftRef.current.stop();
-        oscLeftRef.current.disconnect();
-        oscLeftRef.current = null;
-      }
-      if (oscRightRef.current) {
-        oscRightRef.current.stop();
-        oscRightRef.current.disconnect();
-        oscRightRef.current = null;
-      }
-      if (gainNodeRef.current) {
-        gainNodeRef.current.disconnect();
-        gainNodeRef.current = null;
-      }
-    } catch (e) {
-      console.warn("Binaural beats cleanup failed:", e);
-    }
+    stopAcousticShield();
   };
 
   const toggleAudio = () => {
@@ -117,6 +52,12 @@ export default function SatsSessionModal({ lang, isOpen, onClose }) {
       }
     }
   };
+
+  useEffect(() => {
+    if (isOpen && step === 2 && audioActive) {
+      playBreathPhaseCue(breathPhase, true);
+    }
+  }, [breathPhase, step, isOpen, audioActive]);
 
   // Step 1: Vision Board countdown
   useEffect(() => {

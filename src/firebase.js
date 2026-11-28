@@ -1,34 +1,37 @@
 import { initializeApp, getApps, getApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithCredential, signOut } from "firebase/auth";
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
+  signOut,
+} from "firebase/auth";
 import { getFirestore, doc, setDoc, getDoc } from "firebase/firestore";
 
-// Configuración de producción de Firebase para Road To GOAT
+// Configuración oficial de producción de Firebase para Road To GOAT (rtg23-de695)
 export const FIREBASE_CONFIG = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "",
-  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "",
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "",
-  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "",
-  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "",
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "",
-  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || ""
-};
-
-// Configuración puente opcional si se utiliza SSO corporativo
-const BASTION_SSO_BRIDGE_CONFIG = {
-  apiKey: import.meta.env.VITE_BRIDGE_API_KEY || "",
-  authDomain: import.meta.env.VITE_BRIDGE_AUTH_DOMAIN || "",
-  projectId: import.meta.env.VITE_BRIDGE_PROJECT_ID || ""
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyCx0hHMEouZ8dO_VHRGFICqxdUWiACjxQk",
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || "rtg23-de695.firebaseapp.com",
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "rtg23-de695",
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || "rtg23-de695.firebasestorage.app",
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || "313645190755",
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:313645190755:web:630d07f5b9965b0e86b256",
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || "G-RRBEEFEKDJ",
 };
 
 export const getFirebaseConfig = () => FIREBASE_CONFIG;
 export const isFirebaseConfigured = () => true;
 
-// Inicializar Firebase
 let app = null;
 let auth = null;
 let db = null;
 const googleProvider = new GoogleAuthProvider();
-googleProvider.setCustomParameters({ prompt: 'select_account' });
+googleProvider.setCustomParameters({ prompt: "select_account" });
 
 export function initializeFirebaseApp() {
   try {
@@ -45,96 +48,217 @@ export function initializeFirebaseApp() {
   return { app, auth, db };
 }
 
-// Inicialización inmediata
 initializeFirebaseApp();
 
 export { auth, db, googleProvider };
 
-// Iniciar sesión con Google transparente para el usuario
+/** Recolecta todas las llaves rtg_* activas en localStorage para respaldar en la nube. */
+export function collectLocalRTGData() {
+  const dataToSync = {};
+  if (typeof window === "undefined") return dataToSync;
+  for (let i = 0; i < window.localStorage.length; i++) {
+    const key = window.localStorage.key(i);
+    if (key && key.startsWith("rtg_") && key !== "rtg_cloud_permission_blocked") {
+      const val = window.localStorage.getItem(key);
+      if (val !== null) dataToSync[key] = val;
+    }
+  }
+  return dataToSync;
+}
+
+/** Restaura un diccionario rtg_* descargado de Firestore en localStorage. */
+export function applyCloudDataToLocal(cloudData, user) {
+  if (!cloudData || typeof cloudData !== "object") return 0;
+  let count = 0;
+  for (const key of Object.keys(cloudData)) {
+    if (key.startsWith("rtg_") && typeof cloudData[key] === "string") {
+      window.localStorage.setItem(key, cloudData[key]);
+      count++;
+    }
+  }
+  if (count > 0) {
+    window.localStorage.setItem("rtg_onboarding_done", "1");
+    window.localStorage.setItem("rtg_splash_done", "1");
+  }
+  if (user?.uid) {
+    window.localStorage.setItem("rtg_active_user_uid", user.uid);
+  }
+  return count;
+}
+
+function mapAuthError(error) {
+  const code = error?.code || "";
+  if (code === "auth/popup-blocked") {
+    return "El navegador bloqueó la ventana emergente. Habilita popups o usa Correo y Contraseña.";
+  }
+  if (code === "auth/popup-closed-by-user" || code === "auth/cancelled-popup-request") {
+    return "Inicio de sesión cancelado.";
+  }
+  if (code === "auth/unauthorized-domain") {
+    return `El dominio ${window.location.hostname} debe estar autorizado en Firebase Console > Authentication > Settings > Dominios autorizados.`;
+  }
+  if (code === "auth/operation-not-allowed") {
+    return "Este método de acceso aún no está habilitado en Firebase Authentication > Sign-in method.";
+  }
+  if (code === "auth/invalid-credential" || code === "auth/wrong-password" || code === "auth/user-not-found") {
+    return "Correo o contraseña incorrectos.";
+  }
+  if (code === "auth/email-already-in-use") {
+    return "Este correo ya tiene cuenta registrada. Pulsa 'Iniciar Sesión'.";
+  }
+  if (code === "auth/weak-password") {
+    return "La contraseña debe tener al menos 6 caracteres.";
+  }
+  if (code === "auth/invalid-email") {
+    return "Ingresa un correo electrónico válido.";
+  }
+  if (code === "auth/network-request-failed") {
+    return "Error de red al conectar con Firebase. Verifica tu conexión.";
+  }
+  return error?.message || "No se pudo completar la autenticación.";
+}
+
+/** Iniciar sesión con Google (Popup con fallback automático a Redirect en móviles/PWA). */
 export const loginWithGoogle = async () => {
   const fb = initializeFirebaseApp();
   const currentAuth = fb.auth || auth;
   if (!currentAuth) {
-    throw new Error("No se pudo iniciar el servicio de autenticación. Inténtalo de nuevo.");
+    throw new Error("Servicio de autenticación no disponible.");
   }
 
   try {
     const result = await signInWithPopup(currentAuth, googleProvider);
     return result.user;
   } catch (error) {
-    console.error("Error en signInWithPopup:", error);
-
-    if (error.code === 'auth/unauthorized-domain') {
-      try {
-        const bridgeApp = getApps().some((a) => a.name === 'bastion-sso-bridge')
-          ? getApp('bastion-sso-bridge')
-          : initializeApp(BASTION_SSO_BRIDGE_CONFIG, 'bastion-sso-bridge');
-        const bridgeResult = await signInWithPopup(getAuth(bridgeApp), googleProvider);
-        const googleCred = GoogleAuthProvider.credentialFromResult(bridgeResult);
-        if (googleCred && (googleCred.idToken || googleCred.accessToken)) {
-          try {
-            const mainResult = await signInWithCredential(
-              currentAuth,
-              GoogleAuthProvider.credential(googleCred.idToken || null, googleCred.accessToken || null)
-            );
-            return mainResult.user;
-          } catch (credErr) {
-            console.warn("Usando sesión Google verificada por bridge:", credErr.message);
-          }
-        }
-        return bridgeResult.user;
-      } catch (bridgeErr) {
-        console.error("Error en bridge Google Auth:", bridgeErr);
-        error = bridgeErr;
-      }
+    if (error?.code === "auth/popup-blocked") {
+      await signInWithRedirect(currentAuth, googleProvider);
+      return null;
     }
-
-    if (error.code === 'auth/popup-blocked') {
-      throw new Error("El navegador bloqueó la ventana emergente de Google. Por favor permite las ventanas emergentes en tu navegador.");
-    }
-    if (error.code === 'auth/popup-closed-by-user' || error.code === 'auth/cancelled-popup-request') {
-      throw new Error("El inicio de sesión fue cancelado.");
-    }
-    if (error.code === 'auth/unauthorized-domain') {
-      throw new Error(`El dominio ${window.location.hostname} aún no está agregado en Firebase Console > Authentication > Settings > Dominios autorizados.`);
-    }
-    if (error.code === 'auth/operation-not-allowed') {
-      throw new Error("El proveedor de Google no está habilitado aún en Firebase Console > Authentication > Proveedores.");
-    }
-    if (error.code === 'auth/network-request-failed') {
-      throw new Error("Error de conexión con los servidores de Google. Verifica tu conexión.");
-    }
-
-    throw new Error(error.message || "Error al conectar con la cuenta de Google.");
+    throw new Error(mapAuthError(error));
   }
 };
 
-// Cerrar sesión
+/** Captura retorno de signInWithRedirect si ocurrió en móvil/Safari. */
+export const resolveRedirectLogin = async () => {
+  const fb = initializeFirebaseApp();
+  const currentAuth = fb.auth || auth;
+  if (!currentAuth) return null;
+  try {
+    const res = await getRedirectResult(currentAuth);
+    return res?.user || null;
+  } catch {
+    return null;
+  }
+};
+
+/** Iniciar sesión con Correo + Contraseña */
+export const loginWithEmail = async (email, password) => {
+  const fb = initializeFirebaseApp();
+  const currentAuth = fb.auth || auth;
+  if (!currentAuth) throw new Error("Servicio de autenticación no disponible.");
+  try {
+    const res = await signInWithEmailAndPassword(currentAuth, email.trim(), password);
+    return res.user;
+  } catch (error) {
+    throw new Error(mapAuthError(error));
+  }
+};
+
+/** Crear cuenta con Correo + Contraseña */
+export const registerWithEmail = async (email, password, displayName = "") => {
+  const fb = initializeFirebaseApp();
+  const currentAuth = fb.auth || auth;
+  if (!currentAuth) throw new Error("Servicio de autenticación no disponible.");
+  try {
+    const res = await createUserWithEmailAndPassword(currentAuth, email.trim(), password);
+    if (displayName && res.user) {
+      await updateProfile(res.user, { displayName: displayName.trim() }).catch(() => {});
+    }
+    return res.user;
+  } catch (error) {
+    throw new Error(mapAuthError(error));
+  }
+};
+
+/** Recuperar contraseña por correo */
+export const resetPasswordByEmail = async (email) => {
+  const fb = initializeFirebaseApp();
+  const currentAuth = fb.auth || auth;
+  if (!currentAuth) throw new Error("Servicio de autenticación no disponible.");
+  try {
+    await sendPasswordResetEmail(currentAuth, email.trim());
+    return true;
+  } catch (error) {
+    throw new Error(mapAuthError(error));
+  }
+};
+
+/** Cerrar sesión limpia */
 export const logout = async () => {
+  if (typeof window !== "undefined") {
+    window.localStorage.removeItem("rtg_active_user_uid");
+    window.localStorage.removeItem("rtg_cloud_permission_blocked");
+  }
   if (auth) {
     await signOut(auth);
   }
 };
 
-// Sincronizar todos los datos locales en Firestore
-export const syncLocalDataToCloud = async (userId, localData) => {
+/**
+ * Sincronizar datos locales en Firestore (/users/{userId}).
+ * Si `silent = true` (auto-sync en segundo plano), nunca lanza `alert()` ni rompe la UI.
+ */
+export const syncLocalDataToCloud = async (userId, localData, options = {}) => {
+  const { silent = false } = options;
   const fb = initializeFirebaseApp();
   const currentDb = fb.db || db;
-  if (!currentDb || !userId || !localData) return;
+  const currentUser = (fb.auth || auth)?.currentUser;
+  if (!currentDb || !userId || !localData) return false;
+
   try {
     const userDocRef = doc(currentDb, "users", userId);
-    await setDoc(userDocRef, {
+    const payload = {
       userData: localData,
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
-    console.log("Sincronización en la nube exitosa para usuario:", userId);
+      updatedAt: new Date().toISOString(),
+      schemaVersion: "2.0.0",
+    };
+    if (currentUser?.email) payload.email = currentUser.email;
+    if (currentUser?.displayName) payload.displayName = currentUser.displayName;
+
+    await setDoc(userDocRef, payload, { merge: true });
+    if (typeof window !== "undefined") {
+      window.localStorage.removeItem("rtg_cloud_permission_blocked");
+      const dateStr = new Date().toLocaleString("es-CO");
+      window.localStorage.setItem("rtg_last_sync_firebase", dateStr);
+      window.dispatchEvent(new CustomEvent("rtg:cloud-sync-status", { detail: { ok: true, at: dateStr } }));
+    }
+    return true;
   } catch (e) {
-    console.error("Error al sincronizar con Firestore:", e);
-    throw new Error("No se pudo guardar la copia en la nube: " + (e.message || "Permisos de Firestore"));
+    const isPerm =
+      e?.code === "permission-denied" ||
+      String(e?.message || "").toLowerCase().includes("missing or insufficient permissions");
+    if (typeof window !== "undefined" && isPerm) {
+      window.localStorage.setItem("rtg_cloud_permission_blocked", "1");
+      window.dispatchEvent(
+        new CustomEvent("rtg:cloud-sync-status", {
+          detail: { ok: false, code: "permission-denied", error: e?.message },
+        })
+      );
+    }
+    if (silent) {
+      console.warn("Auto-sync en segundo plano pospuesto:", e?.code || e?.message);
+      return false;
+    }
+    if (isPerm) {
+      throw new Error(
+        "Falta publicar las reglas de seguridad de Firestore en Firebase (rtg23-de695 → Firestore Database → Reglas). Tus datos siguen 100% guardados en este dispositivo."
+      );
+    }
+    throw new Error("No se pudo guardar la copia en la nube: " + (e?.message || "Error de red"));
   }
 };
 
-// Obtener datos guardados de la nube
+/** Obtener datos guardados de la nube (/users/{userId}) */
 export const getCloudData = async (userId) => {
   const fb = initializeFirebaseApp();
   const currentDb = fb.db || db;
@@ -143,10 +267,10 @@ export const getCloudData = async (userId) => {
     const userDocRef = doc(currentDb, "users", userId);
     const snap = await getDoc(userDocRef);
     if (snap.exists()) {
-      return snap.data().userData;
+      return snap.data()?.userData || null;
     }
   } catch (e) {
-    console.error("Error al descargar datos de Firestore:", e);
+    console.warn("Lectura inicial de Firestore omitida:", e?.code || e?.message);
   }
   return null;
 };
