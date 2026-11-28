@@ -585,7 +585,7 @@ input, select, textarea {
 .fab-genio-wrapper {
   position: fixed;
   bottom: calc(104px + env(safe-area-inset-bottom, 0px));
-  right: 16px;
+  right: 24px;
   z-index: 9999;
 }
 .fab-genio-btn {
@@ -600,14 +600,14 @@ input, select, textarea {
 }
 @media (min-width: 768px) {
   .fab-genio-wrapper {
-    right: 24px !important;
-    bottom: 28px !important;
+    right: calc(50vw - 224px) !important;
+    bottom: 104px !important;
   }
 }
 @media (min-width: 1024px) {
   .fab-genio-wrapper {
-    right: calc(50vw - 366px) !important;
-    bottom: 28px !important;
+    right: calc(50vw - 251px) !important;
+    bottom: 104px !important;
   }
 }
 .cal-day.future {
