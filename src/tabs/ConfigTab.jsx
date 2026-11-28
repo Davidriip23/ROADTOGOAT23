@@ -573,6 +573,12 @@ export default function ConfigTab() {
           </div>
           <button 
             type="button"
+            onPointerDown={(e) => {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowAppTour(true);
+              setActiveTab('tracker');
+            }}
             onClick={() => {
               setShowAppTour(true);
               setActiveTab('tracker'); // Redirigir al tracker para iniciar el tour en la vista de hábitos

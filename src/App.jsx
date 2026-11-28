@@ -1069,7 +1069,7 @@ export default function App() {
             )}
 
             {/* ── CONTENIDO PRINCIPAL CON LAZY LOADING ── */}
-            <main style={{ paddingTop: '20px', paddingBottom: 'calc(168px + env(safe-area-inset-bottom, 0px))', flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <main style={{ paddingTop: '20px', paddingBottom: 'calc(200px + env(safe-area-inset-bottom, 0px))', flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
               <Suspense fallback={
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '20px' }}>
                   <div className="spinner-gold" style={{ width: '34px', height: '34px', borderRadius: '50%', border: '2px solid rgba(212,168,83,0.15)', borderTopColor: 'var(--gold-mid)', animation: 'spin 0.8s linear infinite' }} />

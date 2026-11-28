@@ -716,7 +716,7 @@ export default function AppTour({ onComplete }) {
           position: 'fixed',
           ...popoverStyle,
           zIndex: 999999,
-          transition: 'top 0.4s cubic-bezier(0.16, 1, 0.3, 1), left 0.4s cubic-bezier(0.16, 1, 0.3, 1)'
+          transition: 'top 0.15s cubic-bezier(0.16, 1, 0.3, 1), left 0.15s cubic-bezier(0.16, 1, 0.3, 1)'
         }}
       >
         <div
@@ -758,12 +758,13 @@ export default function AppTour({ onComplete }) {
             <button 
               type="button"
               onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
+              onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
               onClick={(e) => { e.stopPropagation(); handleSkip(); }} 
               style={{
                 background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(212,168,83,0.2)',
                 color: isLight ? '#444' : 'var(--white-soft)',
                 cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                minWidth: '30px', minHeight: '30px', borderRadius: '50%',
+                minWidth: '36px', minHeight: '36px', borderRadius: '50%',
                 pointerEvents: 'auto', position: 'relative', zIndex: 10,
                 transition: 'color 0.2s, transform 0.2s'
               }}
