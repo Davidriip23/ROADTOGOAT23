@@ -304,6 +304,13 @@ export default function App() {
     window.addEventListener('beforeunload', handler);
     return () => window.removeEventListener('beforeunload', handler);
   }, [todayClosed]);
+  // ── LISTENER GLOBAL DE AUTH MODAL (SIEMPRE ACTIVO, INCLUSO EN ONBOARDING) ──
+  useEffect(() => {
+    const onOpenAuth = () => setShowAuthModal(true);
+    window.addEventListener('rtg:open-auth', onOpenAuth);
+    return () => window.removeEventListener('rtg:open-auth', onOpenAuth);
+  }, []);
+
   // ── FIREBASE CLOUD AUTO-SYNC ENGINE (SILENT & CRASH-PROOF) ──
   useEffect(() => {
     resolveRedirectLogin().catch(() => {});

@@ -145,7 +145,7 @@ export default function SovereignAuthModal({
       style={{
         position: 'fixed',
         inset: 0,
-        zIndex: 10050,
+        zIndex: 100050,
         background: 'rgba(3, 3, 6, 0.88)',
         backdropFilter: 'blur(18px)',
         display: 'flex',
