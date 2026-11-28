@@ -592,11 +592,15 @@ input, select, textarea {
   opacity: 1 !important;
 }
 .cal-day.future span {
-  color: rgba(255, 255, 255, 0.55) !important;
+  color: #A1A1AA !important;
+  opacity: 0.78 !important;
 }
 [data-theme="light"] .cal-day.future span {
-  color: rgba(30, 30, 35, 0.55) !important;
+  color: #52525B !important;
+  opacity: 0.78 !important;
 }
+#nav-bar button:focus,
 #nav-bar button:focus:not(:focus-visible) {
   outline: none !important;
+  box-shadow: none !important;
 }

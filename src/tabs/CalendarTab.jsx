@@ -884,9 +884,9 @@ export default function CalendarTab() {
                 return (
                   <div key={dayNum}
                     className={`cal-day ${isFuture ? 'future' : ''} ${isCurrent ? 'today' : !isFuture ? 'past' : ''} ${isSelected ? 'selected' : ''}`}
-                    style={{ background: bg, border, boxShadow: shadow, opacity: isFuture ? 0.55 : 1, padding: '6px 2px', boxSizing: 'border-box', cursor: isFuture ? 'default' : 'pointer' }}
+                    style={{ background: bg, border, boxShadow: shadow, opacity: 1, padding: '6px 2px', boxSizing: 'border-box', cursor: isFuture ? 'default' : 'pointer' }}
                     onClick={() => !isFuture && setSelectedDay(dayNum === selectedDay ? null : dayNum)}>
-                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color, lineHeight: 1 }}>{dayNum}</span>
+                    <span style={{ fontSize: '0.85rem', fontWeight: 700, color: isFuture ? (theme === 'light' ? '#52525B' : '#A1A1AA') : color, lineHeight: 1 }}>{dayNum}</span>
                     {!isFuture && !isCurrent && <span style={{ fontSize: '0.5rem', color, marginTop: '2px', fontFamily: 'var(--font-mono)' }}>{p}%</span>}
                     {isCurrent && <span style={{ fontSize: '0.45rem', color: '#000', fontWeight: 900, marginTop: '1px' }}>HOY</span>}
                   </div>
