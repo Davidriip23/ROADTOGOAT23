@@ -588,6 +588,16 @@ input, select, textarea {
   right: 16px;
   z-index: 9999;
 }
+.fab-genio-btn {
+  opacity: 0.42;
+}
+.fab-genio-btn:hover,
+.fab-genio-btn:focus-visible,
+.fab-genio-btn.is-open {
+  opacity: 1 !important;
+  transform: scale(1.08);
+  box-shadow: 0 0 32px rgba(212, 168, 83, 0.72), 0 6px 20px rgba(0, 0, 0, 0.85) !important;
+}
 @media (min-width: 768px) {
   .fab-genio-wrapper {
     right: 24px !important;

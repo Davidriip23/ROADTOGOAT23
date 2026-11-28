@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 
 export default function FABGenioHub({ 
@@ -88,8 +89,8 @@ export default function FABGenioHub({
     };
   };
 
-  return (
-    <div ref={menuRef} style={{ position: 'fixed', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', right: 'max(16px, calc(50vw - 440px))', zIndex: 9999 }}>
+  const content = (
+    <div ref={menuRef} className="fab-genio-wrapper">
       {/* Backdrop */}
       {isOpen && (
         <div 
@@ -157,6 +158,7 @@ export default function FABGenioHub({
 
       {/* Main FAB: EL GENIO */}
       <button
+        className={`fab-genio-btn ${isOpen ? 'is-open' : ''}`}
         onClick={() => setIsOpen(!isOpen)}
         title={isEs ? 'Menú del Genio' : 'Genie Menu'}
         style={{
@@ -204,4 +206,6 @@ export default function FABGenioHub({
       `}</style>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(content, document.body) : content;
 }
