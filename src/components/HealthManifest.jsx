@@ -11,6 +11,7 @@ export default function HealthManifest({ onAccept, onCancel }) {
     const onKey = (e) => {
       if (e.key === 'Escape' && onCancel) {
         e.preventDefault();
+        document.activeElement?.blur?.();
         useRTGStore.getState().setActiveTab('tracker');
         onCancel();
       }

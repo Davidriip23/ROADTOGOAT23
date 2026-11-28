@@ -580,3 +580,23 @@ input, select, textarea {
     max-width: 560px !important;
   }
 }
+
+/* ---- ROUND 4 POLISH (10/10): FAB desktop corner, future calendar legibility, clean nav focus ---- */
+@media (min-width: 768px) {
+  .fab-genio-wrapper {
+    right: 24px !important;
+    bottom: 24px !important;
+  }
+}
+.cal-day.future {
+  opacity: 1 !important;
+}
+.cal-day.future span {
+  color: rgba(255, 255, 255, 0.55) !important;
+}
+[data-theme="light"] .cal-day.future span {
+  color: rgba(30, 30, 35, 0.55) !important;
+}
+#nav-bar button:focus:not(:focus-visible) {
+  outline: none !important;
+}
