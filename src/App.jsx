@@ -804,7 +804,7 @@ export default function App() {
             position: 'relative'
           }}>
             <img 
-              src="/logo_pwa_ofc.webp" 
+              src="/OPEN_RTG1@2x.webp" 
               alt="Road to GOAT Emblem" 
               decoding="sync"
               fetchpriority="high"
@@ -1155,7 +1155,7 @@ export default function App() {
             </nav>
 
             {/* Botón Flotante del Genio (oculto en Alquimia o cuando hay un modal activo) */}
-            {!showSplash && activeTab !== 'breathing' && activeTab !== 'config' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showWeeklyContract && !showDailyDecree && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
+            {!showSplash && activeTab !== 'breathing' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showWeeklyContract && !showDailyDecree && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
               <FABGenioHub
                 lang={lang}
                 onOpenChat={() => setGenieChatOpen(true)}
@@ -1707,7 +1707,7 @@ export default function App() {
             transform: 'translate(-50%, -50%)',
             width: '280px',
             height: '280px',
-            backgroundImage: 'url("/logo_pwa_ofc.webp")',
+            backgroundImage: 'url("/OPEN_RTG1@2x.webp")',
             backgroundSize: 'contain',
             backgroundPosition: 'center',
             backgroundRepeat: 'no-repeat',
@@ -1743,7 +1743,7 @@ export default function App() {
           >
             <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}>
               <img 
-                src="/logo_pwa_ofc.webp" 
+                src="/OPEN_RTG1@2x.webp" 
                 alt="RTG Goat" 
                 style={{ 
                   width: '64px', 
