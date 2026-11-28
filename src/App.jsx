@@ -1155,7 +1155,7 @@ export default function App() {
             </nav>
 
             {/* Botón Flotante del Genio (oculto en Alquimia o cuando hay un modal activo) */}
-            {!showSplash && activeTab !== 'breathing' && activeTab !== 'config' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showCommitModal && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
+            {!showSplash && activeTab !== 'breathing' && activeTab !== 'config' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showWeeklyContract && !showDailyDecree && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
               <FABGenioHub
                 lang={lang}
                 onOpenChat={() => setGenieChatOpen(true)}

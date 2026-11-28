@@ -7,6 +7,25 @@ import { initSchemaVersion } from './hooks/useRTGStorage.js'
 // Inicializar la versión de esquema y migrar IndexedDB
 initSchemaVersion();
 
+// Auto-recuperación ante chunks desactualizados tras un nuevo deploy en Vercel
+window.addEventListener('vite:preloadError', async (event) => {
+  event.preventDefault();
+  if (!sessionStorage.getItem('rtg_vite_preload_reloaded')) {
+    sessionStorage.setItem('rtg_vite_preload_reloaded', '1');
+    try {
+      if ('serviceWorker' in navigator) {
+        const regs = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(regs.map((r) => r.unregister()));
+      }
+      if ('caches' in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.map((k) => caches.delete(k)));
+      }
+    } catch (_) {}
+    window.location.replace(`${window.location.pathname}?v=${Date.now()}`);
+  }
+});
+
 class ErrorBoundary extends React.Component {
   constructor(props) {
     super(props);
