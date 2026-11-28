@@ -15,6 +15,10 @@ export default function HealthManifest({ onAccept, onCancel }) {
         document.querySelectorAll('#nav-bar button').forEach((b) => b.blur?.());
         useRTGStore.getState().setActiveTab('tracker');
         onCancel();
+        setTimeout(() => {
+          document.activeElement?.blur?.();
+          document.querySelectorAll('#nav-bar button').forEach((b) => b.blur?.());
+        }, 0);
       }
     };
     window.addEventListener('keydown', onKey, true);

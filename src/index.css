@@ -559,7 +559,7 @@ input, select, textarea {
     justify-content: center;
   }
   #root > div {
-    max-width: 920px !important;
+    max-width: 780px !important;
     width: 100%;
     margin: 0 auto;
     border-left: 1px solid var(--black-border);
@@ -581,7 +581,13 @@ input, select, textarea {
   }
 }
 
-/* ---- ROUND 4 POLISH (10/10): FAB desktop corner, future calendar legibility, clean nav focus ---- */
+/* ---- ROUND 4-6 POLISH (10/10): FAB desktop corner, future calendar legibility, clean nav focus ---- */
+.fab-genio-wrapper {
+  position: fixed;
+  bottom: calc(104px + env(safe-area-inset-bottom, 0px));
+  right: 16px;
+  z-index: 9999;
+}
 @media (min-width: 768px) {
   .fab-genio-wrapper {
     right: 24px !important;
@@ -600,7 +606,10 @@ input, select, textarea {
   opacity: 0.78 !important;
 }
 #nav-bar button:focus,
-#nav-bar button:focus:not(:focus-visible) {
+#nav-bar button:focus-visible,
+#nav-bar button:focus:not(:focus-visible),
+.nav-icon-btn:focus,
+.nav-icon-btn:focus-visible {
   outline: none !important;
   box-shadow: none !important;
 }

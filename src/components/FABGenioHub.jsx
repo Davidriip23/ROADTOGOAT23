@@ -90,7 +90,7 @@ export default function FABGenioHub({
   };
 
   const content = (
-    <div ref={menuRef} className="fab-genio-wrapper" style={{ position: 'fixed', bottom: 'calc(104px + env(safe-area-inset-bottom, 0px))', right: 'max(16px, calc(50vw - 440px))', zIndex: 9999 }}>
+    <div ref={menuRef} className="fab-genio-wrapper">
       {/* Backdrop */}
       {isOpen && (
         <div 
