@@ -276,7 +276,7 @@ NO es un componente React — es un archivo HTML estático.
    public/privacy-policy.html
 
 2. En Netlify estará disponible en:
-   https://roadtogoat23.netlify.app/privacy-policy.html
+   https://roadtogoat23.vercel.app/privacy-policy.html
 
 3. Este es el link que debes poner en Google Play Console
    cuando te pida la URL de la Política de Privacidad.

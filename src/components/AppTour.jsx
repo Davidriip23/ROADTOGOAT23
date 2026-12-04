@@ -582,6 +582,9 @@ export default function AppTour({ onComplete }) {
     };
   }, [currentStep, updateTargetCoords]);
 
+  // El primer tour es obligatorio (sin botón saltar ni Escape) hasta completarlo al menos una vez.
+  const isMandatoryFirstRun = localStorage.getItem('rtg_app_tour_completed_once') !== '1';
+
   // Soporte de navegación con teclado
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -591,7 +594,7 @@ export default function AppTour({ onComplete }) {
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrev();
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' && !isMandatoryFirstRun) {
         e.preventDefault();
         handleSkip();
       }
@@ -599,7 +602,7 @@ export default function AppTour({ onComplete }) {
 
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentStep]);
+  }, [currentStep, isMandatoryFirstRun]);
 
   const handleNext = () => {
     if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
@@ -608,6 +611,7 @@ export default function AppTour({ onComplete }) {
     } else {
       setActiveTab('tracker');
       localStorage.setItem('rtg_app_tour_done', '1');
+      localStorage.setItem('rtg_app_tour_completed_once', '1');
       onComplete();
     }
   };
@@ -755,23 +759,25 @@ export default function AppTour({ onComplete }) {
               <span>{step.chapter}</span>
             </span>
 
-            <button 
-              type="button"
-              onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
-              onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
-              onClick={(e) => { e.stopPropagation(); handleSkip(); }} 
-              style={{
-                background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(212,168,83,0.2)',
-                color: isLight ? '#444' : 'var(--white-soft)',
-                cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                minWidth: '36px', minHeight: '36px', borderRadius: '50%',
-                pointerEvents: 'auto', position: 'relative', zIndex: 10,
-                transition: 'color 0.2s, transform 0.2s'
-              }}
-              title={isEs ? 'Saltar Tour' : 'Skip Tour'}
-            >
-              <X size={14} />
-            </button>
+            {!isMandatoryFirstRun && (
+              <button 
+                type="button"
+                onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
+                onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
+                onClick={(e) => { e.stopPropagation(); handleSkip(); }} 
+                style={{
+                  background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(212,168,83,0.2)',
+                  color: isLight ? '#444' : 'var(--white-soft)',
+                  cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  minWidth: '36px', minHeight: '36px', borderRadius: '50%',
+                  pointerEvents: 'auto', position: 'relative', zIndex: 10,
+                  transition: 'color 0.2s, transform 0.2s'
+                }}
+                title={isEs ? 'Saltar Tour' : 'Skip Tour'}
+              >
+                <X size={14} />
+              </button>
+            )}
           </div>
 
           {/* Contenido Animado con AnimatePresence */}
