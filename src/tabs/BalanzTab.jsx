@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { VOICE } from '../data/voice.js';
-import { Home, Heart, PiggyBank, Plus, Minus, Trash2, Lightbulb, ChevronLeft, ChevronRight, CheckCircle2, Bug, Bot, X, Sparkles, Target, Settings, TrendingUp, AlertTriangle, Calendar, Edit2, Shield, BarChart2, Info, ArrowUpRight, Award, ChevronUp, ChevronDown, RotateCcw, Clock } from 'lucide-react';
+import { Home, Heart, PiggyBank, Plus, Minus, Trash2, Lightbulb, ChevronLeft, ChevronRight, CheckCircle2, Bug, Bot, X, Sparkles, Target, Settings, TrendingUp, AlertTriangle, Calendar, Edit2, Shield, BarChart2, Info, ArrowUpRight, Award, ChevronUp, ChevronDown, RotateCcw, Clock, Landmark, Layers, Scale } from 'lucide-react';
 import { useLocalStorage, readHistory } from '../hooks/useLocalStorage.js';
 import { motion } from 'framer-motion';
 import BabylonProjector from '../components/BabylonProjector.jsx';
@@ -44,9 +44,26 @@ const BackBtn = ({ onBack, label = 'Volver' }) => (
   </button>
 );
 
-const Inp = ({ label, st = {}, ...p }) => (
+const formatDateDDMMYYYY = (raw) => {
+  if (!raw || typeof raw !== 'string') return '';
+  const iso = raw.split('T')[0];
+  const parts = iso.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return iso;
+};
+
+const Inp = ({ label, badge, st = {}, ...p }) => (
   <div style={{ marginBottom: '14px' }}>
-    {label && <label style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--white-dim)', marginBottom: '6px', textTransform: 'uppercase' }}>{label}</label>}
+    {(label || badge) && (
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+        {label && <label style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--white-dim)', textTransform: 'uppercase' }}>{label}</label>}
+        {badge && (
+          <span style={{ fontSize: '0.58rem', fontFamily: 'var(--font-mono)', color: 'var(--gold-light)', background: 'rgba(212,168,83,0.12)', border: '1px solid rgba(212,168,83,0.28)', borderRadius: '6px', padding: '1px 6px' }}>
+            {badge}
+          </span>
+        )}
+      </div>
+    )}
     <input className="input-luxury" style={st} {...p} />
   </div>
 );
@@ -56,7 +73,7 @@ import { useRTGStore } from '../store/useRTGStore.js';
 export default function BalanzTab() {
   const sovereignName = useRTGStore(state => state.sovereignName);
   const lang = useRTGStore(state => state.lang);
-  const globalCurrency = useRTGStore(state => state.currency || 'USD');
+  const globalCurrency = useRTGStore(state => state.currency || 'COP');
   const theme = useRTGStore(state => state.theme);
   const isLight = theme === 'light';
 
@@ -109,7 +126,7 @@ export default function BalanzTab() {
   const en = lang.startsWith('en');
   const isEs = lang.startsWith('es');
   const txt = {
-    title: en ? 'Capital Empire 💰' : 'Imperio Capital 💰',
+    title: en ? 'Capital Empire' : 'Imperio Capital',
     method: en ? 'BABYLON 10% METHOD' : 'MÉTODO BABILONIA 10%',
     guide: en ? 'System Guide' : 'Guía del Sistema',
     back: en ? 'Back' : 'Volver',
@@ -299,6 +316,18 @@ export default function BalanzTab() {
   const [infoOpen, setInfoOpen] = useState(false);
   const [showCoherenceModal, setShowCoherenceModal] = useState(false);
 
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        if (infoOpen) setInfoOpen(false);
+        else if (showCoherenceModal) setShowCoherenceModal(false);
+        else if (showDayOneModal) setShowDayOneModal(false);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [infoOpen, showCoherenceModal, showDayOneModal]);
+
   const formatSpecific = (val, curr) => {
     const formats = {
       COP: { locale: 'es-CO', currency: 'COP', digits: 0 },
@@ -318,11 +347,11 @@ export default function BalanzTab() {
   const [balanzSub, setBalanzSub] = useState('resumen');
 
   const BALANZ_SUBTABS = [
-    { id: 'resumen', emoji: '🏛️', label: isEs ? 'RESUMEN' : 'SUMMARY' },
-    { id: 'defensa', emoji: '🛡️', label: isEs ? 'FUGAS' : 'LEAKS' },
-    { id: 'babilonia', emoji: '📈', label: isEs ? 'BABILONIA' : 'BABYLON' },
-    { id: 'escalera', emoji: '🏰', label: isEs ? 'ESCALERA' : 'LADDER' },
-    { id: 'boveda_ev', emoji: '⚖️', label: isEs ? 'BÓVEDA EV' : 'EV VAULT' }
+    { id: 'resumen', icon: <Landmark size={14} />, label: isEs ? 'RESUMEN' : 'SUMMARY' },
+    { id: 'defensa', icon: <Shield size={14} />, label: isEs ? 'FUGAS' : 'LEAKS' },
+    { id: 'babilonia', icon: <TrendingUp size={14} />, label: isEs ? 'BABILONIA' : 'BABYLON' },
+    { id: 'escalera', icon: <Layers size={14} />, label: isEs ? 'ESCALERA' : 'LADDER' },
+    { id: 'boveda_ev', icon: <Scale size={14} />, label: isEs ? 'BÓVEDA EV' : 'EV VAULT' }
   ];
 
   useEffect(() => {
@@ -731,10 +760,11 @@ export default function BalanzTab() {
         <h3 
           className="display-lg" 
           onClick={() => setInfoOpen(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer' }}
+          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
         >
-          {txt.title}
+          <Landmark size={22} color="var(--gold-mid)" />
+          <span>{txt.title}</span>
         </h3>
         <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', marginTop: '4px', margin: 0 }}>{txt.method}</p>
       </div>
@@ -770,7 +800,7 @@ export default function BalanzTab() {
                 className={`btn-tab ${balanzSub === t.id ? 'active' : ''}`}
                 style={{ flex: '0 0 auto', minWidth: '95px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
               >
-                <span>{t.emoji}</span>
+                <span style={{ display: 'inline-flex', alignItems: 'center' }}>{t.icon}</span>
                 <span>{t.label}</span>
               </button>
             ))}
@@ -1727,7 +1757,7 @@ export default function BalanzTab() {
             <CurToggle />
             <Inp label="Monto" type="number" value={amt} onChange={e => setAmt(e.target.value)} placeholder={VOICE.ph_transaction_amount} autoFocus st={{ fontSize: '1.4rem', fontFamily: 'var(--font-mono)', fontWeight: 700 }} />
             <Inp label="Descripción" type="text" value={desc} onChange={e => setDesc(e.target.value)} placeholder={VOICE.ph_transaction_desc} />
-            <Inp label="Fecha" type="date" value={dat} onChange={e => setDat(e.target.value)} />
+            <Inp label="Fecha" type="date" lang="es-CO" badge={dat ? formatDateDDMMYYYY(dat) : null} value={dat} onChange={e => setDat(e.target.value)} />
             {view === 'add-exp' && (
               <>
                 <label style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--white-dim)', marginBottom: '8px', textTransform: 'uppercase' }}>{txt.category}</label>
@@ -1851,7 +1881,7 @@ export default function BalanzTab() {
             <Inp label="Nombre" type="text" value={dName} onChange={e => setDName(e.target.value)} placeholder={VOICE.ph_debt_name} />
             <Inp label="Deuda total original" type="number" value={dTotal} onChange={e => setDTotal(e.target.value)} placeholder={VOICE.ph_debt_total} />
             <Inp label="Saldo actual pendiente" type="number" value={dRem} onChange={e => setDRem(e.target.value)} placeholder={VOICE.ph_debt_remaining} />
-            <Inp label="Fecha limite de pago" type="date" value={dDue} onChange={e => setDDue(e.target.value)} />
+            <Inp label="Fecha limite de pago" type="date" lang="es-CO" badge={dDue ? formatDateDDMMYYYY(dDue) : null} value={dDue} onChange={e => setDDue(e.target.value)} />
             <div style={{ display: 'flex', gap: '8px' }}>
               <button onClick={saveDebt} className="btn-gold" style={{ flex: 1, padding: '12px' }}>{dEdit ? 'ACTUALIZAR' : 'AGREGAR'}</button>
               {dEdit && <button onClick={() => { setDEdit(null); setDName(''); setDTotal(''); setDRem(''); setDDue(''); }} className="btn-ghost" style={{ padding: '12px 16px' }}>CANCELAR</button>}
@@ -1921,9 +1951,11 @@ export default function BalanzTab() {
             textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
             display: 'flex', flexDirection: 'column', gap: '10px'
           }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>💰</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+              <Landmark size={32} color="var(--gold-mid)" />
+            </div>
             <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
-              {lang.startsWith('en') ? 'Capital Empire 💰' : 'Imperio Capital 💰'}
+              {lang.startsWith('en') ? 'Capital Empire' : 'Imperio Capital'}
             </h4>
             <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', fontStyle: 'italic', margin: 0 }}>
               {lang.startsWith('en') 

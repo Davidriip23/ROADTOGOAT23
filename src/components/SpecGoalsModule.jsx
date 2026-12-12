@@ -8,6 +8,8 @@ import {
   computeSpecGoalMetrics
 } from '../utils/specGoalsEngine.js';
 
+const formatDateDMY = (iso) => iso && /^\d{4}-\d{2}-\d{2}/.test(iso) ? iso.slice(0, 10).split('-').reverse().join('/') : (iso || '');
+
 export function SpecGoalsTodayQuickCard({ onGoToFullSpec }) {
   const lang = useRTGStore(s => s.lang) || 'es';
   const isEs = !lang.startsWith('en');
@@ -317,12 +319,18 @@ export default function SpecGoalsModule() {
               />
             </div>
             <div>
-              <label htmlFor="spec-deadline" style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, color: 'var(--white-dim)', marginBottom: '4px' }}>
-                {isEs ? 'Fecha límite (opcional)' : 'Deadline (optional)'}
+              <label htmlFor="spec-deadline" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '6px', fontSize: '0.62rem', fontWeight: 700, color: 'var(--white-dim)', marginBottom: '4px' }}>
+                <span>{isEs ? 'Fecha límite (DD/MM/AAAA)' : 'Deadline (DD/MM/YYYY)'}</span>
+                {fechaLimite && (
+                  <span style={{ fontSize: '0.58rem', fontFamily: 'var(--font-mono)', color: 'var(--gold-light)', background: 'rgba(212,168,83,0.12)', border: '1px solid rgba(212,168,83,0.3)', padding: '1px 6px', borderRadius: '99px' }}>
+                    {formatDateDMY(fechaLimite)}
+                  </span>
+                )}
               </label>
               <input
                 id="spec-deadline"
                 type="date"
+                lang="es-CO"
                 value={fechaLimite}
                 onChange={e => setFechaLimite(e.target.value)}
                 className="input-luxury"
@@ -385,7 +393,7 @@ export default function SpecGoalsModule() {
                 </p>
                 {goal.fechaLimite && (
                   <p style={{ margin: '4px 0 0', fontSize: '0.62rem', color: isDeadlineReached ? '#FBBF24' : 'var(--white-dim)' }}>
-                    📅 {isEs ? 'Fecha límite:' : 'Deadline:'} {goal.fechaLimite} {isDeadlineReached ? (isEs ? '· Fecha alcanzada, puedes evaluar el cierre' : '· Reached, ready to review') : ''}
+                    {isEs ? 'Fecha límite:' : 'Deadline:'} {formatDateDMY(goal.fechaLimite)} {isDeadlineReached ? (isEs ? '· Fecha alcanzada, puedes evaluar el cierre' : '· Reached, ready to review') : ''}
                   </p>
                 )}
               </div>

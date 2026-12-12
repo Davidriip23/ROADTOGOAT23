@@ -1,11 +1,19 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { readHistory, updateDayJournal, getScopedKey, calcStreak, getTodayKey } from '../hooks/useLocalStorage.js';
 import { VOICE } from '../data/voice.js';
 import { t } from '../data/translations.js';
 import { journalQuestions } from '../data/phases.js';
-import { Edit2, Check, X, Clock, Trash2, Calendar as CalendarIcon, Bell, Sparkles, Award, ShieldAlert, Brain, Lock } from 'lucide-react';
+import { Edit2, Check, X, Clock, Trash2, Calendar as CalendarIcon, BarChart3, ClipboardCheck, Shield, Swords, Flame, Crown, Bell, Sparkles, Award, ShieldAlert, Brain, Lock } from 'lucide-react';
 import TrophyWidget from '../components/TrophyWidget.jsx';
-import { useRTGStore, selectProgress, selectCurrentPhaseHabits } from '../store/useRTGStore.js';
+import { useRTGStore, selectProgress, selectCurrentPhaseHabits, selectStreak } from '../store/useRTGStore.js';
+
+const formatDateDDMMYYYY = (raw) => {
+  if (!raw || typeof raw !== 'string') return '';
+  const iso = raw.split('T')[0];
+  const parts = iso.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return iso;
+};
 
 export default function CalendarTab() {
   const [selectedDay, setSelectedDay] = useState(null);
@@ -18,11 +26,28 @@ export default function CalendarTab() {
   const lang = useRTGStore(state => state.lang);
   const theme = useRTGStore(state => state.theme);
   const progress = useRTGStore(selectProgress);
+  const liveStreak = useRTGStore(selectStreak);
+  const habitsStatus = useRTGStore(state => state.habitsStatus);
+  const abiCheckins = useRTGStore(state => state.abiCheckins);
   const weeklyVitalSigns = useRTGStore(state => state.weeklyVitalSigns) || [];
+  const weeklyReviews = useRTGStore(state => state.weeklyReviews) || [];
   const addWeeklyVitalSigns = useRTGStore(state => state.addWeeklyVitalSigns);
   const commitContract = useRTGStore(state => state.commitContract);
   const setCommitContract = useRTGStore(state => state.setCommitContract);
   const setLastContractWeek = useRTGStore(state => state.setLastContractWeek);
+
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        if (showInfo) setShowInfo(false);
+        else if (showRupture) setShowRupture(false);
+        else if (editingDay !== null) setEditingDay(null);
+        else if (selectedDay !== null) setSelectedDay(null);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showInfo, showRupture, editingDay, selectedDay]);
 
   const getISOWeek = (d) => {
     const date = new Date(d.getTime());
@@ -67,46 +92,43 @@ export default function CalendarTab() {
 
   // Subtabs configuration
   const SUBTABS = [
-    { id: 'calendario', emoji: '📅', label: lang.startsWith('en') ? 'CALENDAR' : 'CALENDARIO' },
-    { id: 'inteligencia', emoji: '📊', label: lang.startsWith('en') ? 'INTELLIGENCE' : 'INTELIGENCIA' },
-    { id: 'revisiones', emoji: '✍🏼', label: lang.startsWith('en') ? 'REVIEWS' : 'REVISIONES' }
+    { id: 'calendario', icon: <CalendarIcon size={14} />, label: lang.startsWith('en') ? 'CALENDAR' : 'CALENDARIO' },
+    { id: 'inteligencia', icon: <BarChart3 size={14} />, label: lang.startsWith('en') ? 'INTELLIGENCE' : 'INTELIGENCIA' },
+    { id: 'revisiones', icon: <ClipboardCheck size={14} />, label: lang.startsWith('en') ? 'REVIEWS' : 'REVISIONES' }
   ];
 
   // ── ESTADOS Y REFS DEL STREAK ENGINE INTEGRADO ──
   const canvasRef = useRef(null);
   const fireworkCanvasRef = useRef(null);
-  const history = readHistory();
-  const [currentStreak, setCurrentStreak] = useState(0);
-  const [maxStreak, setMaxStreak] = useState(() => {
+  const todayDateStr = getTodayKey().replace('rtg_day_', '');
+  const history = useMemo(() => readHistory(), [progress, habitsStatus, abiCheckins, editingDay]);
+  const currentStreak = Math.max(liveStreak || 0, calcStreak(history));
+  const [storedMaxStreak, setStoredMaxStreak] = useState(() => {
     try {
       const scoped = getScopedKey('rtg_max_streak');
       return parseInt(localStorage.getItem(scoped) || '0');
     } catch { return 0; }
   });
+  const maxStreak = Math.max(storedMaxStreak, currentStreak);
   const [showRupture, setShowRupture] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState(null);
   const [isPlayingFireworks, setIsPlayingFireworks] = useState(false);
 
   const rtgPrevStreakKey = getScopedKey('rtg_prev_streak');
 
-  // Recalcular racha al cambiar el progreso o historial
+  // Sincronizar racha máxima histórica y ruptura al cambiar la racha reactiva
   useEffect(() => {
-    const streak = calcStreak(history);
-    setCurrentStreak(streak);
-
-    // Guardar racha máxima histórica
-    if (streak > maxStreak) {
-      setMaxStreak(streak);
-      localStorage.setItem(getScopedKey('rtg_max_streak'), String(streak));
+    if (currentStreak > storedMaxStreak) {
+      setStoredMaxStreak(currentStreak);
+      localStorage.setItem(getScopedKey('rtg_max_streak'), String(currentStreak));
     }
 
-    // Detectar ruptura de cadena (si antes había racha > 0 y ahora es 0)
     const prev = parseInt(localStorage.getItem(rtgPrevStreakKey) || '0');
-    if (prev > 0 && streak === 0) {
+    if (prev > 0 && currentStreak === 0) {
       setShowRupture(true);
     }
-    localStorage.setItem(rtgPrevStreakKey, String(streak));
-  }, [progress, history, maxStreak, rtgPrevStreakKey]);
+    localStorage.setItem(rtgPrevStreakKey, String(currentStreak));
+  }, [currentStreak, storedMaxStreak, rtgPrevStreakKey]);
 
   // Dibujar cadena dorada en Canvas
   useEffect(() => {
@@ -267,10 +289,10 @@ export default function CalendarTab() {
   }, [currentStreak]);
 
   const hitos = [
-    { target: 7, name: lang.startsWith('en') ? "INITIATE" : "INICIADO", icon: "🛡️" },
-    { target: 21, name: lang.startsWith('en') ? "VETERAN" : "VETERANO", icon: "⚔️" },
-    { target: 40, name: lang.startsWith('en') ? "WARRIOR" : "GUERRERO", icon: "🐉" },
-    { target: 90, name: lang.startsWith('en') ? "SUPER GOAT" : "SUPER GOAT", icon: "🔥" },
+    { target: 7, name: lang.startsWith('en') ? "INITIATE" : "INICIADO", icon: <Shield size={18} color="var(--gold-mid)" /> },
+    { target: 21, name: lang.startsWith('en') ? "VETERAN" : "VETERANO", icon: <Swords size={18} color="var(--gold-mid)" /> },
+    { target: 40, name: lang.startsWith('en') ? "WARRIOR" : "GUERRERO", icon: <Crown size={18} color="var(--gold-mid)" /> },
+    { target: 90, name: lang.startsWith('en') ? "SUPER GOAT" : "SUPER GOAT", icon: <Flame size={18} color="var(--gold-mid)" /> },
   ];
 
   const resurrectionQuotes = lang.startsWith('en') ? [
@@ -347,6 +369,7 @@ export default function CalendarTab() {
   };
 
   const daysInMonth = new Date(currentYear, currentMonth + 1, 0).getDate();
+  const startOffset = (new Date(currentYear, currentMonth, 1).getDay() + 6) % 7;
   const monthName = new Date(currentYear, currentMonth, 1).toLocaleDateString(lang.startsWith('en') ? 'en-US' : 'es-CO', { month: 'long' }).toUpperCase();
 
   const getDayData = (dayNum) => {
@@ -376,10 +399,17 @@ export default function CalendarTab() {
     setEditingDay(null);
   };
 
-  // Cómputo de KPIs generales
-  const totalDays = Object.values(history).filter(d => d?.closed).length;
-  const excellentDays = Object.values(history).filter(d => d?.closed && d?.progress >= 80).length;
-  const winRate = totalDays > 0 ? Math.round((excellentDays / totalDays) * 100) : 0;
+  // Cómputo de KPIs generales (reactivo: incluye hoy si hay progreso o checkins activos)
+  const todayHasPositiveAbi = Object.values(abiCheckins?.[todayDateStr] || {}).some(v => v === 'done' || v === 'minimum' || v === 'rest');
+  const todayIsActive = progress > 0 || todayHasPositiveAbi;
+  const pastClosedDays = Object.entries(history).filter(([k, d]) => k !== todayDateStr && d?.closed);
+  const todayRecordClosed = Boolean(history[todayDateStr]?.closed);
+  const totalDays = pastClosedDays.length + (todayIsActive || todayRecordClosed ? 1 : 0);
+  const todayEffectiveProgress = Math.max(progress, history[todayDateStr]?.progress || 0);
+  const excellentDays = pastClosedDays.filter(([, d]) => (d?.progress || 0) >= 80).length + ((todayIsActive || todayRecordClosed) && todayEffectiveProgress >= 80 ? 1 : 0);
+  const winRate = totalDays > 0
+    ? (excellentDays > 0 ? Math.round((excellentDays / totalDays) * 100) : (todayIsActive ? todayEffectiveProgress : 0))
+    : 0;
 
   // INTEGRACIONES DE MÁXIMO RENDIMIENTO (INTELIGENCIA)
   const [period, setPeriod] = useState(7);
@@ -707,7 +737,9 @@ export default function CalendarTab() {
             textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
             display: 'flex', flexDirection: 'column', gap: '10px'
           }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>📊</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+              <BarChart3 size={32} color="var(--gold-mid)" />
+            </div>
             <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
               {lang.startsWith('en') ? 'Domain Report' : 'Reporte de Dominio'}
             </h4>
@@ -746,7 +778,7 @@ export default function CalendarTab() {
             onClick={() => setSubtab(tab.id)}
             style={{ flex: '0 0 auto', minWidth: '120px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
           >
-            <span>{tab.emoji}</span>
+            <span style={{ display: 'inline-flex', alignItems: 'center' }}>{tab.icon}</span>
             <span>{tab.label}</span>
           </button>
         ))}
@@ -775,25 +807,93 @@ export default function CalendarTab() {
                 <span className="label" style={{ color: 'var(--gold-mid)', letterSpacing: '0.12em', fontSize: '0.62rem' }}>{txt.streak_title}</span>
               </div>
               {currentStreak > 0 && (
-                <span style={{ fontSize: '0.72rem', color: 'var(--gold-light)', background: 'rgba(212,168,83,0.1)', padding: '3px 8px', borderRadius: '20px', fontWeight: 700 }}>
-                  🔥 {txt.streak_count ? txt.streak_count.replace('{streak}', currentStreak) : `Racha de ${currentStreak} Días`}
+                <span style={{ fontSize: '0.72rem', color: 'var(--gold-light)', background: 'rgba(212,168,83,0.1)', padding: '3px 8px', borderRadius: '20px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                  <Flame size={13} color="var(--gold-mid)" />
+                  {txt.streak_count ? txt.streak_count.replace('{streak}', currentStreak) : `Racha de ${currentStreak} Días`}
                 </span>
               )}
             </div>
 
-            {/* Cadena Dorada Canvas */}
-            <div style={{ 
-              background: theme === 'light' ? 'rgba(164, 120, 42, 0.05)' : 'rgba(0,0,0,0.3)', 
-              borderRadius: '14px', 
-              border: '1px solid var(--black-border)', 
-              padding: '12px 0', 
-              display: 'flex', 
-              justifyContent: 'center', 
-              alignItems: 'center', 
-              marginBottom: '18px', 
-              overflowX: 'auto' 
+            {/* Anillo SVG Carbon & Gold + Cadena Dorada Canvas */}
+            <div style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '14px',
+              marginBottom: '18px',
+              flexWrap: 'wrap'
             }}>
-              <canvas ref={canvasRef} />
+              {(() => {
+                const ringR = 38;
+                const ringC = 2 * Math.PI * ringR;
+                const nextTarget = hitos.find(h => h.target > currentStreak)?.target || 90;
+                const ringRatio = progress > 0 ? Math.min(1, Math.max(progress / 100, currentStreak / nextTarget)) : Math.min(1, currentStreak / nextTarget);
+                const ringOff = ringC * (1 - ringRatio);
+                return (
+                  <div style={{
+                    position: 'relative',
+                    width: '92px',
+                    height: '92px',
+                    flexShrink: 0,
+                    margin: '0 auto',
+                    background: 'radial-gradient(circle, rgba(212,168,83,0.08) 0%, rgba(11,11,13,0.95) 75%)',
+                    borderRadius: '50%',
+                    border: '1px solid rgba(212,168,83,0.28)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 0 18px rgba(212,168,83,0.12)'
+                  }}>
+                    <svg width="92" height="92" viewBox="0 0 92 92">
+                      <circle cx="46" cy="46" r={ringR} fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="6" />
+                      <circle
+                        cx="46"
+                        cy="46"
+                        r={ringR}
+                        fill="none"
+                        stroke="#D4A853"
+                        strokeWidth="6"
+                        strokeDasharray={ringC}
+                        strokeDashoffset={ringOff}
+                        strokeLinecap="round"
+                        transform="rotate(-90 46 46)"
+                        style={{ transition: 'stroke-dashoffset 0.6s ease' }}
+                      />
+                    </svg>
+                    <div style={{
+                      position: 'absolute',
+                      inset: 0,
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      pointerEvents: 'none',
+                      textAlign: 'center'
+                    }}>
+                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '1.15rem', fontWeight: 900, color: 'var(--gold-light)', lineHeight: 1.05 }}>
+                        {currentStreak}d
+                      </span>
+                      <span style={{ fontSize: '0.48rem', fontWeight: 800, color: progress >= 80 ? '#6EE7B7' : 'var(--gold-mid)', letterSpacing: '0.06em', marginTop: '2px' }}>
+                        {progress}% {lang.startsWith('en') ? 'TODAY' : 'HOY'}
+                      </span>
+                    </div>
+                  </div>
+                );
+              })()}
+
+              <div style={{ 
+                flex: '1 1 220px',
+                minWidth: 0,
+                background: theme === 'light' ? 'rgba(164, 120, 42, 0.05)' : 'rgba(0,0,0,0.3)', 
+                borderRadius: '14px', 
+                border: '1px solid var(--black-border)', 
+                padding: '8px 0', 
+                display: 'flex', 
+                justifyContent: 'center', 
+                alignItems: 'center', 
+                overflowX: 'auto' 
+              }}>
+                <canvas ref={canvasRef} />
+              </div>
             </div>
 
             {/* Insignias de Hitos de Racha */}
@@ -821,7 +921,7 @@ export default function CalendarTab() {
                         <Check size={8} style={{ margin: 'auto' }} />
                       </div>
                     )}
-                    <div style={{ fontSize: '1.25rem', marginBottom: '4px' }}>{h.icon}</div>
+                    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', marginBottom: '4px' }}>{h.icon}</div>
                     <div style={{ fontSize: '0.52rem', fontWeight: 700, color: isUnlocked ? 'var(--gold-mid)' : 'var(--white-dim)', textTransform: 'uppercase' }}>{h.name}</div>
                     <div style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--white-soft)', fontWeight: 700, marginTop: '2px' }}>{h.target}D</div>
                   </button>
@@ -851,6 +951,9 @@ export default function CalendarTab() {
             <div className="calendar-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '8px', textAlign: 'center' }}>
               {(lang.startsWith('en') ? ['M','T','W','T','F','S','S'] : ['L','M','X','J','V','S','D']).map((d, index) => (
                 <div key={index} className="label" style={{ color: 'var(--gold-mid)', paddingBottom: '10px', fontSize: '0.65rem' }}>{d}</div>
+              ))}
+              {Array.from({ length: startOffset }, (_, idx) => (
+                <div key={`empty-${idx}`} aria-hidden="true" />
               ))}
               {Array.from({ length: daysInMonth }, (_, i) => {
                 const dayNum = i + 1;
@@ -1273,7 +1376,7 @@ export default function CalendarTab() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '16px' }}>
               <span style={{ fontSize: '1.2rem' }}>🛌🏼</span>
               <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.62rem', letterSpacing: '0.12em' }}>
-                {lang.startsWith('en') ? 'WEEKLY VITAL SIGNS (SUNDAY)' : 'REGISTRO VITAL SIGNS SEMANAL'}
+                {lang.startsWith('en') ? 'WEEKLY VITAL SIGNS (SUNDAY)' : 'REGISTRO SEMANAL DE SIGNOS VITALES'}
               </span>
             </div>
 
@@ -1331,7 +1434,7 @@ export default function CalendarTab() {
                     <button
                       onClick={() => {
                         addWeeklyVitalSigns({ weekId: currentWeekId, sleep: sleepVal, energy: energyVal, strength: strengthVal, digestion: digestionVal, date: new Date().toISOString() });
-                        alert(lang.startsWith('en') ? 'Vital Signs saved for this week.' : 'Vital Signs registradas para esta semana.');
+                        alert(lang.startsWith('en') ? 'Vital Signs saved for this week.' : 'Signos vitales registrados para esta semana.');
                       }}
                       className="btn-gold"
                       style={{ width: '100%', padding: '12px', fontSize: '0.78rem', fontWeight: 900, border: 'none', cursor: 'pointer' }}
@@ -1550,14 +1653,14 @@ export default function CalendarTab() {
               {lang.startsWith('en') ? 'Past Weekly Reviews' : 'Historial de Revisiones Semanales'}
             </span>
             
-            {useRTGStore.getState().weeklyReviews?.length === 0 ? (
+            {weeklyReviews.length === 0 ? (
               <div className="card" style={{ padding: '20px', textAlign: 'center', color: 'var(--white-dim)' }}>
                 <p style={{ fontSize: '0.75rem', margin: 0 }}>
                   {lang.startsWith('en') ? 'No weekly reviews logged yet.' : 'Aún no tienes revisiones semanales registradas.'}
                 </p>
               </div>
             ) : (
-              useRTGStore.getState().weeklyReviews?.map((rev) => (
+              weeklyReviews.map((rev) => (
                 <div key={rev.id} className="card-gold" style={{ padding: '14px', display: 'flex', flexDirection: 'column', gap: '8px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '0.52rem', color: 'var(--gold-mid)', fontWeight: 900 }}>
                     <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -1568,7 +1671,7 @@ export default function CalendarTab() {
                         </span>
                       )}
                     </div>
-                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--white-dim)' }}>{rev.createdAt?.split('T')[0] || ''}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--white-dim)' }}>{formatDateDDMMYYYY(rev.createdAt)}</span>
                   </div>
                   
                   <div>

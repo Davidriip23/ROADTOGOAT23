@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { t } from '../data/translations.js';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
-import { Zap, Play, Check, X, RotateCcw, Edit3, Calendar, Shield, Activity, Flame, Wind, Timer } from 'lucide-react';
+import { Zap, Play, Check, X, RotateCcw, Edit3, Calendar, Shield, Activity, Flame, Wind, Timer, Sparkles } from 'lucide-react';
 import { useRTGStore } from '../store/useRTGStore.js';
 import { saveMatrizEntry } from '../utils/wellbeingDetector.js';
 import { startAcousticShield, stopAcousticShield, playBreathPhaseCue } from '../utils/binauralAudio.js';
@@ -285,6 +285,15 @@ export default function FriccionTab({ lang }) {
   const audioRef = useRef(null);
 
   useEffect(() => {
+    if (!showInfo) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowInfo(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showInfo]);
+
+  useEffect(() => {
     if (somaticTargetTaskId) {
       setIsSomaticOpen(true);
       setActiveTaskId(somaticTargetTaskId);
@@ -544,7 +553,7 @@ export default function FriccionTab({ lang }) {
   // SubTabs config
   const subtabs = [
     { id: 'tareas', label: activeLang.startsWith('en') ? 'TASKS' : 'TAREAS' },
-    { id: 'timer', label: 'TIMER' },
+    { id: 'timer', label: activeLang?.startsWith('en') ? 'TIMER' : 'TEMPORIZADOR' },
     { id: 'historial', label: activeLang.startsWith('en') ? 'HISTORY' : 'HISTORIAL' },
     { id: 'patrones', label: activeLang.startsWith('en') ? 'PATTERNS' : 'PATRONES' },
   ];
@@ -604,12 +613,38 @@ export default function FriccionTab({ lang }) {
         <h3 
           className="display-lg" 
           onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer' }}
+          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           title={activeLang.startsWith('en') ? 'Click for info' : 'Clic para información'}
         >
-          {txt.title || 'Fricción ⚡'}
+          <Zap size={22} color="#F5D061" />
+          <span>{(txt.title || 'Fricción').replace(/\s*⚡\s*/g, '')}</span>
         </h3>
-        <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', margin: '0 0 10px 0', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{txt.subtitle || 'ATACA LO QUE ESTÁS EVITANDO. SIN NEGOCIAR.'}</p>
+        <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', margin: '0 0 6px 0', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{txt.subtitle || 'ATACA LO QUE ESTÁS EVITANDO. SIN NEGOCIAR.'}</p>
+
+        {/* Quick Pre-Focus Kuji-in Anchor Button in Top Bar */}
+        <button
+          type="button"
+          id="friccion-top-kuji-btn"
+          onClick={() => useRTGStore.getState().openKujiPreFocus()}
+          style={{
+            background: 'linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(245, 208, 97, 0.24) 100%)',
+            border: '1px solid #D4AF37',
+            borderRadius: '999px',
+            padding: '7px 16px',
+            color: '#F5D061',
+            fontSize: '0.7rem',
+            fontWeight: 800,
+            letterSpacing: '0.06em',
+            cursor: 'pointer',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '7px',
+            boxShadow: '0 4px 16px rgba(212, 175, 55, 0.16)'
+          }}
+        >
+          <Sparkles size={14} color="#F5D061" />
+          <span>Anclaje 60s (Kuji-in)</span>
+        </button>
         
         {showSupportWarning && (
           <div className="animate-fadeIn" style={{
@@ -688,7 +723,7 @@ export default function FriccionTab({ lang }) {
                       {t.text}
                     </div>
                     <div style={{ fontSize: '0.65rem', color: 'var(--white-dim)', fontFamily: 'var(--font-mono)' }}>
-                      {new Date(t.created).toLocaleDateString()}
+                      {new Date(t.created).toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' })}
                     </div>
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
@@ -754,6 +789,35 @@ export default function FriccionTab({ lang }) {
             <div style={{ fontFamily: 'var(--font-display)', fontSize: '1.2rem', fontWeight: 700, color: 'var(--white-soft)', marginBottom: '24px', minHeight: '30px', padding: '0 20px' }}>
               {activeTask ? activeTask.text : '—'}
             </div>
+
+            {/* Prominent Kuji-in 60s Anchor right above Timer before starting */}
+            {!timerRunning && !timerCompleted && (
+              <div style={{ margin: '0 auto 18px', display: 'flex', justifyContent: 'center' }}>
+                <button
+                  type="button"
+                  id="friccion-timer-kuji-btn"
+                  onClick={() => useRTGStore.getState().openKujiPreFocus()}
+                  style={{
+                    background: 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)',
+                    color: '#0B0B0D',
+                    border: 'none',
+                    borderRadius: '10px',
+                    padding: '10px 18px',
+                    fontSize: '0.73rem',
+                    fontWeight: 900,
+                    letterSpacing: '0.06em',
+                    cursor: 'pointer',
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '7px',
+                    boxShadow: '0 4px 18px rgba(212, 175, 55, 0.25)'
+                  }}
+                >
+                  <Sparkles size={15} color="#0B0B0D" />
+                  <span>Anclaje 60s (Kuji-in)</span>
+                </button>
+              </div>
+            )}
 
             {/* Somatic Calibrator Trigger Card */}
             {activeTask && !timerRunning && !timerCompleted && (
@@ -858,7 +922,7 @@ export default function FriccionTab({ lang }) {
               filteredHistory.map(e => (
                 <div key={e.id} className="card" style={{ padding: '20px' }}>
                   <div className="label" style={{ color: 'var(--gold-mid)', marginBottom: '8px' }}>
-                    {new Date(e.date).toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' })}
+                    {new Date(e.date).toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' })}{' · '}{new Date(e.date).toLocaleTimeString('es-CO', { hour: '2-digit', minute: '2-digit' })}
                   </div>
                   <div style={{ fontFamily: 'var(--font-display)', fontWeight: 700, fontSize: '1.05rem', color: 'var(--white-soft)', marginBottom: '12px' }}>
                     {e.taskText}
@@ -1427,7 +1491,9 @@ export default function FriccionTab({ lang }) {
             textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
             display: 'flex', flexDirection: 'column', gap: '10px'
           }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>⚡</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+              <Zap size={30} color="#F5D061" />
+            </div>
             <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
               {activeLang.startsWith('en') ? 'Friction Zone' : 'Zona de Fricción'}
             </h4>
@@ -1437,9 +1503,9 @@ export default function FriccionTab({ lang }) {
                 : 'Tu arena de alta resistencia para conquistar la evitación.'}
             </p>
             <div style={{ textAlign: 'left', fontSize: '0.72rem', color: 'var(--white-soft)', lineHeight: 1.45, margin: '6px 0', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-              <p style={{ margin: 0 }}>⚡ <strong>{activeLang.startsWith('en') ? 'Avoidance List:' : 'Lista de Evitación:'}</strong> {activeLang.startsWith('en') ? 'Declare the task you are dreading the most. Stare at the resistance and crush it.' : 'Declara la tarea que más pereza o resistencia te genera. Mírala de frente y destrúyela.'}</p>
-              <p style={{ margin: 0 }}>⚡ <strong>{activeLang.startsWith('en') ? 'Somatic Chamber:' : 'Cámara Somática:'}</strong> {activeLang.startsWith('en') ? 'Breathe and transmute somatic fear, shame, or guilt into pure action.' : 'Respira y transmuta la parálisis somática (miedo, vergüenza, culpa) en pura acción.'}</p>
-              <p style={{ margin: 0 }}>⚡ <strong>{activeLang.startsWith('en') ? 'Honesty Audit:' : 'Auditoría de Honestidad:'}</strong> {activeLang.startsWith('en') ? 'Log the mental blockages holding you back. Awareness is the first step.' : 'Registra tus tipos de bloqueo y audita tu avance con honestidad brutal.'}</p>
+              <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '6px' }}><Zap size={13} color="#D4AF37" style={{ flexShrink: 0, marginTop: '3px' }} /> <span><strong>{activeLang.startsWith('en') ? 'Avoidance List:' : 'Lista de Evitación:'}</strong> {activeLang.startsWith('en') ? 'Declare the task you are dreading the most. Stare at the resistance and crush it.' : 'Declara la tarea que más pereza o resistencia te genera. Mírala de frente y destrúyela.'}</span></p>
+              <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '6px' }}><Zap size={13} color="#D4AF37" style={{ flexShrink: 0, marginTop: '3px' }} /> <span><strong>{activeLang.startsWith('en') ? 'Somatic Chamber:' : 'Cámara Somática:'}</strong> {activeLang.startsWith('en') ? 'Breathe and transmute somatic fear, shame, or guilt into pure action.' : 'Respira y transmuta la parálisis somática (miedo, vergüenza, culpa) en pura acción.'}</span></p>
+              <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '6px' }}><Zap size={13} color="#D4AF37" style={{ flexShrink: 0, marginTop: '3px' }} /> <span><strong>{activeLang.startsWith('en') ? 'Honesty Audit:' : 'Auditoría de Honestidad:'}</strong> {activeLang.startsWith('en') ? 'Log the mental blockages holding you back. Awareness is the first step.' : 'Registra tus tipos de bloqueo y audita tu avance con honestidad brutal.'}</span></p>
             </div>
             <button 
               onClick={() => setShowInfo(false)} 

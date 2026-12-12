@@ -48,7 +48,7 @@ export const SparklesCore = (props) => {
           particlesLoaded={particlesLoaded}
           options={{
             background: { color: { value: background || "transparent" } },
-            fullScreen: { enable: true, zIndex: 0 },
+            fullScreen: { enable: false, zIndex: 0 },
             fpsLimit: 120,
             interactivity: {
               events: {

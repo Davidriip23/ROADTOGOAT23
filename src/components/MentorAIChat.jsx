@@ -59,12 +59,23 @@ export default function MentorAIChat({ controlled = false, open = false, onClose
         id: 'welcome',
         sender: 'mentor',
         text: isEs 
-          ? `${greeting}, ${storeSnapshot.sovereignName}! Soy tu Genio 🧞‍♂️. Aquí estoy contigo al 100% para lo que necesites: hábitos, misiones, finanzas o si necesitas despejar la mente. ${storeSnapshot.streak > 0 ? `Por cierto, ¡llevas ${storeSnapshot.streak} días de racha imparable! 🔥` : '¿En qué batalla nos enfocamos hoy?'}`
-          : `${greeting}, ${storeSnapshot.sovereignName}! I'm your Genie 🧞‍♂️. I'm right here with you: habits, missions, finances, or whenever you need clarity. ${storeSnapshot.streak > 0 ? `By the way, ${storeSnapshot.streak}-day streak, keep crushing it! 🔥` : 'What battle do we focus on today?'}`,
+          ? `${greeting}, ${storeSnapshot.sovereignName}! Soy tu Genio. Aquí estoy contigo al 100% para lo que necesites: hábitos, misiones, finanzas o si necesitas despejar la mente. ${storeSnapshot.streak > 0 ? `Por cierto, ¡llevas ${storeSnapshot.streak} días de racha imparable!` : '¿En qué batalla nos enfocamos hoy?'}`
+          : `${greeting}, ${storeSnapshot.sovereignName}! I'm your Genie. I'm right here with you: habits, missions, finances, or whenever you need clarity. ${storeSnapshot.streak > 0 ? `By the way, ${storeSnapshot.streak}-day streak, keep crushing it!` : 'What battle do we focus on today?'}`,
         time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
       }]);
     }
   }, [sovereignName]);
+
+  useEffect(() => {
+    if (!actuallyOpen) return;
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        handleClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [actuallyOpen, controlled, onClose]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -180,7 +191,7 @@ export default function MentorAIChat({ controlled = false, open = false, onClose
             WebkitTapHighlightColor: 'transparent'
           }}
         >
-          <span style={{ fontSize: '0.95rem' }}>🧞‍♂️</span>
+          <Sparkles size={15} color="var(--gold-mid)" />
         </button>
       )}
 
@@ -218,7 +229,7 @@ export default function MentorAIChat({ controlled = false, open = false, onClose
                   border: '1.5px solid rgba(212, 168, 83, 0.3)',
                   boxShadow: '0 0 12px rgba(212, 168, 83, 0.15)'
                 }}>
-                  <span style={{ fontSize: '1.1rem' }}>🧞‍♂️</span>
+                  <Sparkles size={18} color="var(--gold-light)" />
                 </div>
                 <div>
                   <h4 style={{ margin: 0, fontSize: '0.78rem', color: 'var(--gold-light)', fontWeight: 800, letterSpacing: '0.05em' }}>

@@ -100,13 +100,14 @@ export function updateDayJournal(dateStr, journalArray) {
 export function readHistory() {
   const history = {};
   const activeUid = window.localStorage.getItem('rtg_active_user_uid');
-  // Usamos el prefijo adecuado para buscar los días correspondientes a este perfil
-  const prefix = activeUid ? `rtg_profile_${activeUid}_rtg_day_` : 'rtg_day_';
+  // ponytail: align scoping with getScopedKey ('local' uses unscoped rtg_day_YYYY-MM-DD) and filter out _habits keys
+  const prefix = activeUid && activeUid !== 'local' ? `rtg_profile_${activeUid}_rtg_day_` : 'rtg_day_';
   
   for (let i = 0; i < localStorage.length; i++) {
     const k = localStorage.key(i);
     if (k && k.startsWith(prefix)) {
-      const dateStr = k.replace(prefix, '');
+      const dateStr = k.slice(prefix.length);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) continue;
       try { history[dateStr] = JSON.parse(localStorage.getItem(k)); } catch {}
     }
   }

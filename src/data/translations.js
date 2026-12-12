@@ -24,7 +24,7 @@ export const translations = {
       progress_label: "PROGRESO DEL DÍA"
     },
     todo: {
-      title: "Orden de Batalla ⚔️",
+      title: "Orden de Batalla",
       subtitle: "DECLARA TU ACCIÓN TÁCTICA. SIN EXCUSAS.",
       pending: "PENDIENTES",
       ph_new: "Declara tu próxima misión táctica...",
@@ -34,7 +34,7 @@ export const translations = {
       notes_placeholder: "Notas de ejecución, avances, obstáculos..."
     },
     friccion: {
-      title: "Fricción ⚡",
+      title: "Fricción",
       subtitle: "Ataca lo que estás evitando. Sin negociar.",
       ph_new: "¿Qué tarea estás evitando?...",
       add: "+ Añadir",
@@ -193,7 +193,7 @@ export const translations = {
       stat_teachings: "ENSEÑANZAS"
     },
     calendar: {
-      report_title: "Reporte de Dominio 📊",
+      report_title: "Reporte de Dominio",
       streak_title: "STREAK ENGINE SOBERANO",
       streak_count: "Racha de {streak} Días",
       stat_max_streak: "Racha Máxima",
@@ -212,7 +212,7 @@ export const translations = {
       streak_reset: "RACHA REINICIADA A 0"
     },
     balanz: {
-      title: "Imperio Capital 💰",
+      title: "Imperio Capital",
       subtitle: "Soberanía económica. Plan Babilonia.",
       covered_label: "Gastos Fijos Cubiertos:",
       covered_of: "{covered} de {total} ({amount} de {totalAmount})",
@@ -250,7 +250,7 @@ export const translations = {
       fixed_expenses_covered_badge: "DEUDA FIJA CUBIERTA"
     },
     nutricion: {
-      title: "Fuel",
+      title: "Nutrición Táctica",
       subtitle: "Alimentación táctica para el cerebro del Soberano.",
       bmr_calc_title: "CALCULADORA BIOENERGÉTICA",
       bmr_weight: "Peso (kg):",
@@ -327,7 +327,7 @@ export const translations = {
       sealed_habits_title: "HÁBITOS SELLADOS"
     },
     subconsciente: {
-      title: "Subconsciente 🌙",
+      title: "Subconsciente",
       subtitle: "Reprograma tu mente subconsciente, altera tus estados somáticos y visualiza tu imperio.",
       sats_title: "SATS Nocturno 🌌",
       sats_desc: "Visualización inmersiva en estado Theta (4Hz) antes de dormir. La última impresión del día esculpe tu subconsciente.",
@@ -392,7 +392,7 @@ export const translations = {
       seconds_left: "{seconds} segundos"
     },
     codex: {
-      title: "El Códice Dinámico 📜",
+      title: "El Códice Dinámico",
       subtitle: "SABIDURÍA CLÁSICA + TU FILOSOFÍA INDIVIDUAL",
       tab_maxims: "MÁXIMAS",
       tab_decisions: "DECISIONES",
@@ -456,7 +456,7 @@ export const translations = {
       from_book: "Del libro"
     },
     proposito: {
-      title: "Propósito Soberano ⚜️",
+      title: "Propósito Soberano",
       subtitle: "DIMENSIÓN DEL ALMA — TU DIRECCIÓN NORTE",
       tab_ikigai: "⚜️ Mapa de Ikigai",
       tab_compass: "🧭 Brújula de Claridad",
@@ -483,7 +483,7 @@ export const translations = {
       ]
     },
     circulo: {
-      title: "Círculo del Imperio 👥",
+      title: "Círculo del Imperio",
       subtitle: "TU CÍRCULO INFLUYE EN TU DESTINO — CUIDA TUS RELACIONES DE ÉLITE",
       intro: "Forja tu red de soberanía. Selecciona a las 5 personas clave que componen tu Imperio Social. Realiza un check-in de calidad semanal con cada una para mantener encendido tu círculo de poder.",
       coherence: "COHERENCIA SOCIAL SEMANAL",
@@ -534,7 +534,7 @@ export const translations = {
       progress_label: "DAY'S PROGRESS"
     },
     todo: {
-      title: "Order of Battle ⚔️",
+      title: "Order of Battle",
       subtitle: "DECLARE YOUR TACTICAL ACTION. NO EXCUSES.",
       pending: "PENDING",
       ph_new: "Declare your next tactical mission...",
@@ -544,7 +544,7 @@ export const translations = {
       notes_placeholder: "Execution notes, progress, obstacles..."
     },
     friccion: {
-      title: "Friction ⚡",
+      title: "Friction",
       subtitle: "Attack what you are avoiding. No negotiation.",
       ph_new: "What task are you avoiding?...",
       add: "+ Add",
@@ -703,7 +703,7 @@ export const translations = {
       stat_teachings: "TEACHINGS"
     },
     calendar: {
-      report_title: "Domain Report 📊",
+      report_title: "Domain Report",
       streak_title: "SOVEREIGN STREAK ENGINE",
       streak_count: "Streak of {streak} Days",
       stat_max_streak: "Max Streak",
@@ -722,7 +722,7 @@ export const translations = {
       streak_reset: "STREAK RESET TO 0"
     },
     balanz: {
-      title: "Capital Empire 💰",
+      title: "Capital Empire",
       subtitle: "Economic sovereignty. Babylon Plan.",
       covered_label: "Fixed Expenses Covered:",
       covered_of: "{covered} of {total} ({amount} of {totalAmount})",
@@ -837,7 +837,7 @@ export const translations = {
       sealed_habits_title: "SEALED HABITS"
     },
     subconsciente: {
-      title: "Subconscious 🌙",
+      title: "Subconscious",
       subtitle: "Reprogram your subconscious mind, alter your somatic states, and visualize your empire.",
       sats_title: "Nightly SATS 🌌",
       sats_desc: "Immersive visualization in Theta state (4Hz) before sleeping. The last impression of the day sculpts your subconscious.",
@@ -902,7 +902,7 @@ export const translations = {
       seconds_left: "{seconds} seconds"
     },
     codex: {
-      title: "The Dynamic Codex 📜",
+      title: "The Dynamic Codex",
       subtitle: "CLASSICAL WISDOM + YOUR INDIVIDUAL PHILOSOPHY",
       tab_maxims: "MAXIMS",
       tab_decisions: "DECISIONS",
@@ -966,7 +966,7 @@ export const translations = {
       from_book: "From the book"
     },
     proposito: {
-      title: "Sovereign Purpose ⚜️",
+      title: "Sovereign Purpose",
       subtitle: "SOUL DIMENSTION — YOUR NORTH DIRECTION",
       tab_ikigai: "⚜️ Ikigai Map",
       tab_compass: "🧭 Clarity Compass",
@@ -993,7 +993,7 @@ export const translations = {
       ]
     },
     circulo: {
-      title: "Circle of the Empire 👥",
+      title: "Circle of the Empire",
       subtitle: "YOUR CIRCLE SHAPES YOUR DESTINY — NURTURE YOUR ELITE RELATIONSHIPS",
       intro: "Forge your sovereignty network. Select the 5 key people that make up your Social Empire. Conduct a weekly quality check-in with each to keep your circle of power active.",
       coherence: "WEEKLY SOCIAL COHERENCE",

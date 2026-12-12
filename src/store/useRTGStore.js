@@ -50,6 +50,8 @@ export const useRTGStore = create((set, get) => ({
   // ── ESTADOS ──
   sovereignName: sanitizeSovereignName(getStorageItem('rtg_sovereign_name', 'Soberano')),
   activeTab: 'tracker',
+  alquimiaSubTab: 'vagal',
+  kujiPreFocusAutoStart: false,
   show100Celebration: false,
   currentPhase: getStorageItem('rtg_phase', 1),
   commitmentInterval: getStorageItem('rtg_interval', 21),
@@ -141,7 +143,7 @@ export const useRTGStore = create((set, get) => ({
   ]),
 
   // LANZAMIENTO GLOBAL
-  currency: getStorageItem('rtg_pref_currency', 'USD'),
+  currency: getStorageItem('rtg_pref_currency', 'COP'),
   identityDeclarations: getStorageItem('rtg_identity_declarations', {}),
   referralCode: getStorageItem('rtg_referral_code', ''),
   isPremium: getStorageItem('rtg_is_premium', false),
@@ -177,6 +179,16 @@ export const useRTGStore = create((set, get) => ({
   },
   
   setActiveTab: (tab) => set({ activeTab: tab }),
+  setAlquimiaSubTab: (sub, opts = {}) => set({
+    alquimiaSubTab: sub,
+    ...(typeof opts.autoStartKuji === 'boolean' ? { kujiPreFocusAutoStart: opts.autoStartKuji } : {})
+  }),
+  openKujiPreFocus: () => set({
+    activeTab: 'breathing',
+    alquimiaSubTab: 'kuji',
+    kujiPreFocusAutoStart: true
+  }),
+  clearKujiPreFocusAutoStart: () => set({ kujiPreFocusAutoStart: false }),
   setShow100Celebration: (val) => set({ show100Celebration: val }),
   
   setCurrentPhase: (phase) => {
@@ -955,7 +967,7 @@ export const useRTGStore = create((set, get) => ({
       workHoursPerMonth: getStorageItem('rtg_work_hours_per_month', 160),
       circleEmpire: getStorageItem('rtg_circle_empire', []),
       booksRead: getStorageItem('rtg_biblioteca', []),
-      currency: getStorageItem('rtg_pref_currency', 'USD'),
+      currency: getStorageItem('rtg_pref_currency', 'COP'),
       identityDeclarations: getStorageItem('rtg_identity_declarations', {}),
       referralCode: getStorageItem('rtg_referral_code', ''),
       isPremium: getStorageItem('rtg_is_premium', false),

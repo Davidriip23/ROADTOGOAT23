@@ -178,7 +178,7 @@ export default function GoldenDustBackground({ theme = 'dark' }) {
         inset: 0,
         width: '100vw',
         height: '100vh',
-        zIndex: 35,
+        zIndex: 0,
         pointerEvents: 'none',
         background: 'transparent'
       }}

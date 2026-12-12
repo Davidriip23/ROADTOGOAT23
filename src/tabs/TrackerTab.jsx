@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { optimizeIdentityDeclaration } from '../utils/gemini.js';
-import { CheckCircle2, Target, Brain, Dumbbell, Trash2, ChevronDown, ChevronUp, Shield, Sparkles, BookOpen, Settings, PenLine, X } from 'lucide-react';
+import { CheckCircle2, Target, Brain, Dumbbell, Trash2, ChevronDown, ChevronUp, Shield, Sparkles, BookOpen, Settings, PenLine, X, Compass, Scale, Landmark, Swords, Zap, Flame, Feather } from 'lucide-react';
 import { phases, quotes } from '../data/phases.js';
 import { readHistory, getTodayKey } from '../hooks/useLocalStorage.js';
 import { habitCatalog } from '../data/habitCatalog.js';
@@ -174,6 +174,17 @@ export default function TrackerTab() {
   const todayDateStr = getTodayKey().replace('rtg_day_', '');
   const missionNotes = useRTGStore(state => state.missionNotes);
   const saveMissionNote = useRTGStore(state => state.saveMissionNote);
+
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape') {
+        if (showInfo) setShowInfo(false);
+        else if (editingNoteHabit) setEditingNoteHabit(null);
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showInfo, editingNoteHabit]);
   
   // Control de panel de configuración del Arsenal
   const [arsenalExpanded, setArsenalExpanded] = useState(false);
@@ -216,7 +227,8 @@ export default function TrackerTab() {
     { days: 90, label: lang.startsWith('en') ? 'GOAT' : 'GOAT', sub: '90D' },
   ];
 
-  const ringCirc = 2 * Math.PI * 52;
+  const compactRingR = 23;
+  const ringCirc = 2 * Math.PI * compactRingR;
   const ringOffset = ringCirc * (1 - progress / 100);
   const ringColor = progress >= 80 ? '#6EE7B7' : progress >= 50 ? '#D4A853' : '#FB7185';
 
@@ -224,10 +236,10 @@ export default function TrackerTab() {
 
   // Categorías
   const categories = [
-    { id: 'mind', label: lang.startsWith('en') ? "Mind & Spirit" : "Mente & Espíritu", icon: "🧠", color: "var(--violet-elite)" },
-    { id: 'body', label: lang.startsWith('en') ? "Body & Physiology" : "Cuerpo & Fisiología", icon: "⚡", color: "#10B981" },
-    { id: 'empire', label: lang.startsWith('en') ? "Empire & Legacy" : "Imperio & Legado", icon: "🔥", color: "var(--gold-mid)" },
-    { id: 'custom', label: lang.startsWith('en') ? "My Custom Disciplines" : "Mis Custom Disciplinas", icon: "🛡️", color: "var(--white-soft)" }
+    { id: 'mind', label: lang.startsWith('en') ? "Mind & Spirit" : "Mente & Espíritu", icon: <Brain size={15} color="var(--violet-elite)" />, color: "var(--violet-elite)" },
+    { id: 'body', label: lang.startsWith('en') ? "Body & Physiology" : "Cuerpo & Fisiología", icon: <Zap size={15} color="#10B981" />, color: "#10B981" },
+    { id: 'empire', label: lang.startsWith('en') ? "Empire & Legacy" : "Imperio & Legado", icon: <Flame size={15} color="var(--gold-mid)" />, color: "var(--gold-mid)" },
+    { id: 'custom', label: lang.startsWith('en') ? "My Custom Disciplines" : "Mis Custom Disciplinas", icon: <Shield size={15} color="var(--white-soft)" />, color: "var(--white-soft)" }
   ];
 
   // Regla de foco ABI (5/25 adaptada: ningún hábito forzado; tope duro configurable 1..5)
@@ -285,15 +297,16 @@ export default function TrackerTab() {
   return (
     <div className="animate-fadeUp" style={{ padding: '0 20px 20px' }}>
       
-      {/* Cabecera Unificada */}
-      <div id="tracker-header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', gap: '4px' }}>
+      {/* 1. Cabecera Unificada Compacta */}
+      <div id="tracker-header" style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '12px', gap: '2px' }}>
         <h3 
           className="display-lg" 
           onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer' }}
+          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
         >
-          {lang.startsWith('en') ? 'Discipline Tracker 🎯' : 'Tracker de Disciplina 🎯'}
+          <Target size={22} color="var(--gold-mid)" />
+          <span>{lang.startsWith('en') ? 'Discipline Tracker' : 'Tracker de Disciplina'}</span>
         </h3>
         <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', margin: 0 }}>
           {lang.startsWith('en') ? 'DAILY FORGE' : 'FORJA DIARIA'}
@@ -317,7 +330,9 @@ export default function TrackerTab() {
             textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
             display: 'flex', flexDirection: 'column', gap: '10px'
           }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>🎯</div>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+              <Target size={32} color="var(--gold-mid)" />
+            </div>
             <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
               {lang.startsWith('en') ? 'Discipline Tracker' : 'Tracker de Disciplina'}
             </h4>
@@ -348,574 +363,111 @@ export default function TrackerTab() {
         </div>,
         document.body
       )}
-      
-      {/* Tarjeta de Citas Estoicas */}
-      <div className="card-gold card-glow" style={{ padding: '24px', marginBottom: '24px', position: 'relative', overflow: 'hidden' }}>
-        <div style={{ position: 'absolute', top: -20, right: -20, fontSize: '80px', opacity: 0.04 }}>🔥</div>
-        <p style={{ fontFamily: 'var(--font-ui)', fontSize: '1.1rem', fontStyle: 'italic', fontWeight: 300, color: 'var(--white-soft)', lineHeight: 1.5, marginBottom: '14px' }}>
-          "{q.text}"
-        </p>
-        <span className="label" style={{ color: 'var(--gold-mid)' }}>— {q.author}</span>
-      </div>
 
-      {/* Tarjeta de Propósito Soberano (Siempre presente para anclaje e identidad) */}
-      <div 
-        id="tracker-ikigai" 
-        className="animate-scaleIn" 
-        onClick={() => {
-          if (!ikigaiMap?.proposito) {
-            setActiveTab('breathing');
-          }
-        }}
+      {/* 2. Barra Horizontal Compacta de Progreso (56x56 SVG ring + Fase + F1/F2/F3 + Ajustar Arsenal inline) */}
+      <div
+        id="tracker-progress"
+        className="card"
         style={{
-          background: 'rgba(212,168,83,0.02)',
-          border: '1px dashed rgba(212,168,83,0.22)',
-          borderRadius: 'var(--radius-lg)',
-          padding: '12px 16px',
-          marginBottom: '24px',
-          textAlign: 'center',
-          boxShadow: '0 0 15px rgba(212,168,83,0.02)',
-          cursor: !ikigaiMap?.proposito ? 'pointer' : 'default',
-          transition: 'all 0.2s'
+          display: 'flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '10px 14px',
+          marginBottom: '14px',
+          border: '1px solid rgba(212,168,83,0.22)',
+          flexWrap: 'wrap'
         }}
       >
-        <span style={{ fontSize: '0.58rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.12em', display: 'block', marginBottom: '6px', textTransform: 'uppercase' }}>
-          ⚜️ {lang.startsWith('en') ? 'MY SOVEREIGN PURPOSE (IKIGAI)' : 'MI PROPÓSITO SOBERANO (IKIGAI)'}
-        </span>
-        <p style={{ 
-          fontFamily: "var(--font-ui)",
-          fontSize: '0.92rem', 
-          fontWeight: 800, 
-          margin: 0, 
-          lineHeight: 1.4,
-          background: 'linear-gradient(185deg, #FFE8A3 0%, #D4A853 45%, #9A7426 80%, #F5E5C0 100%)',
-          WebkitBackgroundClip: 'text',
-          WebkitTextFillColor: 'transparent',
-          filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))'
-        }}>
-          {(() => {
-            const cleanProp = (ikigaiMap?.proposito || '').replace(/^\+\s*|\s*\+$/g, '').trim();
-            return cleanProp && cleanProp !== '+'
-              ? `"${cleanProp}"`
-              : (lang.startsWith('en') ? '✨ Tap here to define your Sovereign Purpose in Alchemy > Purpose' : '✨ Toca aquí para definir tu Propósito Soberano en Alquimia > Propósito');
-          })()}
-        </p>
-      </div>
-
-      {/* 🎯 METAS SPEC ACTIVAS — TARJETA RÁPIDA HOY (≤ 3 TOQUES) */}
-      <SpecGoalsTodayQuickCard
-        onGoToFullSpec={() => {
-          window.sessionStorage.setItem('rtg_open_spec_tab', '1');
-          setActiveTab('breathing');
-        }}
-      />
-
-      {/* 🕊️ PROTOCOLO ABI: BARRA DE MODO MALA RACHA & REVISIÓN DEL ELEFANTE BLANCO */}
-      <div className="card" style={{ padding: '14px 16px', marginBottom: '20px', border: abiSettings?.low_streak_mode ? '1.5px solid #6EE7B7' : '1px solid rgba(212,168,83,0.22)' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-          <div>
-            <span style={{ fontSize: '0.6rem', fontWeight: 900, color: abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-mid)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'block' }}>
-              {abiSettings?.low_streak_mode
-                ? (lang.startsWith('en') ? '🕊️ LOW-STREAK MODE ACTIVE (1 ANCHOR HABIT)' : '🕊️ MODO MALA RACHA ACTIVO · "VÍSTETE PARA LA FIESTA"')
-                : (lang.startsWith('en') ? `⚖️ ABI FOCUS · ${activeHabitsIds.length}/${abiSettings?.max_active || 3} ACTIVE` : `⚖️ PROTOCOLO ABI · FOCO ${activeHabitsIds.length}/${abiSettings?.max_active || 3} · DESCANSO ${restUsedThisWeek}/${abiSettings?.rest_days_per_week ?? 1} SEM`)}
-            </span>
-            <span style={{ fontSize: '0.68rem', color: 'var(--white-dim)' }}>
-              {abiSettings?.low_streak_mode
-                ? (lang.startsWith('en')
-                    ? '1 anchor habit in 2-minute version. Zero pressure. One small step today is enough.'
-                    : 'Un solo hábito ancla en versión de 2 minutos. Sin presión ni culpas: dar un paso hoy basta.')
-                : (lang.startsWith('en')
-                    ? 'Fewer priorities, minimum 2-min version, rest days do not break your streak.'
-                    : 'Pocas prioridades, versión mínima de 2 min y descanso semanal sin romper tu racha.')}
-            </span>
-          </div>
-          <div style={{ display: 'flex', gap: '6px' }}>
-            <button
-              type="button"
-              onClick={() => setShowElephantReview(!showElephantReview)}
-              style={{
-                minHeight: '34px',
-                padding: '5px 10px',
-                borderRadius: '8px',
-                border: elephantSuggestions.length > 0 ? '1px solid #FBBF24' : '1px solid var(--black-border)',
-                background: elephantSuggestions.length > 0 ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.03)',
-                color: elephantSuggestions.length > 0 ? '#FDE68A' : 'var(--white-soft)',
-                fontSize: '0.62rem',
-                fontWeight: 800,
-                cursor: 'pointer'
-              }}
-            >
-              🐘 {lang.startsWith('en') ? 'Review' : 'Elefante Blanco'} {elephantSuggestions.length > 0 ? `(${elephantSuggestions.length})` : ''}
-            </button>
-            <button
-              type="button"
-              onClick={() => updateAbiSettings({
-                low_streak_mode: !abiSettings?.low_streak_mode,
-                anchor_habit_id: abiSettings?.anchor_habit_id || currentPhaseHabits[0]?.id || null,
-                low_streak_started_at: !abiSettings?.low_streak_mode ? todayDateStr : null
-              })}
-              style={{
-                minHeight: '34px',
-                padding: '5px 10px',
-                borderRadius: '8px',
-                border: abiSettings?.low_streak_mode ? '1px solid #6EE7B7' : '1px solid var(--gold-mid)',
-                background: abiSettings?.low_streak_mode ? 'rgba(110,231,183,0.15)' : 'rgba(212,168,83,0.1)',
-                color: abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-light)',
-                fontSize: '0.62rem',
-                fontWeight: 800,
-                cursor: 'pointer'
-              }}
-            >
-              {abiSettings?.low_streak_mode
-                ? (lang.startsWith('en') ? 'Exit Low Mode' : 'Plan Normal')
-                : (lang.startsWith('en') ? 'Low-Streak Mode' : 'Modo Mala Racha')}
-            </button>
-          </div>
-        </div>
-
-        {/* Sugerencia automática de entrada o salida de Mala Racha */}
-        {!abiSettings?.low_streak_mode && lowStreakEval.shouldSuggestEnter && (
-          <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(110,231,183,0.08)', border: '1px solid rgba(110,231,183,0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '0.68rem', color: 'var(--white-soft)' }}>
-              {lang.startsWith('en')
-                ? 'Lately has been heavy. Want to switch to 1 single 2-minute anchor habit for a few days?'
-                : 'Llevas varios días sin registrar. ¿Quieres activar Modo Mala Racha con 1 solo hábito de 2 minutos sin presión?'}
-            </span>
-            <button
-              type="button"
-              onClick={() => updateAbiSettings({ low_streak_mode: true, anchor_habit_id: currentPhaseHabits[0]?.id || null, low_streak_started_at: todayDateStr })}
-              className="btn-gold"
-              style={{ padding: '6px 12px', fontSize: '0.62rem', whiteSpace: 'nowrap' }}
-            >
-              {lang.startsWith('en') ? 'Activate' : 'Activar'}
-            </button>
-          </div>
+        {!abiSettings?.low_streak_mode && (
+          <svg width="56" height="56" viewBox="0 0 56 56" style={{ flexShrink: 0 }}>
+            <circle cx="28" cy="28" r={compactRingR} fill="none" stroke="var(--black-border)" strokeWidth="4.5" />
+            <circle
+              cx="28"
+              cy="28"
+              r={compactRingR}
+              fill="none"
+              stroke={ringColor}
+              strokeWidth="4.5"
+              strokeDasharray={ringCirc}
+              strokeDashoffset={ringOffset}
+              strokeLinecap="round"
+              transform="rotate(-90 28 28)"
+              style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(.22,1,.36,1), stroke 0.6s' }}
+            />
+            <text x="28" y="31" textAnchor="middle" fill={ringColor} fontSize="11.5" fontWeight="800" fontFamily="var(--font-mono)">
+              {progress}%
+            </text>
+          </svg>
         )}
-
-        {abiSettings?.low_streak_mode && (
-          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-              <span style={{ fontSize: '0.62rem', color: 'var(--white-dim)' }}>
-                {lang.startsWith('en') ? 'Anchor habit:' : 'Hábito ancla:'}
-              </span>
-              <select
-                value={abiSettings?.anchor_habit_id || currentPhaseHabits[0]?.id || ''}
-                onChange={e => updateAbiSettings({ anchor_habit_id: e.target.value })}
-                style={{ background: 'var(--black-void)', color: 'var(--white-soft)', border: '1px solid var(--black-border)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.68rem' }}
-              >
-                {currentPhaseHabits.map(ch => (
-                  <option key={ch.id} value={ch.id}>{ch.icon} {ch.name}</option>
-                ))}
-              </select>
-            </div>
-            {lowStreakEval.shouldSuggestExit && (
-              <span style={{ fontSize: '0.64rem', color: '#6EE7B7', fontWeight: 700 }}>
-                ✨ {lang.startsWith('en') ? '7 check-in days completed! Ready to return to your normal plan whenever you wish.' : '¡7 días cumplidos! Cuando quieras puedes volver al plan normal.'}
-              </span>
-            )}
-          </div>
-        )}
-
-        {/* Panel desplegable: Revisión del Elefante Blanco */}
-        {showElephantReview && (
-          <div className="animate-fadeIn" style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--black-border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-            <p style={{ margin: 0, fontSize: '0.74rem', fontWeight: 800, color: 'var(--gold-light)' }}>
-              🐘 {lang.startsWith('en') ? '"If I didn\'t have this habit today, would I still choose it?"' : 'Pregunta central: "Si hoy no tuviera este hábito, ¿lo elegiría?"'}
+        <div style={{ flex: 1, minWidth: '140px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '4px' }}>
+            <p style={{ margin: 0, fontSize: '0.84rem', fontWeight: 800, color: 'var(--white-soft)', lineHeight: 1.2 }}>
+              {phases[currentPhase].title}
             </p>
-            <p style={{ margin: 0, fontSize: '0.65rem', color: 'var(--white-dim)' }}>
-              {lang.startsWith('en')
-                ? 'Letting go of a habit that no longer fits is a smart decision, never a failure.'
-                : 'Soltar un hábito que hoy te pesa es una decisión estratégica, no un fracaso.'}
-            </p>
-            {currentPhaseHabits.map(ch => {
-              const sug = elephantSuggestions.find(s => s.habitId === ch.id);
-              const isHeavy = Boolean(abiHabitMeta[ch.id]?.feels_heavy);
-              return (
-                <div key={ch.id} style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', border: sug ? '1px solid rgba(251,191,36,0.4)' : '1px solid var(--black-border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--white-soft)' }}>
-                      {ch.icon} {ch.name}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => updateAbiHabitMeta(ch.id, { feels_heavy: !isHeavy })}
-                      style={{ background: isHeavy ? 'rgba(251,191,36,0.15)' : 'transparent', border: '1px solid var(--black-border)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.58rem', color: isHeavy ? '#FDE68A' : 'var(--white-dim)', cursor: 'pointer' }}
-                    >
-                      {isHeavy ? '⚠️ Me pesa' : '¿Me pesa?'}
-                    </button>
-                  </div>
-                  {sug && (
-                    <span style={{ fontSize: '0.62rem', color: '#FDE68A' }}>
-                      💡 {lang.startsWith('en') ? 'Suggested review: low recent traction or marked heavy.' : 'Sugerencia automática: baja tracción reciente o marcado como carga.'}
-                    </span>
-                  )}
-                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
-                    {[
-                      { d: 'keep', label: lang.startsWith('en') ? 'Keep' : 'Mantener' },
-                      { d: 'reduce', label: lang.startsWith('en') ? 'Reduce (2m)' : 'Reducir' },
-                      { d: 'pause', label: lang.startsWith('en') ? 'Pause (List B)' : 'Pausar' },
-                      { d: 'archive', label: lang.startsWith('en') ? 'Archive' : 'Archivar' }
-                    ].map(btn => (
-                      <button
-                        key={btn.d}
-                        type="button"
-                        onClick={() => {
-                          if (btn.d === 'reduce') {
-                            const nextMin = window.prompt(
-                              lang.startsWith('en') ? 'New 2-minute minimum version:' : 'Nueva versión mínima de 2 minutos:',
-                              getMinimumVersion(ch, abiHabitMeta, lang || 'es')
-                            );
-                            if (nextMin !== null) {
-                              recordAbiReview({ habitId: ch.id, period: 'weekly', decision: 'reduce', newMinimumVersion: nextMin });
-                            }
-                          } else {
-                            recordAbiReview({ habitId: ch.id, period: 'weekly', decision: btn.d });
-                          }
-                        }}
-                        style={{
-                          minHeight: '32px',
-                          padding: '4px 10px',
-                          borderRadius: '6px',
-                          border: '1px solid var(--black-border)',
-                          background: 'var(--black-void)',
-                          color: 'var(--white-soft)',
-                          fontSize: '0.62rem',
-                          fontWeight: 700,
-                          cursor: 'pointer'
-                        }}
-                      >
-                        {btn.label}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              );
-            })}
+            <span style={{ fontSize: '0.55rem', color: 'var(--white-dim)', fontFamily: 'var(--font-mono)' }}>
+              {lang.startsWith('en') ? 'DAY' : 'DÍA'} {currentDay}
+            </span>
           </div>
-        )}
-      </div>
-
-      {/* Anillo de Progreso y Datos Principales (se oculta en Modo Mala Racha para evitar presión) */}
-      {!abiSettings?.low_streak_mode && (
-      <div id="tracker-progress" style={{ display: 'flex', alignItems: 'center', gap: '20px', marginBottom: '24px' }}>
-        <svg width="120" height="120" viewBox="0 0 120 120" style={{ flexShrink: 0 }}>
-          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--black-border)" strokeWidth="6" />
-          <circle cx="60" cy="60" r="52" fill="none" stroke={ringColor} strokeWidth="6"
-            strokeDasharray={ringCirc} strokeDashoffset={ringOffset}
-            strokeLinecap="round" transform="rotate(-90 60 60)"
-            style={{ transition: 'stroke-dashoffset 0.9s cubic-bezier(.22,1,.36,1), stroke 0.6s' }} />
-          <text x="60" y="55" textAnchor="middle" fill={ringColor} fontSize="22" fontWeight="700" fontFamily="var(--font-mono)">{progress}%</text>
-          <text x="60" y="72" textAnchor="middle" fill="var(--white-dim)" fontSize="10" fontFamily="var(--font-ui)">{lang.startsWith('en') ? 'DAY' : 'DÍA'} {currentDay}</text>
-        </svg>
-        <div style={{ flex: 1 }}>
-          <p className="display-md" style={{ color: 'var(--white-soft)', marginBottom: '4px' }}>{phases[currentPhase].title}</p>
-          <p className="label" style={{ color: 'var(--white-dim)', marginBottom: '16px' }}>{phases[currentPhase].subtitle}</p>
-          <div style={{ display: 'flex', gap: '6px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '5px', flexWrap: 'wrap' }}>
             {[1, 2, 3].map(p => (
-              <button key={p} className={`btn-tab ${currentPhase === p ? 'active' : ''}`}
-                onClick={() => setCurrentPhase(p)} style={{ padding: '8px 4px', fontSize: '0.65rem' }}>
-                {lang.startsWith('en') ? 'PHASE' : 'FASE'} {p}
+              <button
+                key={p}
+                type="button"
+                className={`btn-tab ${currentPhase === p ? 'active' : ''}`}
+                onClick={() => setCurrentPhase(p)}
+                style={{ padding: '4px 9px', fontSize: '0.6rem', flex: '0 0 auto', minWidth: 'auto' }}
+              >
+                F{p}
               </button>
             ))}
+            <button
+              type="button"
+              onClick={() => {
+                setArsenalExpanded(prev => {
+                  const next = !prev;
+                  if (next) {
+                    setTimeout(() => document.getElementById('tracker-arsenal-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+                  }
+                  return next;
+                });
+              }}
+              style={{
+                marginLeft: 'auto',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '4px 10px',
+                borderRadius: '99px',
+                border: arsenalExpanded ? '1px solid var(--gold-mid)' : '1px solid var(--black-border)',
+                background: arsenalExpanded ? 'rgba(212,168,83,0.14)' : 'rgba(255,255,255,0.03)',
+                color: 'var(--gold-light)',
+                fontSize: '0.6rem',
+                fontWeight: 800,
+                cursor: 'pointer'
+              }}
+            >
+              <Settings size={12} />
+              <span>{lang.startsWith('en') ? 'Adjust Arsenal' : 'Ajustar Arsenal'}</span>
+            </button>
           </div>
         </div>
       </div>
-      )}
 
-
-      {/* ⚙️ CONFIGURAR ARSENAL SOBERANO (Acordeón de selección de hábitos por categoría) */}
-      <div 
-        className="card-gold" 
-        style={{ 
-          padding: '16px 20px', 
-          marginBottom: '24px', 
-          background: 'radial-gradient(circle at top right, rgba(212,168,83,0.03), var(--black-card))',
-          border: '1px solid rgba(212,168,83,0.2)'
-        }}
-      >
-        <button
-          onClick={() => setArsenalExpanded(!arsenalExpanded)}
-          style={{
-            width: '100%',
-            background: 'none',
-            border: 'none',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            cursor: 'pointer',
-            padding: 0,
-            color: 'var(--gold-mid)'
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <Settings size={16} />
-            <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.65rem', letterSpacing: '0.12em' }}>{txt.adjust_ring_arsenal || txt.adjust_arsenal || 'AJUSTAR ARSENAL DE DISCIPLINAS'}</span>
-          </div>
-          {arsenalExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
-        </button>
-
-        {arsenalExpanded && (
-          <div className="animate-fadeIn" style={{ marginTop: '16px', borderTop: '1px solid var(--black-border)', paddingTop: '16px' }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
-              <span style={{ fontSize: '0.7rem', color: 'var(--white-soft)', fontWeight: 700 }}>
-                {lang.startsWith('en')
-                  ? `Focus limit (List A): ${activeHabitsIds.length} / ${abiSettings?.max_active || 3}`
-                  : `Límite de foco (Lista A): ${activeHabitsIds.length} / ${abiSettings?.max_active || 3} activos`}
-              </span>
-              <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
-                <span style={{ fontSize: '0.6rem', color: 'var(--white-dim)' }}>{lang.startsWith('en') ? 'Max:' : 'Tope:'}</span>
-                {[1, 2, 3, 4, 5].map(n => (
-                  <button
-                    key={n}
-                    type="button"
-                    onClick={() => {
-                      updateAbiSettings({ max_active: n });
-                      if (activeHabitsIds.length > n) {
-                        setActiveHabitsIds(activeHabitsIds.slice(0, n));
-                      }
-                      setAbiLimitMsg('');
-                    }}
-                    style={{
-                      minWidth: '28px',
-                      minHeight: '28px',
-                      borderRadius: '6px',
-                      border: (abiSettings?.max_active || 3) === n ? '1px solid var(--gold-mid)' : '1px solid var(--black-border)',
-                      background: (abiSettings?.max_active || 3) === n ? 'var(--gold-gradient)' : 'transparent',
-                      color: (abiSettings?.max_active || 3) === n ? '#0B0B0D' : 'var(--white-dim)',
-                      fontSize: '0.65rem',
-                      fontWeight: 800,
-                      cursor: 'pointer'
-                    }}
-                  >
-                    {n}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {abiLimitMsg && (
-              <div role="alert" style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.4)', color: '#FDE68A', fontSize: '0.72rem', fontWeight: 700 }}>
-                {abiLimitMsg}
-              </div>
-            )}
-
-            <p style={{ fontSize: '0.7rem', color: 'var(--white-dim)', marginBottom: '14px', lineHeight: 1.4 }}>
-              {lang.startsWith('en')
-                ? 'Active habits appear in Today (List A). Unchecked habits stay safely in Out of Focus (List B) until you release an active slot.'
-                : 'Los marcados forman tu Lista A (Hoy). Los demás quedan guardados en Lista B (Fuera de foco) sin aparecer en Hoy hasta que sueltes uno.'}
-            </p>
-
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-              {categories.map(cat => {
-                const catHabits = cat.id === 'custom' 
-                  ? customHabits 
-                  : habitCatalog.filter(h => h.cat === cat.id);
-                const isCatExpanded = expandedArsenalCat === cat.id;
-
-                if (cat.id === 'custom' && catHabits.length === 0) return null; // No custom habits yet
-
-                return (
-                  <div key={cat.id} style={{ border: '1px solid var(--black-border)', borderRadius: 'var(--radius-md)', background: theme === 'light' ? 'rgba(164, 120, 42, 0.03)' : 'rgba(0,0,0,0.15)', overflow: 'hidden' }}>
-                    <button
-                      onClick={() => setExpandedArsenalCat(isCatExpanded ? null : cat.id)}
-                      style={{
-                        width: '100%',
-                        background: 'none',
-                        border: 'none',
-                        padding: '12px 14px',
-                        display: 'flex',
-                        justifyContent: 'space-between',
-                        alignItems: 'center',
-                        cursor: 'pointer',
-                        color: 'var(--white-soft)'
-                      }}
-                    >
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', fontWeight: 700 }}>
-                        <span>{cat.icon}</span>
-                        <span>{cat.label}</span>
-                      </div>
-                      {isCatExpanded ? <ChevronUp size={14} color="var(--white-dim)" /> : <ChevronDown size={14} color="var(--white-dim)" />}
-                    </button>
-
-                    {isCatExpanded && (
-                      <div style={{ padding: '4px 14px 14px', display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid var(--black-border)' }}>
-                        {catHabits.map(h => {
-                          const isActive = activeHabitsIds.includes(h.id);
-                          const isLocked = coreLockedIds.includes(h.id);
-
-                          return (
-                            <div 
-                              key={h.id} 
-                              onClick={() => !isLocked && toggleActiveHabit(h.id)}
-                              style={{ 
-                                display: 'flex', 
-                                alignItems: 'center', 
-                                justifySelf: 'stretch',
-                                justifyContent: 'space-between', 
-                                padding: '8px 10px', 
-                                background: isActive ? 'rgba(212,168,83,0.02)' : 'transparent',
-                                border: '1px solid rgba(255,255,255,0.02)',
-                                borderRadius: 'var(--radius-sm)',
-                                cursor: isLocked ? 'default' : 'pointer',
-                                opacity: isLocked ? 0.8 : 1
-                              }}
-                            >
-                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                                <span style={{ fontSize: '1rem' }}>{h.icon || '⚔️'}</span>
-                                <span style={{ fontSize: '0.78rem', color: isActive ? 'var(--gold-light)' : 'var(--white-soft)', fontWeight: isActive ? 700 : 500 }}>{h.name}</span>
-                              </div>
-                              
-                              {isLocked ? (
-                                <span style={{ fontSize: '0.52rem', color: '#10B981', background: 'rgba(16,185,129,0.1)', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>{txt.locked_badge || 'OBLIGATORIO'}</span>
-                              ) : (
-                                <div style={{
-                                  width: '18px',
-                                  height: '18px',
-                                  borderRadius: '4px',
-                                  border: `1px solid ${isActive ? 'var(--gold-mid)' : 'var(--white-dim)'}`,
-                                  display: 'flex',
-                                  alignItems: 'center',
-                                  justifyContent: 'center',
-                                  background: isActive ? 'var(--gold-mid)' : 'transparent'
-                                }}>
-                                  {isActive && <CheckCircle2 size={12} color="#000" fill="transparent" />}
-                                </div>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
+      {/* 3. BITÁCORA OPERATIVA INMEDIATAMENTE VISIBLE ABOVE THE FOLD */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '8px' }}>
+        <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.62rem', letterSpacing: '0.1em', fontWeight: 800 }}>
+          {txt.operational_log || 'BITÁCORA OPERATIVA'}
+        </span>
+        <span style={{ fontSize: '0.58rem', color: 'var(--white-dim)' }}>
+          {visibleTodayHabits.filter(h => habitsStatus[h.id]).length}/{visibleTodayHabits.length} {lang.startsWith('en') ? 'completed' : 'activos hoy'}
+        </span>
       </div>
 
-
-      {/* 🏛️ CONSOLA DE CAPITAL COGNITIVO & VOLUNTAD (oculta en Modo Mala Racha para reducir carga) */}
-      {!abiSettings?.low_streak_mode && (() => {
-        const totalActiveCount = visibleTodayHabits.length;
-        const completedActiveCount = visibleTodayHabits.filter(h => {
-          const st = todayCheckinMap[h.id] || (habitsStatus[h.id] ? 'done' : null);
-          return st === 'done' || st === 'minimum';
-        }).length;
-        const accumulatedCapital = completedActiveCount * 100;
-        const maxPotentialCapital = totalActiveCount * 100;
-        const wpcPercentage = Math.round((accumulatedCapital / (maxPotentialCapital || 1)) * 100);
-
-        let wpcStatus = txt.wpc_status_bankruptcy || "Bancarrota Temporal (¡Despierta Soberano!)";
-        let statusColor = "var(--red-alert)";
-        if (wpcPercentage >= 100) {
-          wpcStatus = txt.wpc_status_goat || "✦ IMPERIO CONQUISTADO (ESTATUS GOAT) ✦";
-          statusColor = "var(--gold-mid)";
-        } else if (wpcPercentage >= 80) {
-          wpcStatus = txt.wpc_status_elite || "Flujo de Alto Rendimiento (Élite)";
-          statusColor = "#10B981";
-        } else if (wpcPercentage >= 40) {
-          wpcStatus = txt.wpc_status_sovereignty || "Soberanía en Flujo (Flujo Activo)";
-          statusColor = "var(--violet-elite)";
-        } else if (wpcPercentage > 0) {
-          wpcStatus = txt.wpc_status_growing || "Capital Creciente (Foco Fuerte)";
-          statusColor = "var(--white-soft)";
-        }
-
-        return (
-          <div 
-            id="tracker-deepwork"
-            className="card-gold card-glow animate-fadeUp" 
-            style={{ 
-              padding: '18px 20px', 
-              marginBottom: '24px', 
-              background: 'linear-gradient(135deg, rgba(212,168,83,0.07) 0%, rgba(167,139,250,0.03) 100%)',
-              border: '1px solid rgba(212,168,83,0.25)',
-              borderRadius: 'var(--radius-lg)',
-              position: 'relative',
-              overflow: 'hidden',
-              boxShadow: '0 0 25px rgba(212,168,83,0.05), 0 4px 20px rgba(0,0,0,0.4)'
-            }}
-          >
-            <div style={{ position: 'absolute', top: -10, right: -15, fontSize: '50px', opacity: 0.03 }}>🏦</div>
-            
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <span style={{ fontSize: '1rem' }}>🏛️</span>
-                <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.62rem', letterSpacing: '0.12em' }}>
-                  {txt.will_bank || 'BANCO DE VOLUNTAD'}
-                </span>
-              </div>
-              <span 
-                style={{ 
-                  fontFamily: 'var(--font-mono)', 
-                  fontSize: '0.8rem', 
-                  fontWeight: 900, 
-                  color: 'var(--gold-light)', 
-                  background: 'rgba(212,168,83,0.1)', 
-                  padding: '2px 8px', 
-                  borderRadius: 'var(--radius-xs)' 
-                }}
-              >
-                {accumulatedCapital} / {maxPotentialCapital} WPC
-              </span>
-            </div>
-
-            {/* Barra de progreso de capital cognitivo */}
-            <div 
-              style={{ 
-                height: '8px', 
-                background: 'var(--black-void)', 
-                borderRadius: '999px', 
-                overflow: 'hidden', 
-                marginBottom: '10px',
-                border: '1px solid rgba(255,255,255,0.05)'
-              }}
-            >
-              <div 
-                style={{ 
-                  width: `${wpcPercentage}%`, 
-                  height: '100%', 
-                  background: 'var(--gold-gradient)',
-                  borderRadius: '999px',
-                  transition: 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
-                  boxShadow: '0 0 10px rgba(212,168,83,0.4)'
-                }}
-              />
-            </div>
-
-            <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ fontSize: '0.65rem', color: 'var(--white-dim)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
-                {txt.focus_capital || 'Foco de Capital:'}
-              </span>
-              <span 
-                style={{ 
-                  fontSize: '0.72rem', 
-                  fontWeight: 900, 
-                  color: statusColor, 
-                  textTransform: 'uppercase',
-                  letterSpacing: '0.05em',
-                  textShadow: '0 0 8px rgba(255,255,255,0.05)'
-                }}
-              >
-                {wpcStatus}
-              </span>
-            </div>
-          </div>
-        );
-      })()}
-
-      {/* ⚔️ BITÁCORA OPERATIVA: HÁBITOS DE HOY SEGMENTADOS POR CATEGORÍA */}
-      <div style={{ marginBottom: '10px' }}>
-        <span className="label" style={{ color: 'var(--white-dim)', fontSize: '0.6rem', letterSpacing: '0.08em' }}>{txt.operational_log || 'BITÁCORA OPERATIVA'}</span>
-      </div>
-
-      <div id="tracker-habits" style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <div id="tracker-habits" style={{ display: 'flex', flexDirection: 'column', gap: '14px', marginBottom: '20px' }}>
         {categories.map(cat => {
           const habits = groupedActiveHabits[cat.id] || [];
-          if (habits.length === 0) return null; // No mostrar categorías vacías
+          if (habits.length === 0) return null;
 
-          // Glow y fondos cyberpunk según categoría
           const glowStyles = {
             mind: {
               border: '1px solid rgba(167, 139, 250, 0.22)',
@@ -955,15 +507,15 @@ export default function TrackerTab() {
               style={{ 
                 ...activeStyle,
                 borderRadius: 'var(--radius-lg)',
-                padding: '16px 18px',
+                padding: '14px 16px',
                 boxSizing: 'border-box',
                 transition: 'all 0.3s ease'
               }}
             >
               {/* Encabezado de la Categoría */}
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px', borderBottom: theme === 'light' ? '1px solid var(--black-border)' : '1px solid rgba(255,255,255,0.03)', paddingBottom: '8px' }}>
-                <span style={{ fontSize: '1.2rem' }}>{cat.icon}</span>
-                <span style={{ fontSize: '0.78rem', fontWeight: 900, color: cat.color, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px', borderBottom: theme === 'light' ? '1px solid var(--black-border)' : '1px solid rgba(255,255,255,0.03)', paddingBottom: '8px' }}>
+                <span style={{ display: 'inline-flex', alignItems: 'center' }}>{cat.icon}</span>
+                <span style={{ fontSize: '0.76rem', fontWeight: 900, color: cat.color, letterSpacing: '0.04em', textTransform: 'uppercase' }}>
                   {cat.label}
                 </span>
                 <span style={{ fontSize: '0.62rem', color: 'var(--white-dim)', marginLeft: 'auto', background: theme === 'light' ? 'var(--black-rich)' : 'rgba(255,255,255,0.03)', padding: '2px 8px', borderRadius: 'var(--radius-md)' }}>
@@ -998,7 +550,7 @@ export default function TrackerTab() {
                           }
                         }}
                       >
-                        <span style={{ fontSize: '1.4rem', flexShrink: 0 }}>{h.icon}</span>
+                        <span style={{ fontSize: '1.35rem', flexShrink: 0 }}>{h.icon}</span>
                         <div>
                           <p style={{ margin: 0, fontWeight: 700, fontSize: '0.88rem', color: habitsStatus[h.id] ? 'var(--gold-mid)' : 'var(--white-soft)' }}>
                             {h.name}
@@ -1174,7 +726,6 @@ export default function TrackerTab() {
                           </p>
 
                           {identityDeclarations?.[h.id] ? (
-                            // CASO: DECLARACIÓN SELLADA
                             <div 
                               className={sealedAnimationId === h.id ? "animate-glowPulse" : ""}
                               style={{
@@ -1198,7 +749,6 @@ export default function TrackerTab() {
                               </p>
                             </div>
                           ) : (
-                            // CASO: EDITABLE HASTA QUE SE SELLE
                             <div>
                               <div style={{ display: 'flex', gap: '8px', marginBottom: '6px' }}>
                                 <input
@@ -1292,56 +842,382 @@ export default function TrackerTab() {
         })}
       </div>
 
-      {/* Sistema de Mando: Excelencia e Intervalos (se oculta en Modo Mala Racha) */}
-      {!abiSettings?.low_streak_mode && (
-      <div className="card" style={{ padding: '20px', marginTop: '24px', marginBottom: '24px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-          <Brain size={15} color="var(--gold-mid)" />
-          <span className="label" style={{ color: 'var(--gold-mid)' }}>{txt.system_analysis || 'ANÁLISIS DEL SISTEMA'}</span>
-        </div>
-        <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
-          {intervals.map(int => (
-            <button key={int.days} className={`btn-tab ${commitmentInterval === int.days ? 'active' : ''}`}
-              onClick={() => setCommitmentInterval(int.days)}>
-              {int.label}<br /><span style={{ fontSize: '0.6rem' }}>{int.sub}</span>
-            </button>
-          ))}
-        </div>
-        <p style={{ fontSize: '0.82rem', color: 'var(--white-dim)', lineHeight: 1.6 }}>
-          <span style={{ color: 'var(--gold-mid)', fontWeight: 600 }}>{txt.excelence || 'Excelencia (>80%):'}</span> {excellentDays} {lang.startsWith('en') ? 'days' : 'días'}
-        </p>
-        {isReadyForNextPhase && currentPhase < 3 && (
-          <div style={{ marginTop: '10px', background: 'rgba(110,231,183,0.08)', borderLeft: '3px solid #6EE7B7', padding: '10px', borderRadius: '6px' }}>
-            <span style={{ color: '#6EE7B7', fontSize: '0.82rem', fontWeight: 700 }}>{txt.phase_mastered || '✦ ¡FASE DOMINADA! Listo para avanzar.'}</span>
-          </div>
-        )}
-        {currentPhase === 3 && isReadyForNextPhase && (
-          <div style={{ marginTop: '10px', background: 'rgba(212,168,83,0.08)', borderLeft: '3px solid var(--gold-mid)', padding: '10px', borderRadius: '6px' }}>
-            <span style={{ color: 'var(--gold-light)', fontSize: '0.82rem', fontWeight: 700 }}>{txt.goat_status || '🔥 ESTATUS GOAT CONFIRMADO'}</span>
-          </div>
-        )}
-        {!isReadyForNextPhase && (
-          <div style={{ marginTop: '10px', background: 'rgba(212,168,83,0.06)', borderLeft: '3px solid var(--gold-mid)', padding: '10px', borderRadius: '6px' }}>
-            <span style={{ color: 'var(--white-soft)', fontSize: '0.8rem' }}>
-              {lang.startsWith('en') ? 'One step a day, rest when needed, repeat.' : 'Un paso al día, descansa cuando toque y repite con constancia.'}
+      {/* 4. PROTOCOLO ABI: BARRA DE MODO MALA RACHA & REVISIÓN DEL ELEFANTE BLANCO */}
+      <div className="card" style={{ padding: '14px 16px', marginBottom: '18px', border: abiSettings?.low_streak_mode ? '1.5px solid #6EE7B7' : '1px solid rgba(212,168,83,0.22)' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+          <div style={{ flex: '1 1 210px' }}>
+            <span style={{ fontSize: '0.6rem', fontWeight: 900, color: abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-mid)', letterSpacing: '0.1em', textTransform: 'uppercase', display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
+              <Scale size={13} color={abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-mid)'} />
+              {abiSettings?.low_streak_mode
+                ? (lang.startsWith('en') ? 'LOW-STREAK MODE ACTIVE (1 ANCHOR HABIT)' : 'MODO MALA RACHA ACTIVO · "VÍSTETE PARA LA FIESTA"')
+                : (lang.startsWith('en') ? `ABI FOCUS · ${activeHabitsIds.length}/${abiSettings?.max_active || 3} ACTIVE` : `PROTOCOLO ABI · FOCO ${activeHabitsIds.length}/${abiSettings?.max_active || 3} · DESCANSO ${restUsedThisWeek}/${abiSettings?.rest_days_per_week ?? 1} SEM`)}
             </span>
+            <span style={{ fontSize: '0.68rem', color: 'var(--white-dim)', display: 'block', marginTop: '3px', lineHeight: 1.4 }}>
+              {abiSettings?.low_streak_mode
+                ? (lang.startsWith('en')
+                    ? '1 anchor habit in 2-minute version. Zero pressure. One small step today is enough.'
+                    : 'Un solo hábito ancla en versión de 2 minutos. Sin presión ni culpas: dar un paso hoy basta.')
+                : (lang.startsWith('en')
+                    ? 'Fewer priorities, 2-min minimum version, weekly rest without breaking streak, and periodic White Elephant cleanup.'
+                    : 'Pocas prioridades, versión mínima de 2 min, descanso semanal sin romper racha y auditoría Elefante Blanco para soltar hábitos obsoletos.')}
+            </span>
+          </div>
+          <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              onClick={() => setShowElephantReview(!showElephantReview)}
+              title={lang.startsWith('en') ? 'Audit and release habits you would no longer choose today' : 'Audita y suelta hábitos que hoy ya no elegirías'}
+              style={{
+                minHeight: '34px',
+                padding: '5px 10px',
+                borderRadius: '8px',
+                border: elephantSuggestions.length > 0 ? '1px solid #FBBF24' : '1px solid var(--black-border)',
+                background: elephantSuggestions.length > 0 ? 'rgba(251,191,36,0.12)' : 'rgba(255,255,255,0.03)',
+                color: elephantSuggestions.length > 0 ? '#FDE68A' : 'var(--white-soft)',
+                fontSize: '0.62rem',
+                fontWeight: 800,
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px'
+              }}
+            >
+              <Feather size={13} />
+              <span>{lang.startsWith('en') ? 'White Elephant' : 'Elefante Blanco'} {elephantSuggestions.length > 0 ? `(${elephantSuggestions.length})` : ''}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => updateAbiSettings({
+                low_streak_mode: !abiSettings?.low_streak_mode,
+                anchor_habit_id: abiSettings?.anchor_habit_id || currentPhaseHabits[0]?.id || null,
+                low_streak_started_at: !abiSettings?.low_streak_mode ? todayDateStr : null
+              })}
+              style={{
+                minHeight: '34px',
+                padding: '5px 10px',
+                borderRadius: '8px',
+                border: abiSettings?.low_streak_mode ? '1px solid #6EE7B7' : '1px solid var(--gold-mid)',
+                background: abiSettings?.low_streak_mode ? 'rgba(110,231,183,0.15)' : 'rgba(212,168,83,0.1)',
+                color: abiSettings?.low_streak_mode ? '#6EE7B7' : 'var(--gold-light)',
+                fontSize: '0.62rem',
+                fontWeight: 800,
+                cursor: 'pointer'
+              }}
+            >
+              {abiSettings?.low_streak_mode
+                ? (lang.startsWith('en') ? 'Exit Low Mode' : 'Plan Normal')
+                : (lang.startsWith('en') ? 'Low-Streak Mode' : 'Modo Mala Racha')}
+            </button>
+          </div>
+        </div>
+
+        {/* Sugerencia automática de entrada o salida de Mala Racha */}
+        {!abiSettings?.low_streak_mode && lowStreakEval.shouldSuggestEnter && (
+          <div style={{ marginTop: '10px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(110,231,183,0.08)', border: '1px solid rgba(110,231,183,0.3)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '8px' }}>
+            <span style={{ fontSize: '0.68rem', color: 'var(--white-soft)' }}>
+              {lang.startsWith('en')
+                ? 'Lately has been heavy. Want to switch to 1 single 2-minute anchor habit for a few days?'
+                : 'Llevas varios días sin registrar. ¿Quieres activar Modo Mala Racha con 1 solo hábito de 2 minutos sin presión?'}
+            </span>
+            <button
+              type="button"
+              onClick={() => updateAbiSettings({ low_streak_mode: true, anchor_habit_id: currentPhaseHabits[0]?.id || null, low_streak_started_at: todayDateStr })}
+              className="btn-gold"
+              style={{ padding: '6px 12px', fontSize: '0.62rem', whiteSpace: 'nowrap' }}
+            >
+              {lang.startsWith('en') ? 'Activate' : 'Activar'}
+            </button>
+          </div>
+        )}
+
+        {abiSettings?.low_streak_mode && (
+          <div style={{ marginTop: '10px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <span style={{ fontSize: '0.62rem', color: 'var(--white-dim)' }}>
+                {lang.startsWith('en') ? 'Anchor habit:' : 'Hábito ancla:'}
+              </span>
+              <select
+                value={abiSettings?.anchor_habit_id || currentPhaseHabits[0]?.id || ''}
+                onChange={e => updateAbiSettings({ anchor_habit_id: e.target.value })}
+                style={{ background: 'var(--black-void)', color: 'var(--white-soft)', border: '1px solid var(--black-border)', borderRadius: '6px', padding: '4px 8px', fontSize: '0.68rem' }}
+              >
+                {currentPhaseHabits.map(ch => (
+                  <option key={ch.id} value={ch.id}>{ch.icon} {ch.name}</option>
+                ))}
+              </select>
+            </div>
+            {lowStreakEval.shouldSuggestExit && (
+              <span style={{ fontSize: '0.64rem', color: '#6EE7B7', fontWeight: 700 }}>
+                ✨ {lang.startsWith('en') ? '7 check-in days completed! Ready to return to your normal plan whenever you wish.' : '¡7 días cumplidos! Cuando quieras puedes volver al plan normal.'}
+              </span>
+            )}
+          </div>
+        )}
+
+        {/* Panel desplegable: Revisión del Elefante Blanco */}
+        {showElephantReview && (
+          <div className="animate-fadeIn" style={{ marginTop: '12px', paddingTop: '12px', borderTop: '1px solid var(--black-border)', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <p style={{ margin: 0, fontSize: '0.74rem', fontWeight: 800, color: 'var(--gold-light)', display: 'flex', alignItems: 'center', gap: '6px' }}>
+              <Feather size={14} color="var(--gold-mid)" />
+              <span>{lang.startsWith('en') ? '"If I didn\'t have this habit today, would I still choose it?"' : 'Pregunta central: "Si hoy no tuviera este hábito, ¿lo elegiría?"'}</span>
+            </p>
+            <p style={{ margin: 0, fontSize: '0.65rem', color: 'var(--white-dim)' }}>
+              {lang.startsWith('en')
+                ? 'Audit and release habits you would no longer choose today. Letting go is strategy, never failure.'
+                : 'Audita y suelta hábitos que hoy ya no elegirías. Soltar un hábito que te pesa es estrategia, no fracaso.'}
+            </p>
+            {currentPhaseHabits.map(ch => {
+              const sug = elephantSuggestions.find(s => s.habitId === ch.id);
+              const isHeavy = Boolean(abiHabitMeta[ch.id]?.feels_heavy);
+              return (
+                <div key={ch.id} style={{ padding: '10px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.02)', border: sug ? '1px solid rgba(251,191,36,0.4)' : '1px solid var(--black-border)', display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                    <span style={{ fontSize: '0.76rem', fontWeight: 700, color: 'var(--white-soft)' }}>
+                      {ch.icon} {ch.name}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => updateAbiHabitMeta(ch.id, { feels_heavy: !isHeavy })}
+                      style={{ background: isHeavy ? 'rgba(251,191,36,0.15)' : 'transparent', border: '1px solid var(--black-border)', borderRadius: '6px', padding: '2px 8px', fontSize: '0.58rem', color: isHeavy ? '#FDE68A' : 'var(--white-dim)', cursor: 'pointer' }}
+                    >
+                      {isHeavy ? '⚠️ Me pesa' : '¿Me pesa?'}
+                    </button>
+                  </div>
+                  {sug && (
+                    <span style={{ fontSize: '0.62rem', color: '#FDE68A' }}>
+                      💡 {lang.startsWith('en') ? 'Suggested review: low recent traction or marked heavy.' : 'Sugerencia automática: baja tracción reciente o marcado como carga.'}
+                    </span>
+                  )}
+                  <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap' }}>
+                    {[
+                      { d: 'keep', label: lang.startsWith('en') ? 'Keep' : 'Mantener' },
+                      { d: 'reduce', label: lang.startsWith('en') ? 'Reduce (2m)' : 'Reducir' },
+                      { d: 'pause', label: lang.startsWith('en') ? 'Pause (List B)' : 'Pausar' },
+                      { d: 'archive', label: lang.startsWith('en') ? 'Archive' : 'Archivar' }
+                    ].map(btn => (
+                      <button
+                        key={btn.d}
+                        type="button"
+                        onClick={() => {
+                          if (btn.d === 'reduce') {
+                            const nextMin = window.prompt(
+                              lang.startsWith('en') ? 'New 2-minute minimum version:' : 'Nueva versión mínima de 2 minutos:',
+                              getMinimumVersion(ch, abiHabitMeta, lang || 'es')
+                            );
+                            if (nextMin !== null) {
+                              recordAbiReview({ habitId: ch.id, period: 'weekly', decision: 'reduce', newMinimumVersion: nextMin });
+                            }
+                          } else {
+                            recordAbiReview({ habitId: ch.id, period: 'weekly', decision: btn.d });
+                          }
+                        }}
+                        style={{
+                          minHeight: '32px',
+                          padding: '4px 10px',
+                          borderRadius: '6px',
+                          border: '1px solid var(--black-border)',
+                          background: 'var(--black-void)',
+                          color: 'var(--white-soft)',
+                          fontSize: '0.62rem',
+                          fontWeight: 700,
+                          cursor: 'pointer'
+                        }}
+                      >
+                        {btn.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </div>
-      )}
 
-      {/* SECCIÓN AÑADIR NUEVA DISCIPLINA CUSTOM */}
+      {/* 5. CONFIGURAR ARSENAL SOBERANO (Acordeón de selección de hábitos por categoría) */}
+      <div 
+        id="tracker-arsenal-panel"
+        className="card-gold" 
+        style={{ 
+          padding: '14px 18px', 
+          marginBottom: '18px', 
+          background: 'radial-gradient(circle at top right, rgba(212,168,83,0.03), var(--black-card))',
+          border: '1px solid rgba(212,168,83,0.2)'
+        }}
+      >
+        <button
+          onClick={() => setArsenalExpanded(!arsenalExpanded)}
+          style={{
+            width: '100%',
+            background: 'none',
+            border: 'none',
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            cursor: 'pointer',
+            padding: 0,
+            color: 'var(--gold-mid)'
+          }}
+        >
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <Settings size={16} />
+            <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.65rem', letterSpacing: '0.12em' }}>{txt.adjust_ring_arsenal || txt.adjust_arsenal || 'AJUSTAR ARSENAL DE DISCIPLINAS'}</span>
+          </div>
+          {arsenalExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+        </button>
+
+        {arsenalExpanded && (
+          <div className="animate-fadeIn" style={{ marginTop: '16px', borderTop: '1px solid var(--black-border)', paddingTop: '16px' }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '8px', marginBottom: '12px' }}>
+              <span style={{ fontSize: '0.7rem', color: 'var(--white-soft)', fontWeight: 700 }}>
+                {lang.startsWith('en')
+                  ? `Focus limit (List A): ${activeHabitsIds.length} / ${abiSettings?.max_active || 3}`
+                  : `Límite de foco (Lista A): ${activeHabitsIds.length} / ${abiSettings?.max_active || 3} activos`}
+              </span>
+              <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                <span style={{ fontSize: '0.6rem', color: 'var(--white-dim)' }}>{lang.startsWith('en') ? 'Max:' : 'Tope:'}</span>
+                {[1, 2, 3, 4, 5].map(n => (
+                  <button
+                    key={n}
+                    type="button"
+                    onClick={() => {
+                      updateAbiSettings({ max_active: n });
+                      if (activeHabitsIds.length > n) {
+                        setActiveHabitsIds(activeHabitsIds.slice(0, n));
+                      }
+                      setAbiLimitMsg('');
+                    }}
+                    style={{
+                      minWidth: '28px',
+                      minHeight: '28px',
+                      borderRadius: '6px',
+                      border: (abiSettings?.max_active || 3) === n ? '1px solid var(--gold-mid)' : '1px solid var(--black-border)',
+                      background: (abiSettings?.max_active || 3) === n ? 'var(--gold-gradient)' : 'transparent',
+                      color: (abiSettings?.max_active || 3) === n ? '#0B0B0D' : 'var(--white-dim)',
+                      fontSize: '0.65rem',
+                      fontWeight: 800,
+                      cursor: 'pointer'
+                    }}
+                  >
+                    {n}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {abiLimitMsg && (
+              <div role="alert" style={{ marginBottom: '12px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(251,191,36,0.1)', border: '1px solid rgba(251,191,36,0.4)', color: '#FDE68A', fontSize: '0.72rem', fontWeight: 700 }}>
+                {abiLimitMsg}
+              </div>
+            )}
+
+            <p style={{ fontSize: '0.7rem', color: 'var(--white-dim)', marginBottom: '14px', lineHeight: 1.4 }}>
+              {lang.startsWith('en')
+                ? 'Active habits appear in Today (List A). Unchecked habits stay safely in Out of Focus (List B) until you release an active slot.'
+                : 'Los marcados forman tu Lista A (Hoy). Los demás quedan guardados en Lista B (Fuera de foco) sin aparecer en Hoy hasta que sueltes uno.'}
+            </p>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+              {categories.map(cat => {
+                const catHabits = cat.id === 'custom' 
+                  ? customHabits 
+                  : habitCatalog.filter(h => h.cat === cat.id);
+                const isCatExpanded = expandedArsenalCat === cat.id;
+
+                if (cat.id === 'custom' && catHabits.length === 0) return null;
+
+                return (
+                  <div key={cat.id} style={{ border: '1px solid var(--black-border)', borderRadius: 'var(--radius-md)', background: theme === 'light' ? 'rgba(164, 120, 42, 0.03)' : 'rgba(0,0,0,0.15)', overflow: 'hidden' }}>
+                    <button
+                      onClick={() => setExpandedArsenalCat(isCatExpanded ? null : cat.id)}
+                      style={{
+                        width: '100%',
+                        background: 'none',
+                        border: 'none',
+                        padding: '12px 14px',
+                        display: 'flex',
+                        justifyContent: 'space-between',
+                        alignItems: 'center',
+                        cursor: 'pointer',
+                        color: 'var(--white-soft)'
+                      }}
+                    >
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.8rem', fontWeight: 700 }}>
+                        <span style={{ display: 'inline-flex', alignItems: 'center' }}>{cat.icon}</span>
+                        <span>{cat.label}</span>
+                      </div>
+                      {isCatExpanded ? <ChevronUp size={14} color="var(--white-dim)" /> : <ChevronDown size={14} color="var(--white-dim)" />}
+                    </button>
+
+                    {isCatExpanded && (
+                      <div style={{ padding: '4px 14px 14px', display: 'flex', flexDirection: 'column', gap: '6px', borderTop: '1px solid var(--black-border)' }}>
+                        {catHabits.map(h => {
+                          const isActive = activeHabitsIds.includes(h.id);
+                          const isLocked = coreLockedIds.includes(h.id);
+
+                          return (
+                            <div 
+                              key={h.id} 
+                              onClick={() => !isLocked && toggleActiveHabit(h.id)}
+                              style={{ 
+                                display: 'flex', 
+                                alignItems: 'center', 
+                                justifySelf: 'stretch',
+                                justifyContent: 'space-between', 
+                                padding: '8px 10px', 
+                                background: isActive ? 'rgba(212,168,83,0.02)' : 'transparent',
+                                border: '1px solid rgba(255,255,255,0.02)',
+                                borderRadius: 'var(--radius-sm)',
+                                cursor: isLocked ? 'default' : 'pointer',
+                                opacity: isLocked ? 0.8 : 1
+                              }}
+                            >
+                              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                                <span style={{ fontSize: '1rem' }}>{h.icon}</span>
+                                <span style={{ fontSize: '0.78rem', color: isActive ? 'var(--gold-light)' : 'var(--white-soft)', fontWeight: isActive ? 700 : 500 }}>{h.name}</span>
+                              </div>
+                              
+                              {isLocked ? (
+                                <span style={{ fontSize: '0.52rem', color: '#10B981', background: 'rgba(16,185,129,0.1)', padding: '2px 6px', borderRadius: '4px', fontWeight: 900 }}>{txt.locked_badge || 'OBLIGATORIO'}</span>
+                              ) : (
+                                <div style={{
+                                  width: '18px',
+                                  height: '18px',
+                                  borderRadius: '4px',
+                                  border: `1px solid ${isActive ? 'var(--gold-mid)' : 'var(--white-dim)'}`,
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  background: isActive ? 'var(--gold-mid)' : 'transparent'
+                                }}>
+                                  {isActive && <CheckCircle2 size={12} color="#000" fill="transparent" />}
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* 6. FORJAR NUEVA DISCIPLINA */}
       {addCustomHabit && (
         <div className="card" style={{
           padding: '16px 20px',
-          marginBottom: '24px',
+          marginBottom: '18px',
           border: '1px dashed rgba(212, 168, 83, 0.3)',
           background: 'rgba(212, 168, 83, 0.02)',
           borderRadius: 'var(--radius-lg)',
           boxSizing: 'border-box'
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '12px' }}>
-            <span style={{ fontSize: '1.2rem' }}>⚔️</span>
+            <Swords size={16} color="var(--gold-mid)" />
             <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.65rem', letterSpacing: '0.1em' }}>{txt.forge_new || 'FORJAR NUEVA DISCIPLINA'}</span>
           </div>
           <div style={{ display: 'flex', gap: '8px' }}>
@@ -1374,6 +1250,212 @@ export default function TrackerTab() {
           </div>
         </div>
       )}
+
+      {/* 7. METAS SPEC ACTIVAS — TARJETA RÁPIDA HOY */}
+      <SpecGoalsTodayQuickCard
+        onGoToFullSpec={() => {
+          window.sessionStorage.setItem('rtg_open_spec_tab', '1');
+          setActiveTab('breathing');
+        }}
+      />
+
+      {/* 8. TARJETA DE PROPÓSITO SOBERANO (IKIGAI) */}
+      <div 
+        id="tracker-ikigai" 
+        className="animate-scaleIn" 
+        onClick={() => {
+          if (!ikigaiMap?.proposito) {
+            setActiveTab('breathing');
+          }
+        }}
+        style={{
+          background: 'rgba(212,168,83,0.02)',
+          border: '1px dashed rgba(212,168,83,0.22)',
+          borderRadius: 'var(--radius-lg)',
+          padding: '12px 16px',
+          marginBottom: '18px',
+          textAlign: 'center',
+          boxShadow: '0 0 15px rgba(212,168,83,0.02)',
+          cursor: !ikigaiMap?.proposito ? 'pointer' : 'default',
+          transition: 'all 0.2s'
+        }}
+      >
+        <span style={{ fontSize: '0.58rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.12em', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '6px', textTransform: 'uppercase' }}>
+          <Compass size={13} color="var(--gold-mid)" />
+          <span>{lang.startsWith('en') ? 'MY SOVEREIGN PURPOSE (IKIGAI)' : 'MI PROPÓSITO SOBERANO (IKIGAI)'}</span>
+        </span>
+        <p style={{ 
+          fontFamily: "var(--font-ui)",
+          fontSize: '0.92rem', 
+          fontWeight: 800, 
+          margin: 0, 
+          lineHeight: 1.4,
+          background: 'linear-gradient(185deg, #FFE8A3 0%, #D4A853 45%, #9A7426 80%, #F5E5C0 100%)',
+          WebkitBackgroundClip: 'text',
+          WebkitTextFillColor: 'transparent',
+          filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))'
+        }}>
+          {(() => {
+            const cleanProp = (ikigaiMap?.proposito || '').replace(/^\+\s*|\s*\+$/g, '').trim();
+            return cleanProp && cleanProp !== '+'
+              ? `"${cleanProp}"`
+              : (lang.startsWith('en') ? 'Tap here to define your Sovereign Purpose in Alchemy > Purpose' : 'Toca aquí para definir tu Propósito Soberano en Alquimia > Propósito');
+          })()}
+        </p>
+      </div>
+
+      {/* 9. BANCO DE VOLUNTAD (CONSOLA DE CAPITAL COGNITIVO) */}
+      {!abiSettings?.low_streak_mode && (() => {
+        const totalActiveCount = visibleTodayHabits.length;
+        const completedActiveCount = visibleTodayHabits.filter(h => {
+          const st = todayCheckinMap[h.id] || (habitsStatus[h.id] ? 'done' : null);
+          return st === 'done' || st === 'minimum';
+        }).length;
+        const accumulatedCapital = completedActiveCount * 100;
+        const maxPotentialCapital = totalActiveCount * 100;
+        const wpcPercentage = Math.round((accumulatedCapital / (maxPotentialCapital || 1)) * 100);
+
+        let wpcStatus = txt.wpc_status_bankruptcy || "Bancarrota Temporal (¡Despierta Soberano!)";
+        let statusColor = "var(--red-alert)";
+        if (wpcPercentage >= 100) {
+          wpcStatus = txt.wpc_status_goat || "✦ IMPERIO CONQUISTADO (ESTATUS GOAT) ✦";
+          statusColor = "var(--gold-mid)";
+        } else if (wpcPercentage >= 80) {
+          wpcStatus = txt.wpc_status_elite || "Flujo de Alto Rendimiento (Élite)";
+          statusColor = "#10B981";
+        } else if (wpcPercentage >= 40) {
+          wpcStatus = txt.wpc_status_sovereignty || "Soberanía en Flujo (Flujo Activo)";
+          statusColor = "var(--violet-elite)";
+        } else if (wpcPercentage > 0) {
+          wpcStatus = txt.wpc_status_growing || "Capital Creciente (Foco Fuerte)";
+          statusColor = "var(--white-soft)";
+        }
+
+        return (
+          <div 
+            id="tracker-deepwork"
+            className="card-gold card-glow animate-fadeUp" 
+            style={{ 
+              padding: '18px 20px', 
+              marginBottom: '18px', 
+              background: 'linear-gradient(135deg, rgba(212,168,83,0.07) 0%, rgba(167,139,250,0.03) 100%)',
+              border: '1px solid rgba(212,168,83,0.25)',
+              borderRadius: 'var(--radius-lg)',
+              position: 'relative',
+              overflow: 'hidden',
+              boxShadow: '0 0 25px rgba(212,168,83,0.05), 0 4px 20px rgba(0,0,0,0.4)'
+            }}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Landmark size={16} color="var(--gold-mid)" />
+                <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.62rem', letterSpacing: '0.12em' }}>
+                  {txt.will_bank || 'BANCO DE VOLUNTAD'}
+                </span>
+              </div>
+              <span 
+                style={{ 
+                  fontFamily: 'var(--font-mono)', 
+                  fontSize: '0.8rem', 
+                  fontWeight: 900, 
+                  color: 'var(--gold-light)', 
+                  background: 'rgba(212,168,83,0.1)', 
+                  padding: '2px 8px', 
+                  borderRadius: 'var(--radius-xs)' 
+                }}
+              >
+                {accumulatedCapital} / {maxPotentialCapital} WPC
+              </span>
+            </div>
+
+            <div 
+              style={{ 
+                height: '8px', 
+                background: 'var(--black-void)', 
+                borderRadius: '999px', 
+                overflow: 'hidden', 
+                marginBottom: '10px',
+                border: '1px solid rgba(255,255,255,0.05)'
+              }}
+            >
+              <div 
+                style={{ 
+                  width: `${wpcPercentage}%`, 
+                  height: '100%', 
+                  background: 'var(--gold-gradient)',
+                  borderRadius: '999px',
+                  transition: 'width 0.8s cubic-bezier(0.16, 1, 0.3, 1)',
+                  boxShadow: '0 0 10px rgba(212,168,83,0.4)'
+                }}
+              />
+            </div>
+
+            <div style={{ display: 'flex', justifySelf: 'stretch', justifyContent: 'space-between', alignItems: 'center' }}>
+              <span style={{ fontSize: '0.65rem', color: 'var(--white-dim)', textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                {txt.focus_capital || 'Foco de Capital:'}
+              </span>
+              <span 
+                style={{ 
+                  fontSize: '0.72rem', 
+                  fontWeight: 900, 
+                  color: statusColor, 
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.05em',
+                  textShadow: '0 0 8px rgba(255,255,255,0.05)'
+                }}
+              >
+                {wpcStatus}
+              </span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* 10. ANÁLISIS DEL SISTEMA */}
+      {!abiSettings?.low_streak_mode && (
+      <div className="card" style={{ padding: '18px 20px', marginBottom: '18px' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
+          <Brain size={15} color="var(--gold-mid)" />
+          <span className="label" style={{ color: 'var(--gold-mid)' }}>{txt.system_analysis || 'ANÁLISIS DEL SISTEMA'}</span>
+        </div>
+        <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }}>
+          {intervals.map(int => (
+            <button key={int.days} className={`btn-tab ${commitmentInterval === int.days ? 'active' : ''}`}
+              onClick={() => setCommitmentInterval(int.days)}>
+              {int.label}<br /><span style={{ fontSize: '0.6rem' }}>{int.sub}</span>
+            </button>
+          ))}
+        </div>
+        <p style={{ fontSize: '0.82rem', color: 'var(--white-dim)', lineHeight: 1.6 }}>
+          <span style={{ color: 'var(--gold-mid)', fontWeight: 600 }}>{txt.excelence || 'Excelencia (>80%):'}</span> {excellentDays} {lang.startsWith('en') ? 'days' : 'días'}
+        </p>
+        {isReadyForNextPhase && currentPhase < 3 && (
+          <div style={{ marginTop: '10px', background: 'rgba(110,231,183,0.08)', borderLeft: '3px solid #6EE7B7', padding: '10px', borderRadius: '6px' }}>
+            <span style={{ color: '#6EE7B7', fontSize: '0.82rem', fontWeight: 700 }}>{txt.phase_mastered || '✦ ¡FASE DOMINADA! Listo para avanzar.'}</span>
+          </div>
+        )}
+        {currentPhase === 3 && isReadyForNextPhase && (
+          <div style={{ marginTop: '10px', background: 'rgba(212,168,83,0.08)', borderLeft: '3px solid var(--gold-mid)', padding: '10px', borderRadius: '6px' }}>
+            <span style={{ color: 'var(--gold-light)', fontSize: '0.82rem', fontWeight: 700 }}>{txt.goat_status || 'ESTATUS GOAT CONFIRMADO'}</span>
+          </div>
+        )}
+        {!isReadyForNextPhase && (
+          <div style={{ marginTop: '10px', background: 'rgba(212,168,83,0.06)', borderLeft: '3px solid var(--gold-mid)', padding: '10px', borderRadius: '6px' }}>
+            <span style={{ color: 'var(--white-soft)', fontSize: '0.8rem' }}>
+              {lang.startsWith('en') ? 'One step a day, rest when needed, repeat.' : 'Un paso al día, descansa cuando toque y repite con constancia.'}
+            </span>
+          </div>
+        )}
+      </div>
+      )}
+
+      {/* 11. CITA ESTOICA COMPACTA */}
+      <div className="card-gold card-glow" style={{ padding: '16px 20px', marginBottom: '20px', position: 'relative', overflow: 'hidden' }}>
+        <p style={{ fontFamily: 'var(--font-ui)', fontSize: '0.92rem', fontStyle: 'italic', fontWeight: 300, color: 'var(--white-soft)', lineHeight: 1.5, margin: '0 0 8px 0' }}>
+          "{q.text}"
+        </p>
+        <span className="label" style={{ color: 'var(--gold-mid)', fontSize: '0.58rem' }}>— {q.author}</span>
+      </div>
 
       {/* MODAL REFLEXIÓN DIARIA DE HÁBITO */}
       {editingNoteHabit && (

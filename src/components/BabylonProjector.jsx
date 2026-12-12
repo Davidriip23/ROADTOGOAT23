@@ -4,6 +4,8 @@ import { useRTGStore } from '../store/useRTGStore.js';
 
 export default function BabylonProjector() {
   const theme = useRTGStore(state => state.theme);
+  const lang = useRTGStore(state => state.lang || 'es');
+  const globalCurrency = useRTGStore(state => state.currency || 'COP');
   const chartCanvasRef = useRef(null);
   
   // Estados de entrada
@@ -14,8 +16,8 @@ export default function BabylonProjector() {
   });
   const [currency, setCurrency] = useState(() => {
     try {
-      return localStorage.getItem('rtg_bab_currency') || 'COP';
-    } catch { return 'COP'; }
+      return localStorage.getItem('rtg_bab_currency') || globalCurrency || 'COP';
+    } catch { return globalCurrency || 'COP'; }
   });
   const [annualReturn, setAnnualReturn] = useState(() => {
     try {
@@ -246,8 +248,10 @@ export default function BabylonProjector() {
       
       {/* Título */}
       <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '18px' }}>
-        <Landmark size={16} color="var(--gold-mid)" />
-        <span className="label" style={{ color: 'var(--gold-mid)', letterSpacing: '0.12em', fontSize: '0.65rem' }}>BABYLON PROJECTOR — MULTIPLICADOR IMPERIAL</span>
+        <Landmark size={16} color="var(--gold-mid)" strokeWidth={1.75} />
+        <span className="label" style={{ color: 'var(--gold-mid)', letterSpacing: '0.12em', fontSize: '0.65rem' }}>
+          {lang?.startsWith('en') ? 'BABYLON PROJECTOR — IMPERIAL MULTIPLIER' : 'PROYECTOR BABILONIA — MULTIPLICADOR IMPERIAL'}
+        </span>
       </div>
 
       {/* Controles de Entrada */}

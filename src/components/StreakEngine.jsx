@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Sparkles, Calendar, Award, RotateCcw, ShieldAlert, Check } from 'lucide-react';
+import { Sparkles, Calendar, Award, RotateCcw, ShieldAlert, Check, Shield, Swords, Crown, Flame } from 'lucide-react';
 import { readHistory, getTodayKey, calcStreak, getScopedKey } from '../hooks/useLocalStorage.js';
 
 export default function StreakEngine({ progress }) {
@@ -254,7 +254,7 @@ export default function StreakEngine({ progress }) {
     const today = new Date();
     
     // Ajustar primer día al formato lunes (0: Lunes, 6: Domingo)
-    let startOffset = firstDay === 0 ? 6 : firstDay - 1;
+    const startOffset = (firstDay + 6) % 7;
     
     // Celdas vacías del mes anterior
     for (let i = 0; i < startOffset; i++) {
@@ -323,10 +323,10 @@ export default function StreakEngine({ progress }) {
   };
 
   const hitos = [
-    { target: 7, name: "INICIADO", icon: "🛡️" },
-    { target: 21, name: "VETERANO", icon: "⚔️" },
-    { target: 40, name: "GUERRERO", icon: "🐉" },
-    { target: 90, name: "SUPER GOAT", icon: "🔥" },
+    { target: 7, name: "INICIADO", icon: <Shield size={18} strokeWidth={1.75} /> },
+    { target: 21, name: "VETERANO", icon: <Swords size={18} strokeWidth={1.75} /> },
+    { target: 40, name: "GUERRERO", icon: <Crown size={18} strokeWidth={1.75} /> },
+    { target: 90, name: "SUPER GOAT", icon: <Flame size={18} strokeWidth={1.75} /> },
   ];
 
   return (
@@ -392,7 +392,7 @@ export default function StreakEngine({ progress }) {
                   <Check size={8} style={{ margin: 'auto' }} />
                 </div>
               )}
-              <div style={{ fontSize: '1.4rem', marginBottom: '4px' }}>{h.icon}</div>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px', color: isUnlocked ? 'var(--gold-mid)' : 'var(--white-dim)' }}>{h.icon}</div>
               <div style={{ fontSize: '0.52rem', fontWeight: 700, color: isUnlocked ? 'var(--gold-mid)' : 'var(--white-dim)', textTransform: 'uppercase' }}>{h.name}</div>
               <div style={{ fontSize: '0.62rem', fontFamily: 'var(--font-mono)', color: 'var(--white-soft)', fontWeight: 700, marginTop: '2px' }}>{h.target}D</div>
             </button>
@@ -417,7 +417,7 @@ export default function StreakEngine({ progress }) {
 
           {/* Días de la semana */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(7, 1fr)', gap: '4px', textAlign: 'center', marginBottom: '6px' }}>
-            {['L', 'M', 'M', 'J', 'V', 'S', 'D'].map((d, i) => (
+            {['L', 'M', 'X', 'J', 'V', 'S', 'D'].map((d, i) => (
               <span key={i} style={{ fontSize: '0.55rem', fontWeight: 700, color: 'var(--white-dim)' }}>{d}</span>
             ))}
           </div>

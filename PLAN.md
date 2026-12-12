@@ -1,66 +1,47 @@
-# PLAN DE IMPLEMENTACIÓN: Suite Cuádruple RTG (Protocolo ABI + Metas SPEC + Sueño Bifásico + Apolíneo & Dionisíaco)
+# `PLAN.md` — Road to GOAT: Arquitectura `Alquimia` & Plan Maestro P0–P2
 
-## 1. Diagnóstico y Arquitectura de Producto
-Integración nativa en **Road To GOAT (RTG)** (`React 18 + Vite + Zustand + localStorage/Firebase`, cero dependencias nuevas) de los 4 protocolos:
-
-1. **Protocolo ABI: Reglas de Diseño del Tracker de Hábitos** (`src/utils/abiTrackerEngine.js`, `src/store/useRTGStore.js`, `src/tabs/TrackerTab.jsx`):
-   - **Regla de foco 5/25 adaptada:** Tope configurable `max_active` (defecto `3`, rango `1–5`). Los hábitos no activos viven en **Lista B (Fuera de foco)** o pausados/archivados. Al intentar activar uno superando `max_active`, se bloquea con el mensaje exacto: *"Para empezar este, suelta uno. Llegarás más lejos con pocos."*
-   - **Ciclo diario y Versión Mínima (2 min):** Cada hábito expone su `minimum_version` editable/predeterminada. Estados de check-in: `done`, `minimum`, `rest`, `skipped`. Hasta `rest_days_per_week` (defecto `1`, rango `0–2`) no rompen la racha ni penalizan el cierre.
-   - **Revisión del Elefante Blanco:** Pregunta central *"Si hoy no tuviera este hábito, ¿lo elegiría?"*. Disparadores automáticos (`< 30%` durante 3 semanas seguidas, `5 skipped` seguidos, o calificación `"me pesa"`). Decisiones sin culpa: `keep`, `reduce`, `pause`, `archive`.
-   - **Modo Mala Racha ("Vístete para la fiesta"):** Activación manual o sugerida tras `3` días sin check-in. Reduce Hoy a **1 hábito ancla** en su versión mínima, oculta rachas/estadísticas de presión, cuida el acabado y sugiere volver al plan normal tras `7` días con check-in.
-
-2. **Metas SPEC (Select · Project · Expect · Collect — Helene Hadsell)** (`src/utils/specGoalsEngine.js`, `src/components/SpecGoalsModule.jsx`, `src/components/PropositoView.jsx`, `src/tabs/TrackerTab.jsx`):
-   - **Select:** Creación con título, resultado medible (validación anti-vaguedad `< 3 palabras` con aviso y ejemplos), fecha límite opcional, afirmación opcional y `metaSemanalCollect >= 1`. Copy honesto explícito: visualizar es herramienta de enfoque; el progreso real lo mide Collect. Genera automáticamente los hábitos vinculados `project` (diario) y `collect` (semanal).
-   - **Hoy (≤ 3 toques):** Tarjeta rápida en `TrackerTab.jsx` y vista detallada en `PropositoView.jsx`:
-     1. **Project:** 1 toque para cumplido o temporizador 2–5 min + nota opcional.
-     2. **Expect:** Selector `1–5` de certeza (1 por día, actualizable, informativo sin juicio ni mensajes negativos) + afirmación visible.
-     3. **Collect:** Botón `+1 acción` (+ nota opcional) y barra semanal (`X de Y esta semana`, semana inicia lunes).
-   - **Resumen, Métricas y Cierre:** `% Project` últimos 30 días, gráfico SVG de barras de `Collect` vs meta semanal, línea SVG de tendencia de `Expect`, racha de días `Project` y semanas `Collect`, y modal de cierre (`lograda` / `no_lograda` / `archivada` con archivado en cascada de sus hábitos y resumen de datos propios).
-
-3. **Protocolo: Sueño Bifásico (Segmentado)** (`src/utils/biphasicSleepEngine.js`, `src/components/BiphasicSleepPanel.jsx`, `src/components/SubconscienteView.jsx`):
-   - **Regla de oro:** Total dormido `≥ 7 h`. Duración 5–6 semanas.
-   - **4 Fases secuenciales (sin mezclar Fase 1 y 2):** Fase 0 Línea Base (días 1–3) → Fase 1 Adaptación (`22:00–02:00` sueño 4h, `02:00–03:00` hora despierta, `03:00–06:00` sueño 3h; extensión opcional a `06:30`) → Fase 2 Adelanto gradual (`15 min` cada 2–3 días de `22:00` a `21:00` solo si `promedio sueño ≥ 7h` y `energía ≥ 3/5`) → Fase 3 Mantenimiento (`21:00–01:00` / `01:00–02:00` / `02:00–05:00`).
-   - **Hora despierta + 12 Hábitos diarios + Recordatorios dinámicos por fase + Revisión dominical + Reglas de pausa inmediata** (`promedio < 6.5h` 3 días seguidos, `energía ≤ 2` 3 días seguidos, `3 semanas sin mejora`, somnolencia al conducir o rumiación) + Export/Import del esquema JSON oficial.
-
-4. **Lo Apolíneo y lo Dionisíaco en tu Vida Diaria (Nietzsche práctico)** (`src/utils/apolloDionysusEngine.js`, `src/tabs/CodexTab.jsx`, `src/components/MentalidadView.jsx`, `src/components/NightCheckin.jsx`):
-   - **Matiz filosófico honesto:** Interpretación práctica de *El nacimiento de la tragedia* (1872), tensión creativa entre forma/límites (Apolo) y vitalidad/emoción sin filtro (Dioniso), con advertencia honesta contra excesos destructivos o rigidez fría.
-   - **Ritual de Decisión Dual (en `CodexTab.jsx`):** Dioniso detecta (*¿qué siente el cuerpo: miedo, entusiasmo, rechazo?*) y Apolo decide (*evidencia, opciones y consecuencias*), con botón de pausa de 24h si hay enojo o impulso de acción si hay sobreanálisis.
-   - **Brújula "¿Cuál me domina hoy?" + Registro Diario Dual (en `MentalidadView.jsx` y `NightCheckin.jsx`):** Anotar al cierre del día **1 momento Apolíneo** y **1 momento Dionisíaco**, detectando automáticamente si una columna lleva `≥ 3` días vacía.
+**Fecha:** 2026-12-12  
+**Repositorio Activo:** `/Users/davidrip/Documents/ME/RTG` (`https://github.com/Davidriip23/Road-To-Goat-23.git`)  
+**Producción Oficial (100% Vercel):** `https://roadtogoat23.vercel.app/`
 
 ---
 
-## 2. Contrato Técnico Estricto
+## 1. Contrato Técnico Innegociable
 
-### Claves `localStorage` (prefijo `rtg_*` compatible con backup/sync en `firebase.js`)
-- `rtg_abi_settings`: `{ max_active: 3, rest_days_per_week: 1, low_compliance_pct: 30, suggest_drop_weeks: 3, low_streak_days_trigger: 3, low_streak_mode: false, anchor_habit_id: null, low_streak_started_at: null }`
-- `rtg_abi_habit_meta`: `{ [habitId]: { status: 'active'|'backlog'|'paused'|'archived', minimum_version: string, priority_rank: number, feels_heavy?: boolean } }`
-- `rtg_abi_checkins`: `{ [dateStr]: { [habitId]: 'done'|'minimum'|'rest'|'skipped' } }`
-- `rtg_abi_reviews`: `Array<{ id, habit_id, period: 'weekly'|'monthly', date, decision: 'keep'|'reduce'|'pause'|'archive' }>`
-- `rtg_spec_goals`: `Array<Goal>`
-- `rtg_spec_habits`: `Array<SpecHabit>`
-- `rtg_spec_logs`: `Array<SpecLog>`
-- `rtg_spec_checkins`: `Array<SpecCheckin>`
-- `rtg_biphasic_state`: `{ active: boolean, phaseId: 'baseline'|'fase1'|'fase2'|'fase3', phase2Step: 0..4, startDate: string, pausedReason: string|null, logs: Record<dateStr, BiphasicDayLog> }`
-- `rtg_apollo_dionysus_logs`: `Array<{ date, apollonian: string, dionysian: string, dominantCheck?: string }>`
-- `rtg_apollo_dionysus_decisions`: `Array<{ id, date, title, dionysianFeeling, apollonianEvidence, synthesis, wait24hUntil?: string }>`
+1. **Arquitectura de Datos `Alquimia` (`src/data/alchemyProtocols.ts`):**
+   - Eje único: *Ingeniería del Estado Interno* con 4 subpestañas limpias en `AlquimiaTab`: **`Vagal`**, **`Qi → Shen`**, **`Kuji-in`** y **`Propósito`** (conservando acceso limpio a herramientas secundarias sin romper modales existentes como `PoloATierraModal`).
+   - Puerta única `Manifiesto de Salud` persistida en `localStorage` (`<- Volver` + tecla `Escape`).
+   - **`NeidanSession` (`Qi → Shen`):** Analogía de la Vela + 4 Pilares (colapsable), Checklist postural interactivo de 4 puntos con SVG lineal *Carbon & Gold* (`#D4AF37` / `#F5D061` sobre `#0B0B0D`), Temporizador guiado de 3 fases donde la **Fase 3 (Anclaje en Dan Tian Inferior, 90s)** se activa obligatoriamente al finalizar o cancelar una sesión iniciada, Acordeón de soporte nutricional pragmático + aviso de seguridad.
+   - **`KujiInAnchor` (`Kuji-in`):** Botón destacado **"Ritual Pre-Foco 60s (3 Sellos: Rin → Pyō → Retsu)"**, cuadrícula de los 9 sellos con ilustraciones SVG lineales doradas (cero fotos/marcas externas, cero términos erróneos), y botón directo **"Anclaje 60s (Kuji-in)"** en `Misiones > Fricción & Deep Work`.
 
----
+2. **Correcciones Críticas P0:**
+   - **Calendario Lunes-Primero:** `startOffset = (new Date(year, month, 1).getDay() + 6) % 7` → en Diciembre 2026 el día `1` cae en `M` (martes), `10` en `J` (jueves) y `12` en `S` (sábado).
+   - **Streak Engine Soberano Reactivo:** Alimentado en vivo desde `useRTGStore` (`habitsStatus`, `progress`, `streak`) + `readHistory()`, con valor y etiqueta centrados dentro del anillo SVG y KPIs reales (`RACHA MÁXIMA`, `DÍAS TOTALES`, `VICTORIA`).
+   - **Capas y Partículas (`z-index`):** `<canvas>` de partículas en `z-index: 0; pointer-events: none`; cabecera y `<main>` en `position: relative; z-index: 10`.
+   - **Splash & `EL DESTINO DEL IMPERIO`:** Splash con fondo sólido opaco `#0B0B0D` (`z-index` superior) y espaciado vertical sin solapar `"CALIBRANDO RITUAL..."`; modal `EL DESTINO DEL IMPERIO` con `padding-bottom` y scroll interno holgado sin recortar el 4.º párrafo.
 
-## 3. Checklist Atómico de Ejecución
-
-- [x] **Paso 1:** Crear `PLAN.md` con contrato técnico y criterios de aceptación.
-- [x] **Paso 2:** Implementar motores puros (`abiTrackerEngine.js`, `specGoalsEngine.js`, `biphasicSleepEngine.js`, `apolloDionysusEngine.js`) y suite de pruebas unitarias `scripts/test_protocols_suite.js`.
-- [x] **Paso 3:** Extender `src/store/useRTGStore.js` con acciones y sincronización de los 4 módulos + sanitización de `Ikigai` (`" + "`).
-- [x] **Paso 4:** Actualizar `src/tabs/TrackerTab.jsx` con Protocolo ABI (tope 5/25, Lista B Fuera de foco, check-in `done/minimum/rest/skipped`, Revisión del Elefante Blanco, Modo Mala Racha) + Tarjeta rápida Hoy de Metas SPEC (≤ 3 toques).
-- [x] **Paso 5:** Crear `src/components/SpecGoalsModule.jsx` e integrarlo en `src/components/PropositoView.jsx`.
-- [x] **Paso 6:** Crear `src/components/BiphasicSleepPanel.jsx` e integrarlo en `src/components/SubconscienteView.jsx`.
-- [x] **Paso 7:** Integrar **Lo Apolíneo y lo Dionisíaco** en `src/tabs/CodexTab.jsx`, `src/components/MentalidadView.jsx` y `src/components/NightCheckin.jsx`.
-- [x] **Paso 8:** Aplicar lote completo de fixes P0, P1 y P2 de `auditoria_roadtogoat23.md` (Manifiesto de Salud con Volver/Escape, `LexicoModal` clic directo, Ikigai sin `" + "`, Ritual Matutino solo 05:00–11:59, Onboarding relámpago de 3 pasos, contraste WCAG `#0B0B0D` en oro, holgura inferior 168px + FAB lateralizado, transiciones 140ms, cero truncados, formato `COP`/`es-CO` y unificación en `Mes`/`Ajustes`).
-- [ ] **Paso 9:** Desplegar en producción en **Vercel** (`roadtogoat23.vercel.app`) tras conectar sesión en Vercel Plugin.
+3. **UX, Navegación, Teclado y Localización (P1/P2):**
+   - **Tracker *Above the Fold*:** Resumen compacto (`MODO MONJE` + barra diaria) seguido inmediatamente por `BITÁCORA OPERATIVA` (hábitos accionables sin scroll en móvil y escritorio); bloques secundarios compactados/colapsables debajo; descripción visible/tooltip en `Elefante Blanco`.
+   - **Barra Inferior (`#nav-bar`):** Etiquetas inactivas `10px–11px` en `#9CA3AF` (sin `opacity: 0.6`), etiqueta `Tracker` + `aria-label` en botón central, y máscara degradada fija inferior (`height: 100px; z-index: 90`) detrás de la barra (`z-index: 100`).
+   - **FAB (`createPortal`):** Montado en `document.body`, posicionado en margen derecho libre (`right: 24px; bottom: 24px` en `>=768px`), oculto en `Ajustes` y `Alquimia`, y con píldoras de texto descriptivas junto a cada acción radial.
+   - **Tecla `Escape` + Léxico + `Bóveda EV`:** Cierre con `Escape` en todos los modales/paneles/menús (`EL DESTINO DEL IMPERIO`, FAB radial, `EL GENIO`, `AppTour`, `LexicoModal`, `HealthManifest`); definición activa al pulsar `"Anclaje Vagal"` en Léxico; subpestaña `Parámetros` en `Bóveda EV` sin recorte horizontal.
+   - **Español, Fechas `DD/MM/AAAA`, Divisa `COP` e Iconografía SVG:** Traducción de encabezados en inglés (`Registro Semanal de Signos Vitales`, `Proyector Babilonia — Multiplicador Imperial`), fechas en `DD/MM/AAAA`, montos con `COP` en `Bóveda EV` e iconografía Lucide SVG uniforme en interfaz principal.
 
 ---
 
-## 4. Test de Aceptación Único y Ejecutable
+## 2. Test de Aceptación Ejecutable
+
 ```bash
-node scripts/test_protocols_suite.js && node scripts/test_financial_suite.js && npm run build
+npm run build && node scripts/verify_plan_acceptance.mjs
 ```
+
+---
+
+## 3. Estado Paso a Paso
+
+- [x] Paso 1: Auditar repositorio y preparar `PLAN.md`
+- [ ] Paso 2: Corregir bugs críticos P0 (`Calendario`, `Streak Engine`, `Partículas`, `Splash` & `Destino del Imperio`)
+- [ ] Paso 3: Construir módulo `Alquimia` unificado (`alchemyProtocols.ts`, `Vagal`, `Qi → Shen`, `Kuji-in`, `Propósito` + enlace en `Misiones`)
+- [ ] Paso 4: Optimizar UX (`Tracker` *above the fold*, `#nav-bar`, FAB Portal con etiquetas, `Escape` global, Léxico y `Bóveda EV`)
+- [ ] Paso 5: Unificar idioma español, fechas `DD/MM/AAAA`, divisa `COP` e iconografía Lucide SVG
+- [ ] Paso 6: Compilar, verificar visualmente en navegador y desplegar en Vercel (`https://roadtogoat23.vercel.app/`)

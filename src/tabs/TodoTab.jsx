@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { Plus, Trash2, CheckCircle2, Timer, Inbox, Zap, ArrowRight, ChevronDown, ChevronUp, Check, Sparkles } from 'lucide-react';
+import { Plus, Trash2, CheckCircle2, Timer, Inbox, Zap, ArrowRight, ChevronDown, ChevronUp, Check, Sparkles, Swords } from 'lucide-react';
 import { VOICE } from '../data/voice.js';
 import FriccionTab from './FriccionTab.jsx';
 import { t } from '../data/translations.js';
@@ -51,10 +51,19 @@ export default function TodoTab() {
 
   const [todoSub, setTodoSub] = useState('misiones');
 
+  useEffect(() => {
+    if (!showInfo) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowInfo(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showInfo]);
+
   const TODO_SUBTABS = [
-    { id: 'misiones', emoji: '⚔️', label: lang.startsWith('en') ? 'BATTLE ORDER' : 'ORDEN DE BATALLA', count: pending },
-    { id: 'inbox', emoji: '📥', label: lang.startsWith('en') ? 'GTD INBOX' : 'BANDEJA GTD', count: inboxTasks.length },
-    { id: 'friccion', emoji: '⏱️', label: lang.startsWith('en') ? 'FRICTION & DEEPWORK' : 'FRICCIÓN & DEEP WORK', count: null }
+    { id: 'misiones', Icon: Swords, label: lang.startsWith('en') ? 'BATTLE ORDER' : 'ORDEN DE BATALLA', count: pending },
+    { id: 'inbox', Icon: Inbox, label: lang.startsWith('en') ? 'GTD INBOX' : 'BANDEJA GTD', count: inboxTasks.length },
+    { id: 'friccion', Icon: Timer, label: lang.startsWith('en') ? 'FRICTION & DEEPWORK' : 'FRICCIÓN & DEEP WORK', count: null }
   ];
 
   const handleAddInbox = (e) => {
@@ -90,8 +99,9 @@ export default function TodoTab() {
 
   const fmtDate = (s) => {
     if (!s) return '';
-    const d = new Date(s + 'T12:00:00');
-    return d.toLocaleDateString(lang.startsWith('en') ? 'en-US' : 'es-CO', { day: 'numeric', month: 'short' });
+    const d = new Date(s.includes('T') ? s : s + 'T12:00:00');
+    if (Number.isNaN(d.getTime())) return s;
+    return d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' });
   };
 
   // Sort: Pending first, then rapida first, then by date (solo tareas normales)
@@ -111,10 +121,11 @@ export default function TodoTab() {
         <h3 
           className="display-lg" 
           onClick={() => setShowInfo(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer' }}
+          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           title={lang.startsWith('en') ? 'Click for info' : 'Clic para info'}
         >
-          {txt.title || 'Orden de Batalla'}
+          <Swords size={22} color="#F5D061" />
+          <span>{(txt.title || 'Orden de Batalla').replace(/\s*⚔️\s*/g, '')}</span>
         </h3>
         <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', margin: '0 0 10px 0', letterSpacing: '0.1em', textTransform: 'uppercase' }}>{txt.subtitle || 'DECLARA TU ACCIÓN TÁCTICA. SIN EXCUSAS.'}</p>
         {showInfo && createPortal(
@@ -134,7 +145,9 @@ export default function TodoTab() {
               textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
               display: 'flex', flexDirection: 'column', gap: '12px'
             }}>
-              <div style={{ fontSize: '3rem', marginBottom: '4px' }}>⚔️</div>
+              <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '4px' }}>
+                <Swords size={34} color="#F5D061" />
+              </div>
               <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.1rem', fontWeight: 800 }}>
                 {lang.startsWith('en') ? 'Order of Battle' : 'Orden de Batalla'}
               </h4>
@@ -144,8 +157,8 @@ export default function TodoTab() {
                   : 'Tu consola de misiones tácticas diarias.'}
               </p>
               <div style={{ textAlign: 'left', fontSize: '0.75rem', color: 'var(--white-soft)', lineHeight: 1.5, margin: '8px 0', display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <p style={{ margin: 0 }}>⚡ <strong>{lang.startsWith('en') ? 'Missions Declaration:' : 'Declaración de Misiones:'}</strong> {lang.startsWith('en') ? 'Declare concrete, tactical actions. Avoid vague intentions.' : 'Declara acciones concretas y tácticas. Evita intenciones vagas.'}</p>
-                <p style={{ margin: 0 }}>⚡ <strong>{lang.startsWith('en') ? 'Friction & Antifragility:' : 'Fricción y Antifragilidad:'}</strong> {lang.startsWith('en') ? 'Every task has a Notes/Friction field. Log real-time obstacles to feed the Antifragility Log in the Codex.' : 'Cada tarea tiene un campo de Fricción. Registra obstáculos para alimentar el Registro de Antifragilidad en el Códice.'}</p>
+                <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '6px' }}><Zap size={13} color="#D4AF37" style={{ flexShrink: 0, marginTop: '3px' }} /> <span><strong>{lang.startsWith('en') ? 'Missions Declaration:' : 'Declaración de Misiones:'}</strong> {lang.startsWith('en') ? 'Declare concrete, tactical actions. Avoid vague intentions.' : 'Declara acciones concretas y tácticas. Evita intenciones vagas.'}</span></p>
+                <p style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '6px' }}><Zap size={13} color="#D4AF37" style={{ flexShrink: 0, marginTop: '3px' }} /> <span><strong>{lang.startsWith('en') ? 'Friction & Antifragility:' : 'Fricción y Antifragilidad:'}</strong> {lang.startsWith('en') ? 'Every task has a Notes/Friction field. Log real-time obstacles to feed the Antifragility Log in the Codex.' : 'Cada tarea tiene un campo de Fricción. Registra obstáculos para alimentar el Registro de Antifragilidad en el Códice.'}</span></p>
               </div>
               <button 
                 onClick={() => setShowInfo(false)} 
@@ -182,30 +195,33 @@ export default function TodoTab() {
           WebkitOverflowScrolling: 'touch' 
         }}
       >
-        {TODO_SUBTABS.map(t => (
+        {TODO_SUBTABS.map(tItem => {
+          const SubIcon = tItem.Icon;
+          return (
           <button 
-            key={t.id} 
-            id={`todo-subtab-${t.id}`}
-            onClick={() => setTodoSub(t.id)} 
-            className={`btn-tab ${todoSub === t.id ? 'active' : ''}`}
+            key={tItem.id} 
+            id={`todo-subtab-${tItem.id}`}
+            onClick={() => setTodoSub(tItem.id)} 
+            className={`btn-tab ${todoSub === tItem.id ? 'active' : ''}`}
             style={{ flex: '0 0 auto', minWidth: '100px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
           >
-            <span>{t.emoji}</span>
-            <span>{t.label}</span>
-            {t.count > 0 && (
+            <SubIcon size={14} />
+            <span>{tItem.label}</span>
+            {tItem.count > 0 && (
               <span style={{
-                background: todoSub === t.id ? '#000' : 'rgba(212,168,83,0.3)',
-                color: todoSub === t.id ? 'var(--gold-light)' : '#fff',
+                background: todoSub === tItem.id ? '#000' : 'rgba(212,168,83,0.3)',
+                color: todoSub === tItem.id ? 'var(--gold-light)' : '#fff',
                 fontSize: '0.55rem',
                 padding: '1px 6px',
                 borderRadius: '10px',
                 fontWeight: 800
               }}>
-                {t.count}
+                {tItem.count}
               </span>
             )}
           </button>
-        ))}
+        );
+        })}
       </div>
 
       {/* ─── 1. SUBTAB: ORDEN DE BATALLA (MISIONES ACTIVAS) ─── */}
@@ -229,11 +245,28 @@ export default function TodoTab() {
             <label className="label" style={{ color: 'var(--white-dim)', fontSize: '0.6rem' }}>{txt.deadline || 'FECHA LÍMITE:'}</label>
             <input
               type="date"
+              lang="es-CO"
               value={newDate}
               onChange={e => setNewDate(e.target.value)}
               className="input-luxury"
               style={{ padding: '6px 12px', width: 'auto' }}
             />
+            <span
+              style={{
+                fontSize: '0.58rem',
+                fontWeight: 800,
+                fontFamily: 'var(--font-mono)',
+                color: '#F5D061',
+                background: 'rgba(212, 175, 55, 0.1)',
+                border: '1px solid rgba(212, 175, 55, 0.3)',
+                borderRadius: '6px',
+                padding: '3px 8px',
+                letterSpacing: '0.04em'
+              }}
+              title="Formato DD/MM/AAAA"
+            >
+              {newDate ? fmtDate(newDate) : 'DD/MM/AAAA'} · DD/MM/AAAA
+            </span>
           </div>
           <div style={{ display: 'flex', alignItems: 'center', gap: '14px', flexWrap: 'wrap' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '6px', cursor: 'pointer' }} onClick={() => setIsRapida(!isRapida)}>
@@ -243,8 +276,8 @@ export default function TodoTab() {
                 onChange={(e) => setIsRapida(e.target.checked)}
                 style={{ cursor: 'pointer', accentColor: '#D4A853' }}
               />
-              <span style={{ fontSize: '0.65rem', color: isRapida ? '#F5E6C8' : 'var(--white-dim)', fontWeight: isRapida ? 700 : 500 }}>
-                ⚡ Toma menos de 2 minutos
+              <span style={{ fontSize: '0.65rem', color: isRapida ? '#F5E6C8' : 'var(--white-dim)', fontWeight: isRapida ? 700 : 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <Zap size={12} color="#D4AF37" /> Toma menos de 2 minutos
               </span>
             </div>
 
@@ -255,8 +288,8 @@ export default function TodoTab() {
                 onChange={(e) => setIsFriction(e.target.checked)}
                 style={{ cursor: 'pointer', accentColor: 'var(--gold-mid)' }}
               />
-              <span style={{ fontSize: '0.65rem', color: isFriction ? 'var(--gold-light)' : 'var(--white-dim)', fontWeight: isFriction ? 700 : 500 }}>
-                {lang.startsWith('en') ? 'Friction Task ⚡' : 'Misión de Fricción ⚡'}
+              <span style={{ fontSize: '0.65rem', color: isFriction ? 'var(--gold-light)' : 'var(--white-dim)', fontWeight: isFriction ? 700 : 500, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
+                <Zap size={12} color="#D4AF37" /> {lang.startsWith('en') ? 'Friction Task' : 'Misión de Fricción'}
               </span>
             </div>
           </div>
@@ -389,7 +422,7 @@ export default function TodoTab() {
                           alignItems: 'center',
                           gap: '2px'
                         }}>
-                          ⚡ 2 MIN
+                          <Zap size={10} /> 2 MIN
                         </span>
                       )}
                       {quad && (
@@ -448,7 +481,7 @@ export default function TodoTab() {
                       boxShadow: '0 0 10px rgba(239,68,68,0.15)'
                     }}
                   >
-                    ⚡ {lang.startsWith('en') ? 'ACT' : 'ACTUAR'}
+                    <Zap size={11} /> {lang.startsWith('en') ? 'ACT' : 'ACTUAR'}
                   </button>
 
                   {!deepWorkRunning && (
@@ -646,9 +679,9 @@ export default function TodoTab() {
             type="submit"
             className="btn-gold"
             title={lang.startsWith('en') ? 'Quick capture' : 'Capturar al instante'}
-            style={{ padding: '0 14px', borderRadius: 'var(--radius-md)', fontSize: '0.68rem', fontWeight: 800, height: '36px', whiteSpace: 'nowrap' }}
+            style={{ padding: '0 14px', borderRadius: 'var(--radius-md)', fontSize: '0.68rem', fontWeight: 800, height: '36px', whiteSpace: 'nowrap', display: 'inline-flex', alignItems: 'center', gap: '4px' }}
           >
-            ⚡ {lang.startsWith('en') ? 'DUMP' : 'VOLCAR'}
+            <Zap size={13} /> {lang.startsWith('en') ? 'DUMP' : 'VOLCAR'}
           </button>
         </form>
 

@@ -7,10 +7,16 @@ import { useRTGStore } from '../store/useRTGStore.js';
 export default function LexicoModal({ isOpen, onClose }) {
   const lang = useRTGStore(state => state.lang);
   const theme = useRTGStore(state => state.theme);
-  const [activeTerm, setActiveTerm] = useState(null);
+  const [activeTerm, setActiveTerm] = useState('vagal');
   
   const isEs = !lang || lang.startsWith('es');
   const isLight = theme === 'light';
+
+  useEffect(() => {
+    if (isOpen) {
+      setActiveTerm('vagal');
+    }
+  }, [isOpen]);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -197,24 +203,38 @@ export default function LexicoModal({ isOpen, onClose }) {
               if (part.isTerm) {
                 const isActive = activeTerm === part.key;
                 return (
-                  <span
+                  <button
                     key={i}
-                    onClick={() => setActiveTerm(isActive ? null : part.key)}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setActiveTerm(part.key);
+                    }}
                     style={{
+                      display: 'inline',
+                      appearance: 'none',
+                      WebkitAppearance: 'none',
+                      border: 'none',
+                      fontFamily: 'inherit',
+                      fontSize: 'inherit',
+                      lineHeight: 'inherit',
+                      minHeight: 'unset',
                       color: 'var(--gold-light)',
                       fontWeight: 800,
                       textDecoration: 'underline',
                       textDecorationColor: 'var(--gold-mid)',
                       textUnderlineOffset: '3px',
                       cursor: 'pointer',
-                      background: isActive ? 'rgba(212,168,83,0.2)' : 'transparent',
-                      padding: '1px 3px',
+                      background: isActive ? 'rgba(212,168,83,0.22)' : 'transparent',
+                      padding: '1px 4px',
+                      margin: 0,
                       borderRadius: '4px',
                       transition: 'all 0.2s'
                     }}
                   >
                     {part.text}
-                  </span>
+                  </button>
                 );
               }
               return <span key={i}>{part.text}</span>;

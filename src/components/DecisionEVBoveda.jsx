@@ -111,8 +111,16 @@ const BENCHMARK_EXAMPLES = [
 
 export default function DecisionEVBoveda() {
   const theme = useRTGStore(state => state.theme);
-  const globalCurrency = useRTGStore(state => state.currency || 'USD');
+  const globalCurrency = useRTGStore(state => state.currency || 'COP');
   const isLight = theme === 'light';
+
+  const formatDateDDMMYYYY = (raw) => {
+    if (!raw || typeof raw !== 'string') return '';
+    const iso = raw.split('T')[0];
+    const parts = iso.split('-');
+    if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    return iso;
+  };
 
   // ── ESTADOS PERSISTENTES ──
   const [settings, setSettings] = useState(() => {
@@ -201,7 +209,9 @@ export default function DecisionEVBoveda() {
     if (val === null || val === undefined || isNaN(val)) return '—';
     const num = Math.round(val);
     const sign = num < 0 ? '-' : '';
-    return `${sign}$${Math.abs(num).toLocaleString('en-US')}`;
+    const locale = globalCurrency === 'COP' ? 'es-CO' : globalCurrency === 'EUR' ? 'es-ES' : 'en-US';
+    const symbol = globalCurrency === 'EUR' ? '€' : '$';
+    return `${sign}${symbol}${Math.abs(num).toLocaleString(locale)} ${globalCurrency}`;
   };
 
   // ── GUARDAR DECISIÓN EN DIARIO ──
@@ -349,11 +359,11 @@ export default function DecisionEVBoveda() {
       </div>
 
       {/* ── BARRA DE SUBTABS ── */}
-      <div style={{ display: 'flex', gap: '6px', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '10px', overflowX: 'auto' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: '6px', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '10px' }}>
         {[
           { id: 'calc', label: 'Calculadora 30s', count: null },
-          { id: 'journal', label: 'Diario de Decisiones', count: decisions.length },
-          { id: 'panel', label: 'Calibración & Panel', count: null },
+          { id: 'journal', label: 'Diario', count: decisions.length },
+          { id: 'panel', label: 'Calibración', count: null },
           { id: 'settings', label: 'Parámetros', count: null }
         ].map(tab => (
           <button
@@ -364,12 +374,13 @@ export default function DecisionEVBoveda() {
               color: subTab === tab.id ? '#0B0B0C' : 'var(--white-soft)',
               border: subTab === tab.id ? '1px solid var(--gold-light)' : '1px solid rgba(255,255,255,0.08)',
               borderRadius: '20px',
-              padding: '6px 14px',
+              padding: '7px 10px',
               fontSize: '0.68rem',
               fontWeight: subTab === tab.id ? 800 : 600,
               cursor: 'pointer',
               display: 'flex',
               alignItems: 'center',
+              justifyContent: 'center',
               gap: '6px',
               whiteSpace: 'nowrap',
               transition: 'all 0.2s'
@@ -430,11 +441,19 @@ export default function DecisionEVBoveda() {
               </div>
 
               <div>
-                <label style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--white-dim)', marginBottom: '6px', textTransform: 'uppercase' }}>
-                  Fecha de Revisión
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '6px' }}>
+                  <label style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, letterSpacing: '0.08em', color: 'var(--white-dim)', textTransform: 'uppercase' }}>
+                    Fecha de Revisión
+                  </label>
+                  {reviewDate && (
+                    <span style={{ fontSize: '0.58rem', fontFamily: 'var(--font-mono)', color: 'var(--gold-light)', background: 'rgba(212,168,83,0.12)', border: '1px solid rgba(212,168,83,0.28)', borderRadius: '6px', padding: '1px 6px' }}>
+                      {formatDateDDMMYYYY(reviewDate)}
+                    </span>
+                  )}
+                </div>
                 <input
                   type="date"
+                  lang="es-CO"
                   className="input-luxury"
                   value={reviewDate}
                   onChange={e => setReviewDate(e.target.value)}
@@ -471,7 +490,7 @@ export default function DecisionEVBoveda() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(100px, 1fr))', gap: '10px', marginBottom: '16px' }}>
               <div>
                 <label style={{ display: 'block', fontSize: '0.60rem', fontWeight: 700, color: '#34D399', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  Ganancia Neta ($)
+                  Ganancia Neta ({globalCurrency})
                 </label>
                 <input
                   type="number"
@@ -487,7 +506,7 @@ export default function DecisionEVBoveda() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.60rem', fontWeight: 700, color: '#FB7185', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  Pérdida si falla ($)
+                  Pérdida si falla ({globalCurrency})
                 </label>
                 <input
                   type="number"
@@ -503,7 +522,7 @@ export default function DecisionEVBoveda() {
 
               <div>
                 <label style={{ display: 'block', fontSize: '0.60rem', fontWeight: 700, color: 'var(--gold-mid)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  Costo de intentar ($)
+                  Costo de intentar ({globalCurrency})
                 </label>
                 <input
                   type="number"
@@ -744,11 +763,11 @@ export default function DecisionEVBoveda() {
                             {d.category}
                           </span>
                           <span style={{ fontSize: '0.58rem', color: 'var(--white-dim)' }}>
-                            {d.date}
+                            {formatDateDDMMYYYY(d.date)}
                           </span>
                           {d.reviewDate && (
                             <span style={{ fontSize: '0.58rem', color: 'var(--gold-mid)' }}>
-                              • Rev: {d.reviewDate}
+                              • Rev: {formatDateDDMMYYYY(d.reviewDate)}
                             </span>
                           )}
                         </div>
@@ -840,7 +859,7 @@ export default function DecisionEVBoveda() {
 
                             {resolveAction === 'Hice' && (
                               <div style={{ marginBottom: '8px' }}>
-                                <label style={{ display: 'block', fontSize: '0.58rem', color: 'var(--white-dim)', marginBottom: '3px' }}>P&L Real Obtenido ($ Neto)</label>
+                                <label style={{ display: 'block', fontSize: '0.58rem', color: 'var(--white-dim)', marginBottom: '3px' }}>P&L Real Obtenido ({globalCurrency} Neto)</label>
                                 <input
                                   type="number"
                                   className="input-luxury"
@@ -1007,10 +1026,10 @@ export default function DecisionEVBoveda() {
       ════════════════════════════════════════════════════════════════════════ */}
       {subTab === 'settings' && (
         <div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '12px', marginBottom: '16px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '12px', marginBottom: '16px' }}>
             <div>
               <label style={{ display: 'block', fontSize: '0.62rem', fontWeight: 700, color: 'var(--white-dim)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                Capital Disponible para Riesgo ($)
+                Capital Disponible para Riesgo ({globalCurrency})
               </label>
               <input
                 type="number"

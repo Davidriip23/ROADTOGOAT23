@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, lazy, Suspense } from 'react';
 import {
-  Calendar as CalendarIcon, Target, Wind, BookOpen, ListChecks, X, Flame, Wallet, Settings as SettingsIcon, Bell, Cloud
+  Calendar as CalendarIcon, Target, Wind, BookOpen, ListChecks, X, Flame, Wallet, Settings as SettingsIcon, Bell, Cloud, AlertTriangle, Moon
 } from 'lucide-react';
 import { auth, getCloudData, syncLocalDataToCloud, collectLocalRTGData, resolveRedirectLogin } from './firebase.js';
 import { onAuthStateChanged } from 'firebase/auth';
@@ -190,7 +190,7 @@ export default function App() {
   };
 
   const [showWeeklyContract, setShowWeeklyContract] = useState(() => {
-    const initialSplash = localStorage.getItem('rtg_splash_done') !== '1';
+    const initialSplash = sessionStorage.getItem('rtg_splash_seen') !== '1';
     const initialOnboarding = localStorage.getItem('rtg_onboarding_done') !== '1';
     if (initialSplash || initialOnboarding) return false;
 
@@ -448,6 +448,41 @@ export default function App() {
     }, 300);
     return () => clearTimeout(t);
   }, []);
+
+  // ponytail: Global Escape key handler to dismiss any open modal cleanly
+  useEffect(() => {
+    const handleGlobalEscape = (e) => {
+      if (e.key !== 'Escape') return;
+      if (showDailyDecree) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        localStorage.setItem('rtg_daily_decree_seen', todayStr);
+        setShowDailyDecree(false);
+        return;
+      }
+      if (showWeeklyContract) { setShowWeeklyContract(false); return; }
+      if (showNightCheckWarningModal) { setShowNightCheckWarningModal(false); return; }
+      if (showLexicon) {
+        localStorage.setItem('rtg_lexicon_seen', '1');
+        setShowLexicon(false);
+        return;
+      }
+      if (genieChatOpen) { setGenieChatOpen(false); return; }
+      if (isEmergencyOpen) { setIsEmergencyOpen(false); return; }
+      if (showJournal) { setShowJournal(false); return; }
+      if (showRitual) { setShowRitual(false); return; }
+      if (showCelebration) { setShowCelebration(false); return; }
+      if (showAuthModal) { setShowAuthModal(false); return; }
+      if (showSatsSession) { useRTGStore.getState().setShowSatsSession(false); return; }
+      if (showPrimingSession) { useRTGStore.getState().setShowPrimingSession(false); return; }
+      if (show100Celebration) { setShow100Celebration(false); return; }
+    };
+    window.addEventListener('keydown', handleGlobalEscape);
+    return () => window.removeEventListener('keydown', handleGlobalEscape);
+  }, [
+    showDailyDecree, showWeeklyContract, showNightCheckWarningModal, showLexicon,
+    genieChatOpen, isEmergencyOpen, showJournal, showRitual, showCelebration,
+    showAuthModal, showSatsSession, showPrimingSession, show100Celebration
+  ]);
 
   // ponytail: When AppTour activates (e.g. REPETIR TOUR from ConfigTab), dismiss blocking modals
   useEffect(() => {
@@ -785,25 +820,28 @@ export default function App() {
         <div style={{ 
           position: 'fixed', 
           top: 0, left: 0, right: 0, bottom: 0, 
-          background: 'radial-gradient(circle at 50% 42%, rgba(212, 168, 83, 0.08) 0%, rgba(13, 13, 13, 0.96) 60%, #050505 100%)', 
-          zIndex: 9999, 
+          backgroundColor: '#0B0B0D',
+          backgroundImage: 'radial-gradient(circle at 50% 42%, rgba(212, 168, 83, 0.10) 0%, #0B0B0D 65%)',
+          zIndex: 1000200, 
           display: 'flex', 
           flexDirection: 'column', 
           alignItems: 'center', 
           justifyContent: 'center', 
-          gap: '20px',
+          gap: '24px',
           animation: 'fadeOut 0.45s cubic-bezier(0.16, 1, 0.3, 1) 1.35s forwards',
-          padding: '24px'
+          padding: '28px 24px',
+          boxSizing: 'border-box'
         }}>
           {/* GOAT en Círculo Dorado 8K Master */}
           <div className="animate-scaleIn" style={{
-            width: 'clamp(190px, 28vw, 230px)',
-            height: 'clamp(190px, 28vw, 230px)',
+            width: 'clamp(180px, 26vw, 220px)',
+            height: 'clamp(180px, 26vw, 220px)',
+            flexShrink: 0,
             borderRadius: '50%',
             border: '3px solid rgba(212,168,83,0.75)',
             boxShadow: '0 25px 60px rgba(0,0,0,0.95), 0 0 50px rgba(212,168,83,0.35), 0 0 100px rgba(212,168,83,0.15), inset 0 0 25px rgba(212,168,83,0.2)',
             overflow: 'hidden',
-            marginBottom: '18px',
+            marginBottom: '6px',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -829,7 +867,8 @@ export default function App() {
           <div className="animate-fadeUp" style={{
             animationDelay: '0.2s',
             animationFillMode: 'both',
-            marginBottom: '22px',
+            marginTop: '4px',
+            marginBottom: '6px',
             fontSize: '0.68rem',
             fontFamily: 'var(--font-mono)',
             fontWeight: 800,
@@ -945,8 +984,8 @@ export default function App() {
                       {sovereignName}
                     </span>
                   </div>
-                  <div id="header-streak" style={{ display: 'flex', alignItems: 'center', gap: '3px', background: 'rgba(212,168,83,0.08)', border: '1px solid rgba(212,168,83,0.2)', borderRadius: '99px', padding: '4px 8px', opacity: streak > 0 ? 1 : 0.55 }}>
-                    <span className="streak-flame" style={{ fontSize: '0.85rem' }}>🔥</span>
+                  <div id="header-streak" style={{ display: 'flex', alignItems: 'center', gap: '4px', background: 'rgba(212,168,83,0.08)', border: '1px solid rgba(212,168,83,0.2)', borderRadius: '99px', padding: '4px 8px', opacity: streak > 0 ? 1 : 0.55 }}>
+                    <Flame className="streak-flame" size={14} color="var(--gold-mid)" strokeWidth={2.2} />
                     <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', fontWeight: 800, color: 'var(--gold-mid)' }}>{streak}d</span>
                   </div>
                 </div>
@@ -1007,7 +1046,7 @@ export default function App() {
                   animation: 'pulse-glow 2s infinite alternate',
                   textAlign: 'center'
                 }}>
-                  <span>⚠️</span>
+                  <AlertTriangle size={14} color="#FBBF24" style={{ flexShrink: 0 }} />
                   <span>
                     {lang.startsWith('en') 
                       ? 'WARNING: Night is approaching. Historically, your closure probability drops past this hour. Act now!' 
@@ -1026,7 +1065,7 @@ export default function App() {
                   fontSize: '0.65rem', color: '#A5B4FC', cursor: 'pointer',
                   animation: 'pulse-glow 2s infinite alternate'
                 }}>
-                  <span style={{ fontSize: '1.1rem' }}>🌙</span>
+                  <Moon size={16} color="#A5B4FC" style={{ flexShrink: 0 }} />
                   <span>{lang.startsWith('en') ? 'Time to close your day. Tap here for your Night Check-in.' : 'Es hora de cerrar tu jornada. Toca aquí para tu Check-in Nocturno.'}</span>
                 </div>
               )}
@@ -1056,7 +1095,7 @@ export default function App() {
                 animation: 'deepWorkPulse 2s ease-in-out infinite'
               }}>
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  <span style={{ fontSize: '1rem' }}>🔥</span>
+                  <Flame size={16} color="var(--gold-mid)" style={{ flexShrink: 0 }} />
                   <div>
                     <p style={{ fontSize: '0.55rem', color: 'var(--gold-mid)', fontWeight: 900, letterSpacing: '0.1em', margin: 0 }}>DEEP WORK</p>
                     <p style={{ fontSize: '0.68rem', color: 'var(--white-soft)', margin: 0, fontWeight: 600 }}>{deepWorkTaskTitle}</p>
@@ -1070,13 +1109,13 @@ export default function App() {
                     background: 'rgba(251,113,133,0.15)', border: '1px solid rgba(251,113,133,0.3)',
                     borderRadius: 'var(--radius-sm)', padding: '4px 10px', fontSize: '0.55rem', fontWeight: 700,
                     color: '#FB7185', cursor: 'pointer'
-                  }}>STOP</button>
+                  }}>{lang.startsWith('en') ? 'STOP' : 'DETENER'}</button>
                 </div>
               </div>
             )}
 
             {/* ── CONTENIDO PRINCIPAL CON LAZY LOADING ── */}
-            <main style={{ paddingTop: '20px', paddingBottom: 'calc(200px + env(safe-area-inset-bottom, 0px))', flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <main style={{ position: 'relative', zIndex: 10, paddingTop: '20px', paddingBottom: 'calc(200px + env(safe-area-inset-bottom, 0px))', flex: 1, overflowY: 'auto', WebkitOverflowScrolling: 'touch' }}>
               <Suspense fallback={
                 <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: '300px', gap: '20px' }}>
                   <div className="spinner-gold" style={{ width: '34px', height: '34px', borderRadius: '50%', border: '2px solid rgba(212,168,83,0.15)', borderTopColor: 'var(--gold-mid)', animation: 'spin 0.8s linear infinite' }} />
@@ -1125,6 +1164,23 @@ export default function App() {
               </Suspense>
             </main>
 
+            {/* ── MÁSCARA DE DESVANECIMIENTO INFERIOR ── */}
+            <div
+              aria-hidden="true"
+              style={{
+                position: 'absolute',
+                bottom: 0,
+                left: 0,
+                right: 0,
+                height: '104px',
+                background: theme === 'light'
+                  ? 'linear-gradient(to top, #F5F5F7 38%, rgba(245,245,247,0) 100%)'
+                  : 'linear-gradient(to top, #0B0B0D 38%, rgba(11,11,13,0) 100%)',
+                pointerEvents: 'none',
+                zIndex: 90
+              }}
+            />
+
             {/* ── NAV INFERIOR ── */}
             <nav id="nav-bar" style={{ 
               position: 'absolute', 
@@ -1145,29 +1201,73 @@ export default function App() {
             }}>
               {navItems.map(({ id, Icon, label, center }) => {
                 const isActive = activeTab === id;
+                const inactiveColor = theme === 'light' ? '#52525B' : '#9CA3AF';
                 if (center) return (
-                  <button key={id} onClick={() => setActiveTab(id)}
-                    style={{ width: '64px', height: '64px', borderRadius: '50%', background: isActive ? 'var(--gold-gradient)' : 'rgba(212,168,83,0.1)', display: 'flex', alignItems: 'center', justifyContent: 'center', transform: 'translateY(-18px)', border: isActive ? 'none' : '1px solid rgba(212,168,83,0.25)', cursor: 'pointer', boxShadow: isActive ? '0 8px 24px rgba(212,168,83,0.4)' : 'none', transition: 'all 0.3s ease' }}>
-                    <Icon size={28} color={isActive ? 'var(--black-void)' : 'var(--gold-mid)'} />
+                  <button
+                    key={id}
+                    type="button"
+                    aria-label="Tracker"
+                    onClick={() => setActiveTab(id)}
+                    style={{
+                      display: 'flex',
+                      flexDirection: 'column',
+                      alignItems: 'center',
+                      justifyContent: 'flex-start',
+                      gap: '3px',
+                      background: 'transparent',
+                      border: 'none',
+                      padding: 0,
+                      cursor: 'pointer',
+                      transform: 'translateY(-12px)',
+                      minWidth: '64px'
+                    }}
+                  >
+                    <span style={{
+                      width: '54px',
+                      height: '54px',
+                      borderRadius: '50%',
+                      background: isActive ? 'var(--gold-gradient)' : (theme === 'light' ? 'rgba(212,168,83,0.16)' : 'rgba(212,168,83,0.12)'),
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'center',
+                      border: isActive ? 'none' : '1px solid rgba(212,168,83,0.35)',
+                      boxShadow: isActive ? '0 8px 24px rgba(212,168,83,0.4)' : '0 4px 12px rgba(0,0,0,0.35)',
+                      transition: 'all 0.3s ease',
+                      flexShrink: 0
+                    }}>
+                      <Icon size={25} color={isActive ? 'var(--black-void)' : 'var(--gold-mid)'} />
+                    </span>
+                    <span style={{
+                      fontSize: '0.62rem',
+                      fontWeight: 800,
+                      letterSpacing: '0.05em',
+                      color: isActive ? 'var(--gold-mid)' : inactiveColor,
+                      textTransform: 'uppercase',
+                      fontFamily: 'var(--font-ui)',
+                      lineHeight: 1
+                    }}>
+                      TRACKER
+                    </span>
                   </button>
                 );
                 return (
-                  <button key={id} className="nav-icon-btn" onClick={() => setActiveTab(id)}
-                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', minWidth: '44px', opacity: isActive ? 1 : 0.6, background: 'transparent', border: 'none', cursor: 'pointer' }}>
-                    <Icon size={20} color={isActive ? 'var(--gold-mid)' : '#888'} strokeWidth={isActive ? 2 : 1.5} />
-                    <span style={{ fontSize: '0.42rem', fontWeight: 700, letterSpacing: '0.05em', color: isActive ? 'var(--gold-mid)' : '#888', textTransform: 'uppercase', fontFamily: 'var(--font-ui)' }}>{label}</span>
+                  <button key={id} type="button" className="nav-icon-btn" onClick={() => setActiveTab(id)}
+                    style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px', minWidth: '48px', opacity: 1, background: 'transparent', border: 'none', cursor: 'pointer' }}>
+                    <Icon size={20} color={isActive ? 'var(--gold-mid)' : inactiveColor} strokeWidth={isActive ? 2 : 1.65} />
+                    <span style={{ fontSize: '0.65rem', fontWeight: 700, letterSpacing: '0.04em', color: isActive ? 'var(--gold-mid)' : inactiveColor, textTransform: 'uppercase', fontFamily: 'var(--font-ui)', lineHeight: 1.1 }}>{label}</span>
                   </button>
                 );
               })}
             </nav>
 
-            {/* Botón Flotante del Genio (oculto en Alquimia o cuando hay un modal activo) */}
-            {!showSplash && activeTab !== 'breathing' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showWeeklyContract && !showDailyDecree && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
+            {/* Botón Flotante del Genio (oculto en Alquimia, Ajustes o cuando hay un modal activo) */}
+            {!showSplash && activeTab !== 'breathing' && activeTab !== 'config' && !genieChatOpen && !showJournal && !isEmergencyOpen && !showLexicon && !showWeeklyContract && !showDailyDecree && !showSatsSession && !showPrimingSession && !showCelebration && !showRitual && !show100Celebration && !showAuthModal && !showAppTour && (
               <FABGenioHub
                 lang={lang}
                 onOpenChat={() => setGenieChatOpen(true)}
                 onOpenSOS={() => setIsEmergencyOpen(true)}
                 onOpenRitual={() => setShowRitual(true)}
+                onNavigateAlquimia={() => setActiveTab('breathing')}
                 onOpenJournal={() => setShowJournal(true)}
               />
             )}
@@ -1376,6 +1476,7 @@ export default function App() {
           display: flex;
           flex-direction: column;
           position: relative;
+          z-index: 10;
           background: rgba(8, 8, 11, 0.72);
           backdrop-filter: blur(10px);
           box-shadow: 0 0 60px rgba(0, 0, 0, 0.85);
@@ -1638,7 +1739,7 @@ export default function App() {
               gap: '8px'
             }}>
               <span style={{ fontSize: '0.7rem', color: 'var(--white-dim)', fontFamily: 'var(--font-mono)' }}>
-                Programado para: <strong>{activeAlarm.date}</strong> a las <strong>{activeAlarm.time}</strong>
+                Programado para: <strong>{typeof activeAlarm.date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(activeAlarm.date) ? activeAlarm.date.split('-').reverse().join('/') : activeAlarm.date}</strong> a las <strong>{activeAlarm.time}</strong>
               </span>
             </div>
 
@@ -1775,18 +1876,21 @@ export default function App() {
               {lang.startsWith('en') ? 'THE DESTINY OF THE EMPIRE' : 'EL DESTINO DEL IMPERIO'}
             </h3>
 
-            <div style={{ 
-              fontFamily: 'var(--font-ui)', 
-              fontSize: '0.78rem', 
-              lineHeight: 1.6, 
-              color: theme === 'light' ? '#1F1F24' : 'var(--white-soft)', 
-              textAlign: 'justify',
-              maxHeight: '45vh',
-              overflowY: 'auto',
-              paddingRight: '6px',
-              borderBottom: '1px solid var(--black-border)',
-              paddingBottom: '16px'
-            }}>
+            <div
+              className="decree-scroll"
+              style={{ 
+                fontFamily: 'var(--font-ui)', 
+                fontSize: '0.78rem', 
+                lineHeight: 1.6, 
+                color: theme === 'light' ? '#1F1F24' : 'var(--white-soft)', 
+                textAlign: 'justify',
+                maxHeight: '56vh',
+                overflowY: 'auto',
+                paddingRight: '10px',
+                borderBottom: '1px solid var(--black-border)',
+                paddingBottom: '28px'
+              }}
+            >
               <p style={{ 
                 margin: '0 0 14px 0', 
                 fontFamily: "var(--font-ui)",

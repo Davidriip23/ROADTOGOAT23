@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, Suspense, lazy } from 'react';
 import { createPortal } from 'react-dom';
 import { VOICE } from '../data/voice.js';
-import { Wind, Target, Flame, CheckCircle2, ChevronRight, RotateCcw, Play, Pause, Square, Zap, Moon, Shield, Mountain, Droplets, ArrowRight, Info, Hand, Lock, Unlock, Timer, Sparkles, BookOpen, Coffee, ChevronDown, ChevronUp, Eye, EyeOff, AlertOctagon, RefreshCw, X, Heart, Trash2, Brain } from 'lucide-react';
+import { Wind, Target, Flame, CheckCircle2, ChevronRight, RotateCcw, Play, Pause, Square, Zap, Moon, Shield, Mountain, Droplets, ArrowRight, Info, Hand, Lock, Unlock, Timer, Sparkles, BookOpen, Coffee, ChevronDown, ChevronUp, Eye, EyeOff, AlertOctagon, RefreshCw, X, Heart, Trash2, Brain, Compass, ScrollText, Utensils, Users } from 'lucide-react';
 import { mudras, mudraPresets, mudraTips } from '../data/mudras.js';
 import { useLocalStorage, readHistory, calcStreak, getTodayKey, getScopedKey } from '../hooks/useLocalStorage.js';
 import { motion } from 'framer-motion';
@@ -17,6 +17,8 @@ const MentalidadView = lazy(() => import('../components/MentalidadView.jsx'));
 const PropositoView = lazy(() => import('../components/PropositoView.jsx'));
 const CirculoImperioView = lazy(() => import('../components/CirculoImperioView.jsx'));
 const CodexTab = lazy(() => import('./CodexTab.jsx'));
+const NeidanSession = lazy(() => import('../components/NeidanSession.jsx'));
+const KujiInAnchor = lazy(() => import('../components/KujiInAnchor.jsx'));
 
 
 // ─── MOTORES DE ALIENTO (PERFORMANCE PROFILES) ─────────────────────────────────
@@ -676,45 +678,99 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
   const theme = useRTGStore(state => state.theme);
   const isLight = theme === 'light';
   const activeLang = lang || 'es';
-  const [sub, setSub] = useState('alquimia');
+  const alquimiaSubTab = useRTGStore(state => state.alquimiaSubTab);
+  const setAlquimiaSubTab = useRTGStore(state => state.setAlquimiaSubTab);
+  const sub = alquimiaSubTab === 'alquimia' || !alquimiaSubTab ? 'vagal' : alquimiaSubTab;
+  const setSub = (nextSub) => setAlquimiaSubTab(nextSub === 'alquimia' ? 'vagal' : nextSub);
+
   const [showAlquimiaInfo, setShowAlquimiaInfo] = useState(false);
+  const [arsenalOpen, setArsenalOpen] = useState(false);
+  const [activeArsenalTool, setActiveArsenalTool] = useState(null);
   const txt = t(activeLang, 'alquimia');
   const subtxt = t(activeLang, 'subconsciente');
-  
+
   const [manifestAccepted, setManifestAccepted] = useState(
     () => !!localStorage.getItem("rtg_health_manifest_accepted")
   );
-  
-  const TABS = [
-    { id: 'alquimia', emoji: '🔮', label: txt.tab_alquimia || 'ALQUIMIA' },
-    { id: 'codex', emoji: '📜', label: activeLang.startsWith('en') ? 'CODEX' : 'CÓDICE' },
-    { id: 'nutricion', emoji: '🥩', label: txt.tab_fuel || 'NUTRICIÓN' },
-    { id: 'libros', emoji: '📚', label: txt.tab_libros || 'LIBROS' },
-    { id: 'proposito', emoji: '⚜️', label: activeLang.startsWith('en') ? 'PURPOSE' : 'PROPÓSITO' },
-    { id: 'relaciones', emoji: '👥', label: activeLang.startsWith('en') ? 'SOCIAL EMPIRE' : 'IMPERIO SOCIAL' },
-    { id: 'sincronia', emoji: '✨', label: txt.tab_sincronia || 'SINCRONÍA' },
-    { id: 'subconsciente', emoji: '🌙', label: activeLang.startsWith('en') ? 'SUBCONSCIOUS' : 'SUBCONSCIENTE' },
-    { id: 'mentalidad', emoji: '🧠', label: activeLang.startsWith('en') ? 'MIND' : 'MENTE' },
+
+  // Check sessionStorage on mount to jump to 'proposito' if requested by SPEC goals flow
+  useEffect(() => {
+    if (typeof window !== 'undefined' && window.sessionStorage.getItem('rtg_open_spec_tab') === '1') {
+      setAlquimiaSubTab('proposito');
+    } else if (alquimiaSubTab === 'alquimia') {
+      setAlquimiaSubTab('vagal');
+    }
+  }, []);
+
+  // Escape handler for showAlquimiaInfo modal
+  useEffect(() => {
+    if (!showAlquimiaInfo) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') setShowAlquimiaInfo(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [showAlquimiaInfo]);
+
+  const PRIMARY_TABS = [
+    { id: 'vagal', Icon: Wind, label: activeLang.startsWith('en') ? 'Vagal' : 'Vagal' },
+    { id: 'neidan', Icon: Flame, label: 'Qi → Shen' },
+    { id: 'kuji', Icon: Hand, label: 'Kuji-in' },
+    { id: 'proposito', Icon: Compass, label: activeLang.startsWith('en') ? 'Purpose' : 'Propósito' },
+  ];
+
+  const ARSENAL_TOOLS = [
+    { id: 'codex', Icon: ScrollText, label: activeLang.startsWith('en') ? 'Codex' : 'Códice' },
+    { id: 'nutricion', Icon: Utensils, label: activeLang.startsWith('en') ? 'Tactical Nutrition' : 'Nutrición Táctica' },
+    { id: 'libros', Icon: BookOpen, label: activeLang.startsWith('en') ? 'Books' : 'Libros' },
+    { id: 'relaciones', Icon: Users, label: activeLang.startsWith('en') ? 'Social Empire' : 'Imperio Social' },
+    { id: 'sincronia', Icon: Sparkles, label: activeLang.startsWith('en') ? 'Synchronicity' : 'Sincronía' },
+    { id: 'subconsciente', Icon: Moon, label: activeLang.startsWith('en') ? 'Subconscious' : 'Subconsciente' },
+    { id: 'mentalidad', Icon: Brain, label: activeLang.startsWith('en') ? 'Mind' : 'Mente' },
   ];
 
   const tabTitles = {
-    alquimia: {
-      title: activeLang.startsWith('en') ? 'Alchemy 🔮' : 'Alquimia 🔮',
-      subtitle: activeLang.startsWith('en') ? 'Bioenergetic Chamber' : 'CÁMARA DE BIOENERGÉTICA',
-      icon: '🔮',
+    vagal: {
+      title: activeLang.startsWith('en') ? 'Vagal Alchemy' : 'Alquimia Vagal',
+      subtitle: activeLang.startsWith('en') ? 'BIOENERGETIC & AUTONOMIC CHAMBER' : 'CÁMARA DE REGULACIÓN VAGAL & BIOENERGÉTICA',
+      Icon: Wind,
       desc: activeLang.startsWith('en') 
         ? 'Somatic energy control, breathwork, and emotional transmutation.' 
-        : 'Control de energía somática, respiración y transmutación de emociones.',
+        : 'Control de energía somática, respiración autonómica y transmutación emocional.',
       bullets: [
         { label: activeLang.startsWith('en') ? 'Sovereignty & Transmutation:' : 'Soberanía y Transmutación:', text: activeLang.startsWith('en') ? 'Convert base emotions into willpower and sign sovereign focus contracts.' : 'Transmuta deseos descontrolados y firma pactos solemnes de enfoque.' },
-        { label: activeLang.startsWith('en') ? 'Bioenergetic Triad:' : 'Tríada Bioenergética:', text: activeLang.startsWith('en') ? 'Wim Hof hyperoxygenation, Stoic calibration, and emergency grounding.' : 'Oxigenación Wim Hof, calibración estoica y protocolos vagales de emergencia.' },
-        { label: activeLang.startsWith('en') ? 'Mudra Code:' : 'Códice de Mudras:', text: activeLang.startsWith('en') ? 'Energetic hand positions connected to specific brain activation regions.' : 'Gestos energéticos con las manos conectados a zonas específicas de estimulación neural.' }
+        { label: activeLang.startsWith('en') ? 'Bioenergetic Triad:' : 'Tríada Bioenergética:', text: activeLang.startsWith('en') ? 'Hyperoxygenation, Stoic calibration, and emergency grounding.' : 'Hiperoxigenación, calibración estoica y protocolos vagales de emergencia.' },
+        { label: activeLang.startsWith('en') ? 'Mudra Code:' : 'Códice de Mudras:', text: activeLang.startsWith('en') ? 'Energetic hand positions connected to specific brain activation regions.' : 'Gestos neuromotores conectados a zonas específicas de estimulación.' }
+      ]
+    },
+    neidan: {
+      title: activeLang.startsWith('en') ? 'Qi → Shen Refinement' : 'Refinamiento Qi → Shen',
+      subtitle: activeLang.startsWith('en') ? 'FROM SCATTERED VITALITY TO STABLE CLARITY' : 'DE VITALIDAD DISPERSA A CLARIDAD MENTAL ESTABLE',
+      Icon: Flame,
+      desc: activeLang.startsWith('en')
+        ? 'Classical Neidan 3-phase protocol with mandatory lower Dan Tian grounding.'
+        : 'Protocolo clásico Neidan de 3 fases con cierre obligatorio en el Dan Tian Inferior.',
+      bullets: [
+        { label: 'San Bao (Jing · Qi · Shen):', text: 'Estabiliza la base abdominal antes de elevar la claridad hacia Baihui.' },
+        { label: 'Cierre Obligatorio (90s):', text: 'Toda sesión desciende y sella el calor en el Dan Tian Inferior antes de abrir los ojos.' }
+      ]
+    },
+    kuji: {
+      title: 'Kuji-in · 9 Sellos',
+      subtitle: activeLang.startsWith('en') ? '60–90S SOMATIC-COGNITIVE ANCHORING' : 'ANCLAJE SOMÁTICO-COGNITIVO DE 60–90 S ANTES DE EJECUTAR',
+      Icon: Hand,
+      desc: activeLang.startsWith('en')
+        ? 'Motor-respiratory routine to induce focus under pressure.'
+        : 'Rutina motora-respiratoria para inducir foco inmediato bajo presión.',
+      bullets: [
+        { label: 'Ritual Pre-Foco 60s:', text: 'Secuencia guiada Rin (20s) → Pyō (20s) → Retsu (20s) antes de entrar en Deep Work.' },
+        { label: 'Matriz de 9 Sellos:', text: 'Esquemas lineales dorados con pauta respiratoria y frase de anclaje por arquetipo.' }
       ]
     },
     codex: {
-      title: activeLang.startsWith('en') ? 'The Dynamic Codex 📜' : 'El Códice Dinámico 📜',
+      title: activeLang.startsWith('en') ? 'The Dynamic Codex' : 'El Códice Dinámico',
       subtitle: activeLang.startsWith('en') ? 'CLASSICAL WISDOM + YOUR INDIVIDUAL PHILOSOPHY' : 'SABIDURÍA CLÁSICA + TU FILOSOFÍA INDIVIDUAL',
-      icon: '📜',
+      Icon: ScrollText,
       desc: activeLang.startsWith('en')
         ? 'Your living book of sovereign rules, mental models, and decisions.'
         : 'Tu libro viviente de reglas soberanas, modelos mentales y decisiones.',
@@ -724,9 +780,9 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
       ]
     },
     nutricion: {
-      title: 'Fuel 🥩',
+      title: activeLang.startsWith('en') ? 'Tactical Nutrition' : 'Nutrición Táctica',
       subtitle: activeLang.startsWith('en') ? 'TACTICAL NUTRITION FOR THE SOVEREIGN’S BRAIN' : 'BIOENERGÍA ESTRATÉGICA & COMBUSTIBLE DE LEYENDA',
-      icon: '🥩',
+      Icon: Utensils,
       desc: activeLang.startsWith('en')
         ? 'Precision metabolic fueling and circadian nutritional timing.'
         : 'Combustible metabólico de precisión y crononutrición circadiana.',
@@ -736,9 +792,9 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
       ]
     },
     libros: {
-      title: activeLang.startsWith('en') ? 'Library of the Soul 📚' : 'Biblioteca del Ser 📚',
+      title: activeLang.startsWith('en') ? 'Library of the Soul' : 'Biblioteca del Ser',
       subtitle: activeLang.startsWith('en') ? 'SOUL NOURISHMENT — ACCUMULATED WISDOM' : 'ALIMENTO DEL ALMA — SABIDURÍA ACUMULADA',
-      icon: '📚',
+      Icon: BookOpen,
       desc: activeLang.startsWith('en')
         ? 'Read, reflect, and assimilate foundational works of human mastery.'
         : 'Lee, reflexiona y asimila obras fundamentales de la maestría humana.',
@@ -747,21 +803,21 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
       ]
     },
     proposito: {
-      title: activeLang.startsWith('en') ? 'Sovereign Purpose ⚜️' : 'Propósito Soberano ⚜️',
+      title: activeLang.startsWith('en') ? 'Sovereign Purpose' : 'Propósito Soberano',
       subtitle: activeLang.startsWith('en') ? 'SOUL DIMENSION — YOUR NORTH DIRECTION' : 'DIMENSIÓN DEL ALMA — TU NORTE ESTRATÉGICO',
-      icon: '⚜️',
+      Icon: Compass,
       desc: activeLang.startsWith('en')
         ? 'Align your daily actions with your lifelong Ikigai and strategic compass.'
-        : 'Alinea tus acciones diarias con tu Ikigai y brújula estratégica.',
+        : 'Alinea tus acciones diarias con tu Ikigai, Metas SPEC y brújula estratégica.',
       bullets: [
         { label: activeLang.startsWith('en') ? 'Ikigai Map:' : 'Mapa Ikigai:', text: activeLang.startsWith('en') ? 'Intersection of what you love, what you are good at, and what the world needs.' : 'Intersección de pasión, maestría, necesidad del mundo y retribución.' },
         { label: activeLang.startsWith('en') ? 'Monthly Compass:' : 'Brújula Mensual:', text: activeLang.startsWith('en') ? 'Monthly strategic recalibration across 5 existential pillars.' : 'Recalibración estratégica mensual en 5 pilares vitales.' }
       ]
     },
     relaciones: {
-      title: activeLang.startsWith('en') ? 'Circle of the Empire 👥' : 'Círculo del Imperio 👥',
+      title: activeLang.startsWith('en') ? 'Social Empire' : 'Imperio Social',
       subtitle: activeLang.startsWith('en') ? 'YOUR CIRCLE SHAPES YOUR DESTINY' : 'TU CÍRCULO FORJA TU DESTINO',
-      icon: '👥',
+      Icon: Users,
       desc: activeLang.startsWith('en')
         ? 'Nurture your closest 15 relationships with intentional presence.'
         : 'Cultiva tus 15 relaciones clave con presencia intencional.',
@@ -770,9 +826,9 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
       ]
     },
     sincronia: {
-      title: activeLang.startsWith('en') ? 'Synchronicity Log ✨' : 'Bitácora de Sincronía ✨',
+      title: activeLang.startsWith('en') ? 'Synchronicity Log' : 'Bitácora de Sincronía',
       subtitle: activeLang.startsWith('en') ? 'PORTAL 11:11 & SOVEREIGN MANIFESTATION' : 'PORTAL 11:11 & MANIFESTACIÓN SOBERANA',
-      icon: '✨',
+      Icon: Sparkles,
       desc: activeLang.startsWith('en')
         ? 'Record meaningful coincidences and calibrate your reticular activation system.'
         : 'Registra coincidencias y calibra tu sistema de activación reticular.',
@@ -781,9 +837,9 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
       ]
     },
     subconsciente: {
-      title: activeLang.startsWith('en') ? 'Subconscious 🌙' : 'Subconsciente 🌙',
+      title: activeLang.startsWith('en') ? 'Subconscious' : 'Subconsciente',
       subtitle: activeLang.startsWith('en') ? 'REPROGRAM YOUR SUBCONSCIOUS MIND' : 'REPROGRAMA TU MENTE SUBCONSCIENTE',
-      icon: '🌙',
+      Icon: Moon,
       desc: activeLang.startsWith('en')
         ? 'Nightly SATS, circadian calculations, and binaural neural entrainment.'
         : 'SATS nocturno, cálculo circadiano y arrastre neuronal con ondas binaurales.',
@@ -793,9 +849,9 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
       ]
     },
     mentalidad: {
-      title: activeLang.startsWith('en') ? 'Mindset & Models 🧠' : 'Mentalidad & Modelos 🧠',
+      title: activeLang.startsWith('en') ? 'Mindset & Models' : 'Mentalidad & Modelos',
       subtitle: activeLang.startsWith('en') ? 'TRAIN YOUR COGNITIVE FOCUS AND FORGE RESILIENCE' : 'ENTRENA TU ENFOQUE COGNITIVO Y FORJA RESILIENCIA',
-      icon: '🧠',
+      Icon: Brain,
       desc: activeLang.startsWith('en')
         ? 'Stoic cognitive training, apnea tables, and sovereign mental frameworks.'
         : 'Entrenamiento cognitivo estoico, tablas de apnea y modelos mentales.',
@@ -805,7 +861,9 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
     }
   };
 
-  const currentHeader = tabTitles[sub] || tabTitles.alquimia;
+  const isPrimarySub = ['vagal', 'neidan', 'kuji', 'proposito'].includes(sub);
+  const currentHeader = tabTitles[sub] || tabTitles.vagal;
+  const HeaderIcon = currentHeader.Icon || Wind;
 
   // Durante el tour mostramos el contenido (preview) sin marcar el manifiesto
   // como aceptado: el gate de salud sigue intacto una vez termina el tour.
@@ -823,56 +881,275 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
     );
   }
 
+  const effectivePrimary = isPrimarySub ? sub : 'vagal';
+  const effectiveArsenal = !isPrimarySub ? sub : activeArsenalTool;
+
   return (
-    <div id="alquimia-container" className="animate-fadeUp" style={{ padding: '0 20px 20px', minHeight: '100%' }}>
+    <div id="alquimia-container" className="animate-fadeUp" style={{ padding: '0 20px 24px', minHeight: '100%' }}>
       
-      {/* 🔮 Cabecera Principal Alquimia (PRIMERO EL TÍTULO) */}
+      {/* Cabecera Principal Alquimia (Carbon & Gold, cero emojis) */}
       <div style={{ position: 'relative', display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: '18px', width: '100%' }}>
         <h3 
           className="display-lg" 
           onClick={() => setShowAlquimiaInfo(true)}
-          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer' }}
+          style={{ color: 'var(--gold-light)', textAlign: 'center', margin: 0, fontWeight: 800, cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '8px' }}
           title={activeLang.startsWith('en') ? 'Click for info' : 'Clic para info'}
         >
-          {currentHeader.title}
+          <HeaderIcon size={22} color="#F5D061" />
+          <span>{currentHeader.title}</span>
         </h3>
         <p className="label" style={{ color: 'var(--white-dim)', textAlign: 'center', marginTop: '4px', margin: 0, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
           {currentHeader.subtitle}
         </p>
       </div>
 
-      {/* 🔮 SUBTAB BAR MODULAR (ABAJO LAS OTRAS PESTAÑAS) */}
-      <div id="alquimia-subtab-bar" className="subtab-container" style={{ display: 'flex', gap: '6px', overflowX: 'auto', paddingBottom: '8px', marginBottom: '16px', WebkitOverflowScrolling: 'touch' }}>
-        {TABS.map(t => (
-          <button 
-            key={t.id} 
-            id={`alquimia-subtab-${t.id}`}
-            onClick={() => setSub(t.id)} 
-            className={`btn-tab ${sub === t.id ? 'active' : ''}`}
-            style={{ flex: '0 0 auto', minWidth: '85px', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '6px' }}
-          >
-            <span>{t.emoji}</span>
-            <span>{t.label}</span>
-          </button>
-        ))}
+      {/* BARRA UNIFICADA DE 4 SUBPESTAÑAS CARBON & GOLD (sin truncamiento) */}
+      <div
+        id="alquimia-subtab-bar"
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(4, 1fr)',
+          gap: '6px',
+          background: '#0B0B0D',
+          border: '1px solid rgba(212, 175, 55, 0.28)',
+          borderRadius: '12px',
+          padding: '5px',
+          marginBottom: '10px'
+        }}
+      >
+        {PRIMARY_TABS.map(tabItem => {
+          const TabIcon = tabItem.Icon;
+          const isActive = effectivePrimary === tabItem.id && !effectiveArsenal;
+          return (
+            <button
+              key={tabItem.id}
+              id={`alquimia-subtab-${tabItem.id}`}
+              type="button"
+              onClick={() => {
+                setActiveArsenalTool(null);
+                setSub(tabItem.id);
+              }}
+              style={{
+                background: isActive ? 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)' : 'transparent',
+                color: isActive ? '#0B0B0D' : '#F5F5F7',
+                border: isActive ? '1px solid #F5D061' : '1px solid transparent',
+                borderRadius: '8px',
+                padding: '9px 4px',
+                cursor: 'pointer',
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: '4px',
+                fontWeight: isActive ? 900 : 700,
+                fontSize: '0.68rem',
+                letterSpacing: '0.02em',
+                lineHeight: 1.15,
+                textAlign: 'center',
+                transition: 'all 0.2s ease'
+              }}
+            >
+              <TabIcon size={15} color={isActive ? '#0B0B0D' : '#D4AF37'} strokeWidth={2.2} />
+              <span>{tabItem.label}</span>
+            </button>
+          );
+        })}
       </div>
 
-      {/* VISTAS MODULARES */}
-      {sub === 'alquimia' && <div id="alquimia-view-alquimia"><CamaraAlquimiaView lang={lang} hideHeader={true} /></div>}
-      {sub !== 'alquimia' && sub !== 'sincronia' && (
-        <div id={`alquimia-view-${sub}`} style={{ minHeight: '120px' }}>
+      {/* BARRA VISIBLE DE ARSENAL COMPLEMENTARIO (Libros, Nutrición, Códice, Mente, etc.) */}
+      <div
+        id="alquimia-arsenal-bar"
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          gap: '6px',
+          justifyContent: 'center',
+          marginBottom: '18px'
+        }}
+      >
+        {ARSENAL_TOOLS.map(tool => {
+          const ToolIcon = tool.Icon;
+          const selected = effectiveArsenal === tool.id;
+          return (
+            <button
+              key={tool.id}
+              type="button"
+              id={`alquimia-arsenal-${tool.id}`}
+              onClick={() => {
+                if (selected) {
+                  setActiveArsenalTool(null);
+                  setSub('vagal');
+                } else {
+                  setActiveArsenalTool(tool.id);
+                  setSub('vagal');
+                }
+              }}
+              style={{
+                background: selected ? 'rgba(212, 175, 55, 0.2)' : 'rgba(11, 11, 13, 0.85)',
+                border: `1px solid ${selected ? '#F5D061' : 'rgba(212, 175, 55, 0.25)'}`,
+                borderRadius: '999px',
+                padding: '6px 11px',
+                color: selected ? '#F5D061' : '#E5E7EB',
+                cursor: 'pointer',
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                fontSize: '0.66rem',
+                fontWeight: selected ? 800 : 600,
+                transition: 'all 0.18s ease'
+              }}
+            >
+              <ToolIcon size={13} color={selected ? '#F5D061' : '#D4AF37'} />
+              <span>{tool.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {/* 1. VAGAL + ARSENAL COMPLEMENTARIO */}
+      {effectivePrimary === 'vagal' && (
+        <div id="alquimia-view-vagal">
+          {!effectiveArsenal && <CamaraAlquimiaView lang={lang} hideHeader={true} />}
+
+          {/* Compact Collapsible Section: Arsenal Complementario */}
+          <div
+            id="alquimia-arsenal-complementario"
+            style={{
+              marginTop: '24px',
+              background: '#0B0B0D',
+              border: '1px solid rgba(212, 175, 55, 0.26)',
+              borderRadius: '14px',
+              overflow: 'hidden'
+            }}
+          >
+            <button
+              type="button"
+              onClick={() => setArsenalOpen(prev => !prev)}
+              style={{
+                width: '100%',
+                background: 'transparent',
+                border: 'none',
+                padding: '14px 16px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                cursor: 'pointer',
+                color: '#F5D061'
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <Shield size={16} color="#D4AF37" />
+                <span style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
+                  {activeLang.startsWith('en') ? 'Complementary Arsenal' : 'Arsenal Complementario'}
+                </span>
+              </div>
+              {arsenalOpen || effectiveArsenal ? <ChevronUp size={16} color="#D4AF37" /> : <ChevronDown size={16} color="#D4AF37" />}
+            </button>
+
+            {(arsenalOpen || effectiveArsenal) && (
+              <div style={{ padding: '12px 14px 16px', borderTop: '1px solid rgba(212, 175, 55, 0.14)' }}>
+                <div
+                  style={{
+                    display: 'grid',
+                    gridTemplateColumns: 'repeat(auto-fill, minmax(132px, 1fr))',
+                    gap: '8px',
+                    marginBottom: effectiveArsenal ? '16px' : 0
+                  }}
+                >
+                  {ARSENAL_TOOLS.map(tool => {
+                    const ToolIcon = tool.Icon;
+                    const selected = effectiveArsenal === tool.id;
+                    return (
+                      <button
+                        key={tool.id}
+                        type="button"
+                        id={`alquimia-arsenal-${tool.id}`}
+                        onClick={() => {
+                          if (selected) {
+                            setActiveArsenalTool(null);
+                            if (!isPrimarySub) setSub('vagal');
+                          } else {
+                            setActiveArsenalTool(tool.id);
+                            if (!isPrimarySub) setSub('vagal');
+                          }
+                        }}
+                        style={{
+                          background: selected ? 'rgba(212, 175, 55, 0.16)' : 'rgba(255, 255, 255, 0.02)',
+                          border: `1px solid ${selected ? '#F5D061' : 'rgba(212, 175, 55, 0.2)'}`,
+                          borderRadius: '9px',
+                          padding: '9px 10px',
+                          color: selected ? '#F5D061' : '#F5F5F7',
+                          cursor: 'pointer',
+                          display: 'flex',
+                          alignItems: 'center',
+                          gap: '7px',
+                          fontSize: '0.68rem',
+                          fontWeight: selected ? 800 : 600,
+                          textAlign: 'left'
+                        }}
+                      >
+                        <ToolIcon size={14} color="#D4AF37" style={{ flexShrink: 0 }} />
+                        <span>{tool.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {effectiveArsenal && (
+                  <div
+                    id={`alquimia-view-${effectiveArsenal}`}
+                    style={{
+                      borderTop: '1px solid rgba(212, 175, 55, 0.18)',
+                      paddingTop: '16px',
+                      minHeight: '120px'
+                    }}
+                  >
+                    {effectiveArsenal === 'sincronia' ? (
+                      <SincroniaView lang={lang} hideHeader={false} />
+                    ) : (
+                      <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
+                        {effectiveArsenal === 'codex' && <CodexTab hideHeader={false} />}
+                        {effectiveArsenal === 'nutricion' && <NutricionView lang={lang} hideHeader={false} />}
+                        {effectiveArsenal === 'libros' && <BibliotecaTab lang={lang} embedded={true} hideHeader={false} />}
+                        {effectiveArsenal === 'relaciones' && <CirculoImperioView hideHeader={false} />}
+                        {effectiveArsenal === 'subconsciente' && <SubconscienteView lang={lang} hideHeader={false} />}
+                        {effectiveArsenal === 'mentalidad' && <MentalidadView lang={lang} hideHeader={false} />}
+                      </Suspense>
+                    )}
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 2. NEIDAN (Qi -> Shen) */}
+      {effectivePrimary === 'neidan' && (
+        <div id="alquimia-view-neidan" style={{ minHeight: '120px' }}>
           <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
-            {sub === 'codex' && <CodexTab hideHeader={true} />}
-            {sub === 'nutricion' && <NutricionView lang={lang} hideHeader={true} />}
-            {sub === 'libros' && <BibliotecaTab lang={lang} embedded={true} hideHeader={true} />}
-            {sub === 'proposito' && <PropositoView hideHeader={true} />}
-            {sub === 'relaciones' && <CirculoImperioView hideHeader={true} />}
-            {sub === 'subconsciente' && <SubconscienteView lang={lang} hideHeader={true} />}
-            {sub === 'mentalidad' && <MentalidadView lang={lang} hideHeader={true} />}
+            <NeidanSession />
           </Suspense>
         </div>
       )}
-      {sub === 'sincronia' && <div id="alquimia-view-sincronia"><SincroniaView lang={lang} hideHeader={true} /></div>}
+
+      {/* 3. KUJI-IN */}
+      {effectivePrimary === 'kuji' && (
+        <div id="alquimia-view-kuji" style={{ minHeight: '120px' }}>
+          <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
+            <KujiInAnchor />
+          </Suspense>
+        </div>
+      )}
+
+      {/* 4. PROPÓSITO */}
+      {effectivePrimary === 'proposito' && (
+        <div id="alquimia-view-proposito" style={{ minHeight: '120px' }}>
+          <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
+            <PropositoView hideHeader={true} />
+          </Suspense>
+        </div>
+      )}
 
       {/* Modal Informativo del Módulo */}
       {showAlquimiaInfo && createPortal(
@@ -886,14 +1163,16 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
           }}
         >
           <div style={{
-            background: 'var(--black-card)', border: '1.5px solid var(--gold-mid)',
+            background: '#0B0B0D', border: '1.5px solid #D4AF37',
             borderRadius: 'var(--radius-lg)', padding: '20px', maxWidth: '340px', width: '100%',
             maxHeight: '85vh', overflowY: 'auto', boxSizing: 'border-box',
-            textAlign: 'center', boxShadow: '0 10px 40px rgba(212,168,83,0.2)',
+            textAlign: 'center', boxShadow: '0 10px 40px rgba(212,175,55,0.2)',
             display: 'flex', flexDirection: 'column', gap: '10px'
           }}>
-            <div style={{ fontSize: '2.2rem', marginBottom: '2px' }}>{currentHeader.icon || '🔮'}</div>
-            <h4 style={{ margin: 0, color: 'var(--gold-light)', fontSize: '1.05rem', fontWeight: 800 }}>
+            <div style={{ display: 'flex', justifyContent: 'center', marginBottom: '2px' }}>
+              <HeaderIcon size={30} color="#F5D061" />
+            </div>
+            <h4 style={{ margin: 0, color: '#F5D061', fontSize: '1.05rem', fontWeight: 800 }}>
               {currentHeader.title}
             </h4>
             <p style={{ fontSize: '0.68rem', color: 'var(--white-dim)', fontStyle: 'italic', margin: 0 }}>
@@ -902,7 +1181,10 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
             {currentHeader.bullets && (
               <div style={{ textAlign: 'left', fontSize: '0.72rem', color: 'var(--white-soft)', lineHeight: 1.45, margin: '6px 0', display: 'flex', flexDirection: 'column', gap: '6px' }}>
                 {currentHeader.bullets.map((b, i) => (
-                  <p key={i} style={{ margin: 0 }}>⚡ <strong>{b.label}</strong> {b.text}</p>
+                  <p key={i} style={{ margin: 0, display: 'flex', alignItems: 'flex-start', gap: '6px' }}>
+                    <Zap size={13} color="#D4AF37" style={{ flexShrink: 0, marginTop: '3px' }} />
+                    <span><strong>{b.label}</strong> {b.text}</span>
+                  </p>
                 ))}
               </div>
             )}
@@ -911,7 +1193,7 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
               className="btn-gold card-glow"
               style={{
                 width: '100%', padding: '10px', borderRadius: 'var(--radius-md)',
-                background: 'var(--gold-gradient)', border: 'none', color: '#000',
+                background: 'linear-gradient(135deg, #D4AF37, #F5D061)', border: 'none', color: '#0B0B0D',
                 fontWeight: 900, fontSize: '0.72rem', letterSpacing: '0.1em', cursor: 'pointer'
               }}
             >
@@ -1029,6 +1311,16 @@ export function PoloATierraModal({ isOpen, onClose, streak }) {
 
     return () => clearInterval(timerRef.current);
   }, [isPlaying, currentPhase]);
+
+  // Escape key handler for PoloATierraModal
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape' && onClose) onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 

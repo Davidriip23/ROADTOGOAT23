@@ -521,7 +521,8 @@ export default function AppTour({ onComplete }) {
         } else {
           subBtnId = `alquimia-subtab-${currentTarget.subtab}`;
         }
-        const subBtn = document.getElementById(subBtnId);
+        const subBtn = document.getElementById(subBtnId)
+          || (subBtnId === 'alquimia-subtab-alquimia' ? document.getElementById('alquimia-subtab-vagal') : null);
         if (subBtn) subBtn.click();
       }, 50);
     }
@@ -542,7 +543,8 @@ export default function AppTour({ onComplete }) {
       const check = () => {
         if (!isMounted) return;
         attempts++;
-        const el = document.getElementById(currentTarget.elementId);
+        const el = document.getElementById(currentTarget.elementId)
+          || (currentTarget.elementId === 'alquimia-view-alquimia' ? document.getElementById('alquimia-view-vagal') || document.getElementById('alquimia-subtab-vagal') : null);
 
         if (el) {
           if (!hasScrolled) {
@@ -551,7 +553,7 @@ export default function AppTour({ onComplete }) {
               el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
             } catch (_) {}
           }
-          updateTargetCoords(currentTarget.elementId);
+          updateTargetCoords(el.id || currentTarget.elementId);
           if (attempts < 12) {
             frameId = requestAnimationFrame(check);
           }
@@ -585,6 +587,12 @@ export default function AppTour({ onComplete }) {
   // El primer tour es obligatorio (sin botón saltar ni Escape) hasta completarlo al menos una vez.
   const isMandatoryFirstRun = localStorage.getItem('rtg_app_tour_completed_once') !== '1';
 
+  const closeTour = () => {
+    setActiveTab('tracker');
+    localStorage.setItem('rtg_app_tour_done', '1');
+    onComplete();
+  };
+
   // Soporte de navegación con teclado
   useEffect(() => {
     const handleKeyDown = (e) => {
@@ -594,9 +602,9 @@ export default function AppTour({ onComplete }) {
       } else if (e.key === 'ArrowLeft') {
         e.preventDefault();
         handlePrev();
-      } else if (e.key === 'Escape' && !isMandatoryFirstRun) {
+      } else if (e.key === 'Escape') {
         e.preventDefault();
-        handleSkip();
+        closeTour();
       }
     };
 

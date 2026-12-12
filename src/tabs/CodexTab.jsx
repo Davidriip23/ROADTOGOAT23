@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { useRTGStore } from '../store/useRTGStore.js';
 import { readHistory } from '../hooks/useLocalStorage.js';
@@ -8,6 +8,14 @@ import {
 } from 'lucide-react';
 import { tocaRevisionHoy, diasTranscurridos } from '../utils/spacedRepetition.js';
 import { ApolloDionysusDecisionRitual } from '../components/ApolloDionysusModule.jsx';
+
+const formatDateDDMMYYYY = (raw) => {
+  if (!raw || typeof raw !== 'string') return '';
+  const iso = raw.split('T')[0];
+  const parts = iso.split('-');
+  if (parts.length === 3) return `${parts[2]}/${parts[1]}/${parts[0]}`;
+  return iso;
+};
 
 const CURATED_STOIC_MAXIMS = [
   { quote: "No nos atrevemos a muchas cosas porque son difíciles, pero son difíciles porque no nos atrevemos.", author: "Séneca" },
@@ -33,6 +41,14 @@ export default function CodexTab({ hideHeader = false } = {}) {
   const addSeguimientoDecision = useRTGStore(state => state.addSeguimientoDecision);
   const deleteDecision = useRTGStore(state => state.deleteDecision);
   const [showInfo, setShowInfo] = useState(false);
+
+  useEffect(() => {
+    const handleEsc = (e) => {
+      if (e.key === 'Escape' && showInfo) setShowInfo(false);
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [showInfo]);
 
   const antifragility = useRTGStore(state => state.antifragility) || [];
   const addAntifragilityLog = useRTGStore(state => state.addAntifragilityLog);
@@ -487,7 +503,7 @@ export default function CodexTab({ hideHeader = false } = {}) {
                             {segNotas.map((s, idx) => (
                               <div key={idx} style={{ fontSize: '0.68rem', color: '#F5E6C8', background: 'rgba(0,0,0,0.4)', padding: '5px 8px', borderRadius: '4px', display: 'flex', justifyContent: 'space-between', gap: '8px' }}>
                                 <span style={{ wordBreak: 'break-word' }}>"{s.nota || s}"</span>
-                                <span style={{ fontSize: '0.52rem', color: '#7a7670', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{s.fecha || ''}</span>
+                                <span style={{ fontSize: '0.52rem', color: '#7a7670', fontFamily: 'var(--font-mono)', whiteSpace: 'nowrap' }}>{formatDateDDMMYYYY(s.fecha)}</span>
                               </div>
                             ))}
                           </div>
@@ -529,11 +545,19 @@ export default function CodexTab({ hideHeader = false } = {}) {
             </div>
             <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
               <div style={{ flex: 1 }}>
-                <label style={{ display: 'block', fontSize: '0.52rem', color: 'var(--white-dim)', marginBottom: '4px', textTransform: 'uppercase' }}>
-                  {tDict.dec_review_date}
-                </label>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                  <label style={{ display: 'block', fontSize: '0.52rem', color: 'var(--white-dim)', textTransform: 'uppercase' }}>
+                    {tDict.dec_review_date}
+                  </label>
+                  {decDate && (
+                    <span style={{ fontSize: '0.55rem', fontFamily: 'var(--font-mono)', color: 'var(--gold-light)', background: 'rgba(212,168,83,0.12)', border: '1px solid rgba(212,168,83,0.28)', borderRadius: '6px', padding: '1px 6px' }}>
+                      {formatDateDDMMYYYY(decDate)}
+                    </span>
+                  )}
+                </div>
                 <input
                   type="date"
+                  lang="es-CO"
                   value={decDate}
                   onChange={e => setDecDate(e.target.value)}
                   className="input-luxury"
@@ -598,8 +622,8 @@ export default function CodexTab({ hideHeader = false } = {}) {
                       <strong>{tDict.dec_reason}</strong>{d.reasoning || d.texto}
                     </p>
                     <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.62rem', color: 'var(--white-dim)', borderTop: '1px dashed var(--black-border)', paddingTop: '6px', marginTop: '4px' }}>
-                      <span>{tDict.dec_created}<strong>{d.createdAt?.split('T')[0] || d.fecha || ''}</strong></span>
-                      <span>{tDict.dec_review}<strong>{d.deadline}</strong></span>
+                      <span>{tDict.dec_created}<strong>{formatDateDDMMYYYY(d.createdAt || d.fecha)}</strong></span>
+                      <span>{tDict.dec_review}<strong>{formatDateDDMMYYYY(d.deadline)}</strong></span>
                     </div>
 
                     {/* Notas de seguimiento previas */}
@@ -610,7 +634,7 @@ export default function CodexTab({ hideHeader = false } = {}) {
                         </span>
                         {d.seguimiento.map((s, sIdx) => (
                           <div key={sIdx} style={{ fontSize: '0.68rem', color: '#F5E6C8', fontStyle: 'italic', marginBottom: '2px' }}>
-                            • "{s.nota || s}" {s.fecha ? <span style={{ fontSize: '0.52rem', color: 'var(--white-dim)' }}>({s.fecha})</span> : null}
+                            • "{s.nota || s}" {s.fecha ? <span style={{ fontSize: '0.52rem', color: 'var(--white-dim)' }}>({formatDateDDMMYYYY(s.fecha)})</span> : null}
                           </div>
                         ))}
                       </div>
@@ -647,7 +671,7 @@ export default function CodexTab({ hideHeader = false } = {}) {
                           <strong>{tDict.dec_resolution}</strong>{d.resolution}
                         </p>
                         <span style={{ fontSize: '0.55rem', color: 'rgba(110,231,183,0.7)', display: 'block', marginTop: '2px', textAlign: 'right' }}>
-                          {tDict.dec_resolved_on}{d.resolvedAt?.split('T')[0] || ''}
+                          {tDict.dec_resolved_on}{formatDateDDMMYYYY(d.resolvedAt)}
                         </span>
                       </div>
                     )}
