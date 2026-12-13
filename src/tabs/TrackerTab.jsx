@@ -1212,7 +1212,7 @@ export default function TrackerTab() {
             <button
               type="button"
               onClick={() => {
-                setShowArsenal(false);
+                setArsenalExpanded(false);
                 setAbiLimitMsg('');
                 setTimeout(() => {
                   document.getElementById('tracker-habits')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
