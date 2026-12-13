@@ -1,602 +1,265 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, X, Sparkles, CheckCircle2 } from 'lucide-react';
 import { useRTGStore } from '../store/useRTGStore.js';
 
 export default function AppTour({ onComplete }) {
   const [currentStep, setCurrentStep] = useState(0);
   const [coords, setCoords] = useState(null);
-  const [isMeasuring, setIsMeasuring] = useState(false);
-  const rafRef = useRef(null);
+  const popoverRef = useRef(null);
 
   const lang = useRTGStore(state => state.lang);
   const setActiveTab = useRTGStore(state => state.setActiveTab);
+  const setAlquimiaSubTab = useRTGStore(state => state.setAlquimiaSubTab);
   const theme = useRTGStore(state => state.theme);
   const isLight = theme === 'light';
   const isEs = !lang || lang.startsWith('es');
 
-  // Pasos exhaustivos del AppTour coordinados exactamente (1 al 28)
+  // 12 pasos ágiles de alto valor sincronizados con la arquitectura actual (6 capítulos)
   const steps = [
-    // ── CAPÍTULO 1: TRACKER DE HÁBITOS ──
+    // ── CAPÍTULO 1: TRACKER ──
     {
       elementId: null,
-      placement: 'center',
-      shape: 'rect',
-      emoji: '🔥',
       chapter: isEs ? 'CAPÍTULO 1 • TRACKER' : 'CHAPTER 1 • TRACKER',
       title: isEs ? 'Centro de Comando RTG' : 'RTG Command Center',
       tab: 'tracker',
-      desc: isEs 
-        ? 'Bienvenido a tu ecosistema de soberanía personal. Vamos a realizar un recorrido guiado por cada módulo, sub-pestaña y herramienta de tu imperio.'
-        : 'Welcome to your personal sovereignty ecosystem. Let’s take a guided tour through every module, sub-tab, and tool of your empire.'
-    },
-    {
-      elementId: 'tracker-header',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '🎯',
-      chapter: isEs ? 'CAPÍTULO 1 • TRACKER' : 'CHAPTER 1 • TRACKER',
-      title: isEs ? 'Tracker de Disciplina y Guía' : 'Discipline Tracker & Guide',
-      tab: 'tracker',
-      desc: isEs 
-        ? 'Tu yunque de constancia. Al presionar el título o emoji de cualquier pestaña de la app, abrirás la Guía del Módulo que te explica sus reglas y poder táctico.'
-        : 'Your forge of consistency. Tapping the title or emoji on any tab opens the Module Guide explaining its tactical rules and power.'
-    },
-    {
-      elementId: 'tracker-ikigai',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '⚜️',
-      chapter: isEs ? 'CAPÍTULO 1 • TRACKER' : 'CHAPTER 1 • TRACKER',
-      title: isEs ? 'Propósito Soberano (IKIGAI)' : 'Sovereign Purpose (IKIGAI)',
-      tab: 'tracker',
-      desc: isEs 
-        ? 'Tu Norte Inquebrantable en tipografía dorada en relieve 3D. Representa la razón profunda por la que te levantas a luchar cada día. Puedes tocarlo para configurarlo directamente en Alquimia > Propósito.'
-        : 'Your Unshakable North Star in 3D golden relief typography. Represents the deep reason why you wake up to fight every single day. Tap it to configure it in Alchemy > Purpose.'
-    },
-    {
-      elementId: 'tracker-progress',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '⭕',
-      chapter: isEs ? 'CAPÍTULO 1 • TRACKER' : 'CHAPTER 1 • TRACKER',
-      title: isEs ? 'Anillo de Progreso y Fases' : 'Progress Ring & Phases',
-      tab: 'tracker',
-      desc: isEs 
-        ? 'Mide el porcentaje de hábitos indispensables completados. Superar el 80% califica el día como victoria de élite y mantiene viva tu racha sagrada.'
-        : 'Measures the percentage of non-negotiable habits completed. Reaching over 80% qualifies the day as an elite victory and keeps your streak alive.'
+      desc: isEs
+        ? 'Bienvenido a tu ecosistema de soberanía personal. En 12 pasos rápidos conocerás cada módulo clave de tu imperio.'
+        : 'Welcome to your personal sovereignty ecosystem. In 12 quick steps you will master every core module.'
     },
     {
       elementId: 'tracker-habits',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '⚡',
       chapter: isEs ? 'CAPÍTULO 1 • TRACKER' : 'CHAPTER 1 • TRACKER',
-      title: isEs ? 'Forja Diaria de Hábitos' : 'Daily Habit Forge',
+      title: isEs ? 'Bitácora Operativa Diaria' : 'Daily Operational Log',
       tab: 'tracker',
-      desc: isEs 
-        ? 'Cada casilla es un voto consciente por la identidad del soberano que construyes. Toca cualquier hábito para personalizar su afirmación en primera persona.'
-        : 'Each checkbox is a conscious vote for your sovereign identity. Tap any habit to customize its first-person declaration.'
+      desc: isEs
+        ? 'Tus disciplinas activas siempre arriba, listas para marcar sin hacer scroll. Ajusta tu arsenal o usa el Protocolo ABI debajo.'
+        : 'Your active disciplines right at the top, ready to check off without scrolling.'
     },
+    // ── CAPÍTULO 2: MES ──
     {
-      elementId: 'tracker-deepwork',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🏛️',
-      chapter: isEs ? 'CAPÍTULO 1 • TRACKER' : 'CHAPTER 1 • TRACKER',
-      title: isEs ? 'Banco de Voluntad (WPC)' : 'Willpower Bank (WPC)',
-      tab: 'tracker',
-      desc: isEs 
-        ? 'Acumula Capital de Foco Cognitivo conforme cumples tus disciplinas. Mide matemáticamente la fuerza de tu músculo de atención sin distracciones.'
-        : 'Accumulates Cognitive Focus Capital as you complete daily disciplines. Mathematically measures the strength of your attention muscle without distractions.'
-    },
-
-    // ── CAPÍTULO 2: MES (3 SUB-PESTAÑAS) ──
-    {
-      elementId: 'calendar-subtab-bar',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '📅',
+      elementId: 'calendar-grid-container',
+      fallbackId: 'calendar-header',
       chapter: isEs ? 'CAPÍTULO 2 • MES' : 'CHAPTER 2 • MONTH',
-      title: isEs ? 'Mes: Arquitectura Temporal' : 'Month: Temporal Architecture',
+      title: isEs ? 'Calendario & Streak Engine' : 'Calendar & Streak Engine',
       tab: 'calendar',
-      subtab: 'calendario',
-      subtabType: 'calendar',
-      desc: isEs 
-        ? 'El módulo Mes se divide en 3 sub-pestañas estratégicas: Calendario 📅, Inteligencia 📊 y Revisiones ✍🏼.'
-        : 'The Month module is split into 3 strategic sub-tabs: Calendar 📅, Intelligence 📊, and Reviews ✍🏼.'
+      desc: isEs
+        ? 'Visualiza tu racha viva, tu anillo de dominio diario y tu historial mensual alineado de lunes a domingo, más Signos Vitales e Inteligencia.'
+        : 'Track your live streak ring, monthly calendar (Mon–Sun), Vital Signs and Intelligence.'
     },
+    // ── CAPÍTULO 3: MISIONES ──
     {
-      elementId: 'calendar-view-calendario',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📆',
-      chapter: isEs ? 'CAPÍTULO 2 • MES' : 'CHAPTER 2 • MONTH',
-      title: isEs ? 'Grid Mensual y Bitácoras' : 'Monthly Grid & Daily Logs',
-      tab: 'calendar',
-      subtab: 'calendario',
-      subtabType: 'calendar',
-      desc: isEs 
-        ? 'Visualiza todos los días del mes. Los días en dorado registran victorias de élite. Toca cualquier día para inspeccionar o editar tu bitácora personal.'
-        : 'View all days of the month. Golden days mark elite victories. Tap any day to inspect or edit your personal journal.'
-    },
-    {
-      elementId: 'calendar-view-inteligencia',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📊',
-      chapter: isEs ? 'CAPÍTULO 2 • MES' : 'CHAPTER 2 • MONTH',
-      title: isEs ? 'Inteligencia, Cadena y Trofeos' : 'Intelligence, Chain & Trophies',
-      tab: 'calendar',
-      subtab: 'inteligencia',
-      subtabType: 'calendar',
-      desc: isEs 
-        ? 'Visualiza la Cadena Dorada interactiva de tu racha, tus estadísticas de consistencia y desbloquea trofeos según avances en tus disciplinas.'
-        : 'View the interactive Golden Chain of your streak, consistency stats, and unlock trophies as you advance through your disciplines.'
-    },
-    {
-      elementId: 'calendar-view-revisiones',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '✍🏼',
-      chapter: isEs ? 'CAPÍTULO 2 • MES' : 'CHAPTER 2 • MONTH',
-      title: isEs ? 'Revisiones y Ritual de Cierre Semanal' : 'Reviews & Weekly Closing Ritual',
-      tab: 'calendar',
-      subtab: 'revisiones',
-      subtabType: 'calendar',
-      desc: isEs 
-        ? 'Ritual de Cierre Semanal en 3 pasos: audita tu score de consistencia 5-5-5 de los últimos 7 días, celebra tu mayor victoria en 1 línea y define tu foco clave para la siguiente semana, sellando tu contrato.'
-        : '3-Step Weekly Closing Ritual: audit your 7-day 5-5-5 matrix consistency score, celebrate your major win in 1 line, and define your primary focus for next week, sealing your contract.'
-    },
-
-    // ── CAPÍTULO 3: MISIONES (3 SUB-MÓDULOS) ──
-    {
-      elementId: 'todo-subtab-bar',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '⚔️',
+      elementId: 'todo-header',
       chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
-      title: isEs ? 'Misiones: Arquitectura Táctica' : 'Missions: Tactical Architecture',
+      title: isEs ? 'Orden de Batalla & Deep Work' : 'Order of Battle & Deep Work',
       tab: 'todo',
-      subtab: 'misiones',
-      subtabType: 'todo',
-      desc: isEs 
-        ? 'El módulo Misiones se divide en 3 sub-pestañas: Orden de Batalla ⚔️, Bandeja GTD 📥 y Motor de Fricción ⏱️.'
-        : 'The Missions module is split into 3 sub-tabs: Battle Order ⚔️, GTD Inbox 📥, and Friction Motor ⏱️.'
+      desc: isEs
+        ? 'Ejecuta misiones tácticas, vacía tu Bandeja de Entrada y ataca tareas difíciles en Fricción & Deep Work con acceso directo al Anclaje Kuji-in de 60s.'
+        : 'Execute tactical missions, clear your Inbox and attack hard tasks in Friction & Deep Work.'
     },
-    {
-      elementId: 'todo-view-misiones',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🎯',
-      chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
-      title: isEs ? 'Orden de Batalla & Matriz Eisenhower' : 'Order of Battle & Eisenhower Matrix',
-      tab: 'todo',
-      subtab: 'misiones',
-      subtabType: 'todo',
-      desc: isEs 
-        ? 'Consola táctica con Matriz de Eisenhower (4 cuadrantes: Hazlo ya, Prográmalo, Delégalo, Elimínalo). Prioriza con deadline y lanza bloques de Deep Work.'
-        : 'Tactical console with Eisenhower Matrix (4 quadrants: Do it now, Schedule, Delegate, Delete). Prioritize with deadlines and launch Deep Work blocks.'
-    },
-    {
-      elementId: 'todo-view-inbox',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📥',
-      chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
-      title: isEs ? 'Vaciado Mental Rápido (GTD Inbox)' : 'Quick Brain Dump (GTD Inbox)',
-      tab: 'todo',
-      subtab: 'inbox',
-      subtabType: 'todo',
-      desc: isEs 
-        ? 'Vuelca cualquier pensamiento o pendiente en 1 segundo antes de olvidarlo. Aplica la Regla de < 2 Minutos para resolverlo en el acto o conviértelo en misión táctica con un solo toque.'
-        : 'Dump any thought or pending item in 1 second before it vanishes. Apply the < 2 Minute Rule to resolve it on the spot or convert it into a tactical mission with a single tap.'
-    },
-    {
-      elementId: 'todo-view-friccion',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '⏱️',
-      chapter: isEs ? 'CAPÍTULO 3 • MISIONES' : 'CHAPTER 3 • MISSIONS',
-      title: isEs ? 'Motor de Fricción & Cámara Somática' : 'Friction Motor & Somatic Chamber',
-      tab: 'todo',
-      subtab: 'friccion',
-      subtabType: 'todo',
-      desc: isEs 
-        ? 'Consola Pomodoro para atacar las tareas que evitas, con Cámara de Transmutación de 7 respiraciones específicas por chakra, Escudo Acústico (Ruido Marrón + Binaural) y guía con ojos cerrados.'
-        : 'Pomodoro console to crush the tasks you avoid, featuring a Transmutation Chamber with 7 chakra-specific breathworks, Acoustic Shield (Brown Noise + Binaural), and eyes-closed audio cues.'
-    },
-
-    // ── CAPÍTULO 4: ALQUIMIA (9 SUB-MÓDULOS) ──
+    // ── CAPÍTULO 4: ALQUIMIA (4 PESTAÑAS + ARSENAL) ──
     {
       elementId: 'alquimia-subtab-bar',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '🔮',
       chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Laboratorio de Alquimia (9 Sub-módulos)' : 'Alchemy Lab (9 Sub-modules)',
+      title: isEs ? 'Ingeniería del Estado Interno' : 'Internal State Engineering',
       tab: 'breathing',
-      subtab: 'alquimia',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'El núcleo de biohacking somático de RTG contiene 9 sub-módulos especializados en la barra superior.'
-        : 'The core somatic biohacking lab in RTG holds 9 specialized sub-modules in the top bar.'
+      alquimiaSub: 'vagal',
+      desc: isEs
+        ? '4 pestañas principales (Vagal, Qi > Shen, Kuji-in y Propósito) más acceso inmediato a Códice, Nutrición Táctica, Libros, Imperio Social, Sincronía, Subconsciente y Mente.'
+        : '4 primary tabs (Vagal, Qi > Shen, Kuji-in, Purpose) plus direct pills for Codex, Nutrition, Books and Mind.'
     },
     {
-      elementId: 'alquimia-view-alquimia',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🌀',
+      elementId: 'alquimia-subtab-neidan',
       chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Cámara de Alquimia & 12 Motores (+ Escudo Acústico)' : 'Alchemy Chamber & 12 Engines (+ Acoustic Shield)',
+      title: isEs ? 'Refinamiento Qi > Shen (Neidan)' : 'Qi > Shen Refinement (Neidan)',
       tab: 'breathing',
-      subtab: 'alquimia',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Oráculo del Aliento, 7 respiraciones únicas por chakra y 12 motores guiados (incluyendo Respiración Ósea Gu Sui Xi — "El Qi sigue al Yi"). Activa el Escudo Acústico (Ruido Marrón + Binaural + guía ojos cerrados) para entrenar en cualquier entorno.'
-        : 'Breath Oracle, 7 unique chakra breathworks, and 12 guided engines (including Bone Breathing Gu Sui Xi — "Qi follows Yi"). Toggle the Acoustic Shield (Brown Noise + Binaural + eyes-closed audio cues) to train anywhere.'
+      alquimiaSub: 'neidan',
+      desc: isEs
+        ? 'Analogía de la Vela (San Bao), checklist postural interactivo y temporizador de 3 fases con cierre obligatorio en el Dan Tian Inferior.'
+        : 'Candle Analogy (San Bao), interactive posture checklist and 3-phase timer with mandatory Lower Dan Tian close.'
     },
     {
-      elementId: 'alquimia-pranayama-codex',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📿',
+      elementId: 'alquimia-subtab-kuji',
       chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Códice de Pranayama & Kumbhaka' : 'Pranayama & Kumbhaka Codex',
+      title: isEs ? 'Kuji-in • 9 Sellos de Enfoque' : 'Kuji-in • 9 Focus Seals',
       tab: 'breathing',
-      subtab: 'alquimia',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'La ciencia milenaria de la energía vital: Sahita Kumbhaka (retención con esfuerzo) hacia Kevala Kumbhaka (retención pura espontánea), los 3 canales Nadis, los 4 Bandhas, ratio sagrado 1:4:2 y precauciones vagales.'
-        : 'The ancient science of vital energy: Sahita Kumbhaka (directed effort retention) towards Kevala Kumbhaka (pure spontaneous retention), 3 Nadis, 4 Bandhas, sacred 1:4:2 ratio, and vagal safety.'
+      alquimiaSub: 'kuji',
+      desc: isEs
+        ? 'Ritual Pre-Foco de 60s (Rin > Pyo > Retsu) y matriz de los 9 sellos para inducir calma y foco inmediato antes de ejecutar.'
+        : '60s Pre-Focus Ritual (Rin > Pyo > Retsu) and 9-seal matrix for immediate focus under pressure.'
     },
     {
-      elementId: 'alquimia-view-codex',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📜',
+      elementId: 'alquimia-subtab-proposito',
       chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Códice Dinámico & Repetición Espaciada' : 'Dynamic Codex & Spaced Repetition',
+      title: isEs ? 'Propósito Soberano (Ikigai)' : 'Sovereign Purpose (Ikigai)',
       tab: 'breathing',
-      subtab: 'codex',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Leyes del soberano y Diario de Decisiones con Repetición Espaciada (1, 3, 7 y 14 días para auditar impactos y registrar seguimientos). Además: Biblioteca del Ser con Recuperación Activa y Técnica Feynman.'
-        : 'Sovereign laws and Decisions Journal with Spaced Repetition (1, 3, 7, and 14 days to review outcomes and log follow-ups). Plus: Library of Being with Active Recall and Feynman Technique.'
+      alquimiaSub: 'proposito',
+      desc: isEs
+        ? 'Define tu Norte Inquebrantable y tus metas SPEC. Tu propósito se sincroniza automáticamente con la tarjeta elegante del Tracker.'
+        : 'Define your North Star and SPEC goals. Syncs directly with your Tracker Ikigai card.'
     },
+    // ── CAPÍTULO 5: CAPITAL ──
     {
-      elementId: 'alquimia-view-nutricion',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🥩',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Fuel: Alto Rendimiento & Cultivo de Jing 🦴' : 'Fuel: Peak Nutrition & Jing Cultivation 🦴',
-      tab: 'breathing',
-      subtab: 'nutricion',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Combustible biológico del soberano: ventanas circadianas, filtros clínicos y la nueva cápsula "Jing & Médula" (Gu Sui Xi) con tónicos renales y médula adaptados a alto rendimiento.'
-        : 'Sovereign biological fuel: circadian eating windows, clinical filters, and the new "Jing & Marrow" capsule (Gu Sui Xi) with kidney and bone-marrow tonics adapted for peak performance.'
-    },
-    {
-      elementId: 'alquimia-view-libros',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📚',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Biblioteca del Guerrero' : 'Warrior Library',
-      tab: 'breathing',
-      subtab: 'libros',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Compendio de lecturas fundamentales en mentalidad, estrategia, finanzas y biología. Registra tus libros leídos y enseñanzas clave.'
-        : 'Compendium of fundamental readings on mindset, strategy, finance, and biology. Log your read books and key teachings.'
-    },
-    {
-      elementId: 'alquimia-view-proposito',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '⚜️',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Propósito Soberano & Brújula de Claridad' : 'Sovereign Purpose & Clarity Compass',
-      tab: 'breathing',
-      subtab: 'proposito',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Auditoría profunda de IKIGAI y Brújula de Claridad con la técnica de las Dos Listas: "Mis 5 metas reales" (foco sagrado) vs "Lo que me tienta pero no es esto" (distracciones eliminadas).'
-        : 'Deep IKIGAI audit and Clarity Compass with the Two Lists technique: "My 5 real goals" (sacred focus) vs "What tempts me but is not this" (eliminated distractions).'
-    },
-    {
-      elementId: 'alquimia-view-relaciones',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '👥',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Imperio Social (Círculo de Valor)' : 'Social Empire (Circle of Value)',
-      tab: 'breathing',
-      subtab: 'relaciones',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Audita tus relaciones. Clasifica las personas de tu vida por impacto emocional y estratégico: mentores, aliados, neutros o drenadores.'
-        : 'Audit your relationships. Categorize people in your life by emotional and strategic impact: mentors, allies, neutral, or drainers.'
-    },
-    {
-      elementId: 'alquimia-view-sincronia',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '✨',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Sincronía y Alineación' : 'Synchronicity & Alignment',
-      tab: 'breathing',
-      subtab: 'sincronia',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Registro de sincronicidades, números angelicales y alineación energética para afinar tu intuición en momentos clave.'
-        : 'Log synchronicities, angel numbers, and energetic alignment to tune your intuition at key moments.'
-    },
-    {
-      elementId: 'alquimia-view-subconsciente',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🌙',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Subconsciente (Técnica SATS)' : 'Subconscious (SATS Technique)',
-      tab: 'breathing',
-      subtab: 'subconsciente',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Reprogramación en estado previo al sueño (SATS). Diseña tu escena de logro, visualiza con frecuencias theta/delta antes de dormir.'
-        : 'Pre-sleep state reprogramming (SATS). Design your achievement scene, visualize with theta/delta frequencies before sleep.'
-    },
-    {
-      elementId: 'alquimia-view-mentalidad',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🧠',
-      chapter: isEs ? 'CAPÍTULO 4 • ALQUIMIA' : 'CHAPTER 4 • ALCHEMY',
-      title: isEs ? 'Mente y Resiliencia' : 'Mind & Resilience',
-      tab: 'breathing',
-      subtab: 'mentalidad',
-      subtabType: 'alquimia',
-      desc: isEs 
-        ? 'Ejercicios de reencuadre cognitivo, premeditatio malorum y fortalezas mentales para construir una psicología inquebrantable.'
-        : 'Cognitive reframing exercises, premeditatio malorum, and mental toughness practices for an unshakeable psychology.'
-    },
-
-    // ── CAPÍTULO 5: CAPITAL (5 SUB-MÓDULOS) ──
-    {
-      elementId: 'balanz-subtab-bar',
-      placement: 'bottom',
-      shape: 'rect',
-      emoji: '💰',
+      elementId: 'balanz-header',
       chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Imperio Capital: Arquitectura Modular' : 'Capital Empire: Modular Architecture',
+      title: isEs ? 'Imperio Capital & Escalera' : 'Capital Empire & Ladder',
       tab: 'balanz',
-      subtab: 'resumen',
-      subtabType: 'balanz',
-      desc: isEs 
-        ? 'Tu centro de inteligencia financiera organizado en 5 sub-módulos: Resumen 🏛️, Defensa & Fugas 🛡️, Babilonia 📈, Escalera del Imperio 🏰 y Bóveda EV ⚖️.'
-        : 'Your financial intelligence center organized into 5 sub-modules: Summary 🏛️, Defense & Leaks 🛡️, Babylon 📈, Empire Ladder 🏰, and EV Vault ⚖️.'
+      desc: isEs
+        ? 'Soberanía financiera en tu divisa activa (COP): Presupuesto, Colchón de Paz > Motor de Ingresos > Activos Duros > Inmuebles, y Proyector Babilonia.'
+        : 'Financial sovereignty: Budget, Wealth Ladder and Babylon Compounding Projector.'
     },
     {
-      elementId: 'balanz-view-resumen',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🏛️',
+      elementId: 'balanz-subtabs',
+      fallbackId: 'balanz-header',
       chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Flujo de Caja, KPIs & Babilonia' : 'Cash Flow, KPIs & Babylon Plan',
+      title: isEs ? 'Bóveda de Decisiones & EV' : 'Decisions & EV Vault',
       tab: 'balanz',
-      subtab: 'resumen',
-      subtabType: 'balanz',
-      desc: isEs 
-        ? 'Balance mensual en tiempo real, registro rápido de ingresos/gastos, cálculo de tu valor hora de vida y el flujo de 4 pasos de Babilonia.'
-        : 'Real-time monthly balance, quick income/expense logging, life-hour value calculation, and the 4-step Babylon flow.'
+      desc: isEs
+        ? 'Calcula el Valor Esperado (EV) en 30 segundos antes de arriesgar capital, registra tus decisiones en el Diario y calibra tus parámetros.'
+        : 'Calculate Expected Value (EV) in 30 seconds before risking capital and calibrate your decision journal.'
     },
+    // ── CAPÍTULO 6: SISTEMA & EL GENIO ──
     {
-      elementId: 'balanz-view-defensa',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🛡️',
-      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Defensa: Gastos Fijos, Fugas 50/30/20 & Deudas' : 'Defense: Fixed Expenses, 50/30/20 & Debts',
-      tab: 'balanz',
-      subtab: 'defensa',
-      subtabType: 'balanz',
-      desc: isEs 
-        ? 'Matriz de gastos fijos con checklist mensual, detector de fugas de gastos y gastos hormiga, y simulador de amortización por Efecto Bola de Nieve.'
-        : 'Fixed expenses matrix with monthly checklist, leak/ant spending detector, and accelerated Debt Snowball payoff simulator.'
-    },
-    {
-      elementId: 'balanz-view-babilonia',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '📈',
-      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Babylon Projector & Proyección 5 Años' : 'Babylon Projector & 5-Year Projection',
-      tab: 'balanz',
-      subtab: 'babilonia',
-      subtabType: 'balanz',
-      desc: isEs 
-        ? 'Simula el crecimiento exponencial de tu capital con interés compuesto y visualiza la curva de riqueza proyectada a 5 años de tu imperio.'
-        : 'Simulate the exponential growth of your capital with compound interest and visualize the 5-year wealth curve of your empire.'
-    },
-    {
-      elementId: 'balanz-view-escalera',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '🏰',
-      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Escalera del Imperio (Get Rich, Stay Rich)' : 'Empire Ladder (Get Rich, Stay Rich)',
-      tab: 'balanz',
-      subtab: 'escalera',
-      subtabType: 'balanz',
-      desc: isEs 
-        ? 'Hoja de ruta estratégica en 5 fases (Colchón de Paz ➔ Motor Bastion AI ➔ Activos Duros ➔ Inmuebles). Incluye Bóveda Barbell y Calculadora Cash-on-Cash para Colombia.'
-        : 'Strategic 5-phase roadmap (Peace Cushion ➔ Bastion AI Engine ➔ Hard Assets ➔ Real Estate). Includes Barbell Vault and Cash-on-Cash calculator.'
-    },
-    {
-      elementId: 'balanz-view-boveda_ev',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '⚖️',
-      chapter: isEs ? 'CAPÍTULO 5 • CAPITAL' : 'CHAPTER 5 • CAPITAL',
-      title: isEs ? 'Bóveda de Decisiones & EV (Bill Benter)' : 'EV Decisions Vault (Bill Benter)',
-      tab: 'balanz',
-      subtab: 'boveda_ev',
-      subtabType: 'balanz',
-      desc: isEs 
-        ? 'Toma decisiones con ventaja matemática en 30 segundos. Calcula el Valor Esperado (EV), colchón de error, Criterio de Kelly, sella tus decisiones y audita tu calibración con el Brier Score.'
-        : 'Make decisions with mathematical edge in 30 seconds. Calculates Expected Value (EV), safety cushion, Kelly Criterion, logs decisions, and audits Brier Score.'
-    },
-
-    // ── CAPÍTULO 6: AJUSTES Y EL GENIO ──
-    {
-      elementId: 'buyout-container',
-      placement: 'top',
-      shape: 'rect',
-      emoji: '⚙️',
+      elementId: 'config-header',
       chapter: isEs ? 'CAPÍTULO 6 • SISTEMA' : 'CHAPTER 6 • SYSTEM',
-      title: isEs ? 'Ajustes y Sincronización' : 'Settings & Cloud Sync',
+      title: isEs ? 'Ajustes y Sincronización Nube' : 'Settings & Cloud Sync',
       tab: 'config',
-      desc: isEs 
-        ? 'Ajusta tu configuración, vincula tu cuenta de Google, temas y activa el Buyout Premium para desbloquear módulos de inmediato si rompiste tu racha.'
-        : 'Adjust settings, link Google account, change themes, and activate Premium Buyout to unlock modules immediately.'
+      desc: isEs
+        ? 'Personaliza tema claro/oscuro, divisa COP/USD, respaldos JSON y sincronización segura en la nube con tu cuenta.'
+        : 'Customize light/dark theme, currency, JSON backups and secure cloud sync.'
     },
     {
       elementId: null,
-      placement: 'center',
-      shape: 'rect',
-      emoji: '🧞‍♂️',
       chapter: isEs ? 'CAPÍTULO 6 • SISTEMA' : 'CHAPTER 6 • SYSTEM',
-      title: isEs ? 'El Genio Hub — Tu Tutor Con IA' : 'Genie Hub — Your AI Tutor',
+      title: isEs ? 'El Genio • Mentor IA & SOS' : 'The Genie • AI Mentor & SOS',
       tab: 'tracker',
-      desc: isEs 
-        ? 'En el botón flotante 🧞‍♂️ encontrarás a tu Genio Tutor con IA. Conoce todo sobre tu progreso y responde como un verdadero compañero. ¡Tu imperio te espera!'
-        : 'In the floating 🧞‍♂️ button you’ll find your AI Genie Tutor. He knows everything about your progress and talks like a real friend. Your empire awaits!'
+      desc: isEs
+        ? 'Desde el botón flotante dorado en la esquina inferior derecha abres a El Genio (Mentor IA), Polo a Tierra (SOS), Anclaje Vagal y Cierre Nocturno. ¡A conquistar el día!'
+        : 'Use the floating golden button at the bottom-right to open The Genie (AI Mentor), Grounding SOS, Vagal Anchor and Night Check-in.'
     }
   ];
 
-  const step = steps[currentStep];
+  const step = steps[currentStep] || steps[0];
 
-  // Medir coordenadas del elemento objetivo de forma fluida y sin saltos
-  const updateTargetCoords = useCallback((targetElementId) => {
-    if (!targetElementId) {
+  const scrollAppToTop = useCallback(() => {
+    try {
+      const mainEl = document.querySelector('main');
+      if (mainEl) mainEl.scrollTo({ top: 0, behavior: 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    } catch (_) {}
+  }, []);
+
+  const closeTour = useCallback((markCompletedOnce = false) => {
+    setActiveTab('tracker');
+    localStorage.setItem('rtg_app_tour_done', '1');
+    if (markCompletedOnce) {
+      localStorage.setItem('rtg_app_tour_completed_once', '1');
+    }
+    setTimeout(scrollAppToTop, 60);
+    onComplete();
+  }, [setActiveTab, onComplete, scrollAppToTop]);
+
+  const measureElement = useCallback((id, fallbackId) => {
+    if (!id) {
+      setCoords(null);
+      return true;
+    }
+    const el = document.getElementById(id) || (fallbackId ? document.getElementById(fallbackId) : null);
+    if (!el) return false;
+
+    const rawRect = el.getBoundingClientRect();
+    if (rawRect.width === 0 && rawRect.height === 0) return false;
+
+    // Clamping estricto para que el spotlight nunca invada el header ni envuelva pantallas enteras
+    const safeTop = 76;
+    const maxSpotlightH = Math.min(rawRect.height + 12, window.innerHeight * 0.42);
+    const clampedTop = Math.max(safeTop, Math.min(rawRect.top - 6, window.innerHeight - 160));
+    const clampedLeft = Math.max(8, rawRect.left - 6);
+    const clampedWidth = Math.min(rawRect.width + 12, window.innerWidth - clampedLeft - 8);
+
+    setCoords({
+      top: clampedTop,
+      left: clampedLeft,
+      width: Math.max(40, clampedWidth),
+      height: Math.max(36, maxSpotlightH)
+    });
+    return true;
+  }, []);
+
+  useEffect(() => {
+    let isMounted = true;
+    let timerId = null;
+    let rafId = null;
+
+    if (step.tab) {
+      setActiveTab(step.tab);
+    }
+    if (step.alquimiaSub && setAlquimiaSubTab) {
+      setAlquimiaSubTab(step.alquimiaSub);
+    }
+
+    if (!step.elementId) {
       setCoords(null);
       return;
     }
 
-    const el = document.getElementById(targetElementId);
-    if (el) {
-      const rect = el.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        const pad = 6;
-        setCoords({
-          top: Math.max(0, rect.top - pad),
-          left: Math.max(0, rect.left - pad),
-          width: Math.min(window.innerWidth, rect.width + pad * 2),
-          height: Math.min(window.innerHeight, rect.height + pad * 2),
-          windowWidth: window.innerWidth,
-          windowHeight: window.innerHeight
+    let attempts = 0;
+    const tryLocate = () => {
+      if (!isMounted) return;
+      attempts += 1;
+      const el = document.getElementById(step.elementId) || (step.fallbackId ? document.getElementById(step.fallbackId) : null);
+      if (el) {
+        try {
+          el.scrollIntoView({ behavior: 'instant', block: 'center' });
+        } catch (_) {}
+        rafId = requestAnimationFrame(() => {
+          if (isMounted) measureElement(step.elementId, step.fallbackId);
         });
-      }
-    }
-  }, []);
-
-  // Transición suave de paso, cambio de tab y scroll fluido
-  useEffect(() => {
-    const currentTarget = steps[currentStep];
-    setActiveTab(currentTarget.tab);
-
-    // Activar sub-pestaña si corresponde (soporte modular en Calendar, Balanz, Todo y Alquimia)
-    if (currentTarget.subtab && currentTarget.subtabType) {
-      setTimeout(() => {
-        let subBtnId;
-        if (currentTarget.subtabType === 'calendar') {
-          subBtnId = `calendar-subtab-${currentTarget.subtab}`;
-        } else if (currentTarget.subtabType === 'balanz') {
-          subBtnId = `balanz-subtab-${currentTarget.subtab}`;
-        } else if (currentTarget.subtabType === 'todo') {
-          subBtnId = `todo-subtab-${currentTarget.subtab}`;
-        } else {
-          subBtnId = `alquimia-subtab-${currentTarget.subtab}`;
-        }
-        const subBtn = document.getElementById(subBtnId)
-          || (subBtnId === 'alquimia-subtab-alquimia' ? document.getElementById('alquimia-subtab-vagal') : null);
-        if (subBtn) subBtn.click();
-      }, 50);
-    }
-
-    let isMounted = true;
-    let frameId;
-
-    const findAndTrackElement = () => {
-      if (!currentTarget.elementId) {
-        if (isMounted) setCoords(null);
-        return;
-      }
-
-      let attempts = 0;
-      const maxAttempts = 35;
-      let hasScrolled = false;
-
-      const check = () => {
-        if (!isMounted) return;
-        attempts++;
-        const el = document.getElementById(currentTarget.elementId)
-          || (currentTarget.elementId === 'alquimia-view-alquimia' ? document.getElementById('alquimia-view-vagal') || document.getElementById('alquimia-subtab-vagal') : null);
-
-        if (el) {
-          if (!hasScrolled) {
-            hasScrolled = true;
-            try {
-              el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'nearest' });
-            } catch (_) {}
-          }
-          updateTargetCoords(el.id || currentTarget.elementId);
-          if (attempts < 12) {
-            frameId = requestAnimationFrame(check);
-          }
-        } else if (attempts < maxAttempts) {
-          setTimeout(check, 40);
-        }
-      };
-
-      check();
-    };
-
-    findAndTrackElement();
-
-    const handleWindowChange = () => {
-      if (currentTarget.elementId) {
-        updateTargetCoords(currentTarget.elementId);
+      } else if (attempts < 25) {
+        timerId = setTimeout(tryLocate, 45);
+      } else {
+        setCoords(null);
       }
     };
 
-    window.addEventListener('resize', handleWindowChange, { passive: true });
-    window.addEventListener('scroll', handleWindowChange, { passive: true, capture: true });
+    timerId = setTimeout(tryLocate, 40);
+
+    const handleResizeOrScroll = () => {
+      if (step.elementId) measureElement(step.elementId, step.fallbackId);
+    };
+
+    window.addEventListener('resize', handleResizeOrScroll, { passive: true });
+    window.addEventListener('scroll', handleResizeOrScroll, { passive: true, capture: true });
 
     return () => {
       isMounted = false;
-      if (frameId) cancelAnimationFrame(frameId);
-      window.removeEventListener('resize', handleWindowChange);
-      window.removeEventListener('scroll', handleWindowChange, true);
+      if (timerId) clearTimeout(timerId);
+      if (rafId) cancelAnimationFrame(rafId);
+      window.removeEventListener('resize', handleResizeOrScroll);
+      window.removeEventListener('scroll', handleResizeOrScroll, true);
     };
-  }, [currentStep, updateTargetCoords]);
+  }, [currentStep, step.tab, step.alquimiaSub, step.elementId, step.fallbackId, setActiveTab, setAlquimiaSubTab, measureElement]);
 
-  // El primer tour es obligatorio (sin botón saltar ni Escape) hasta completarlo al menos una vez.
-  const isMandatoryFirstRun = localStorage.getItem('rtg_app_tour_completed_once') !== '1';
+  const handleNext = useCallback(() => {
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+    if (currentStep < steps.length - 1) {
+      setCurrentStep(prev => prev + 1);
+    } else {
+      closeTour(true);
+    }
+  }, [currentStep, steps.length, closeTour]);
 
-  const closeTour = () => {
-    setActiveTab('tracker');
-    localStorage.setItem('rtg_app_tour_done', '1');
-    onComplete();
-  };
+  const handlePrev = useCallback(() => {
+    if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
+    if (currentStep > 0) {
+      setCurrentStep(prev => prev - 1);
+    }
+  }, [currentStep]);
 
-  // Soporte de navegación con teclado
+  // Navegación por teclado (Escape siempre cierra)
   useEffect(() => {
     const handleKeyDown = (e) => {
-      if (e.key === 'ArrowRight' || e.key === ' ') {
+      if (e.key === 'ArrowRight') {
         e.preventDefault();
         handleNext();
       } else if (e.key === 'ArrowLeft') {
@@ -604,91 +267,70 @@ export default function AppTour({ onComplete }) {
         handlePrev();
       } else if (e.key === 'Escape') {
         e.preventDefault();
-        closeTour();
+        closeTour(false);
       }
     };
-
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [currentStep, isMandatoryFirstRun]);
+  }, [handleNext, handlePrev, closeTour]);
 
-  const handleNext = () => {
-    if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
-    if (currentStep < steps.length - 1) {
-      setCurrentStep(prev => prev + 1);
-    } else {
-      setActiveTab('tracker');
-      localStorage.setItem('rtg_app_tour_done', '1');
-      localStorage.setItem('rtg_app_tour_completed_once', '1');
-      onComplete();
-    }
-  };
-
-  const handlePrev = () => {
-    if (navigator.vibrate) try { navigator.vibrate(8); } catch (_) {}
-    if (currentStep > 0) {
-      setCurrentStep(prev => prev - 1);
-    }
-  };
-
-  const handleSkip = () => {
-    setActiveTab('tracker');
-    localStorage.setItem('rtg_app_tour_done', '1');
-    onComplete();
-  };
-
-  // Posicionamiento inteligente y flotante de la tarjeta optimizado para móvil
-  const getPopoverCoordinates = () => {
-    const isMobile = window.innerWidth <= 480;
-    const popoverWidth = isMobile ? Math.min(340, window.innerWidth - 20) : Math.min(320, window.innerWidth - 28);
-    const popoverHeight = isMobile ? 180 : 190;
+  // Posicionamiento con márgenes seguros estrictos (nunca toca header ni barra inferior #nav-bar)
+  const getPopoverStyle = () => {
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const popoverWidth = Math.min(350, vw - 24);
+    const popoverHeight = popoverRef.current?.offsetHeight || 205;
+    const safeTop = 82;
+    const safeBottom = 116; // Altura de #nav-bar + margen inferior seguro
 
     if (!step.elementId || !coords) {
       return {
-        top: '50%',
-        left: '50%',
-        transform: 'translate(-50%, -50%)',
+        top: `${Math.max(safeTop, Math.min(vh - popoverHeight - safeBottom, (vh - popoverHeight) / 2))}px`,
+        left: `${Math.max(12, (vw - popoverWidth) / 2)}px`,
         width: `${popoverWidth}px`
       };
     }
 
-    const idealLeft = coords.left + (coords.width / 2) - (popoverWidth / 2);
-    const clampedLeft = Math.max(10, Math.min(window.innerWidth - popoverWidth - 10, idealLeft));
+    const idealLeft = coords.left + coords.width / 2 - popoverWidth / 2;
+    const clampedLeft = Math.max(12, Math.min(vw - popoverWidth - 12, idealLeft));
 
-    const spaceBelow = window.innerHeight - (coords.top + coords.height);
-    const spaceAbove = coords.top;
-    let computedTop;
+    const spaceBelow = vh - safeBottom - (coords.top + coords.height);
+    const spaceAbove = coords.top - safeTop;
 
-    if (spaceBelow >= popoverHeight + 16) {
-      computedTop = coords.top + coords.height + 8;
-    } else if (spaceAbove >= popoverHeight + 16) {
-      computedTop = coords.top - popoverHeight - 8;
+    let desiredTop;
+    if (spaceBelow >= popoverHeight + 12) {
+      desiredTop = coords.top + coords.height + 12;
+    } else if (spaceAbove >= popoverHeight + 12) {
+      desiredTop = coords.top - popoverHeight - 12;
     } else {
-      computedTop = window.innerHeight - popoverHeight - 75;
+      desiredTop = vh - popoverHeight - safeBottom;
     }
 
-    // Asegurar que no se solape con la barra superior ni la navegación inferior en móvil
-    const minTop = 50;
-    const maxTop = Math.max(minTop, window.innerHeight - popoverHeight - 65);
-    computedTop = Math.max(minTop, Math.min(maxTop, computedTop));
+    const maxTop = Math.max(safeTop, vh - popoverHeight - safeBottom);
+    const clampedTop = Math.max(safeTop, Math.min(maxTop, desiredTop));
 
     return {
-      top: `${computedTop}px`,
+      top: `${clampedTop}px`,
       left: `${clampedLeft}px`,
-      transform: 'none',
       width: `${popoverWidth}px`
     };
   };
 
-  const popoverStyle = getPopoverCoordinates();
+  const popoverStyle = getPopoverStyle();
+  const isLast = currentStep === steps.length - 1;
 
   return createPortal(
-    <div style={{
-      position: 'fixed', inset: 0, zIndex: 999998,
-      pointerEvents: 'auto',
-      overflow: 'hidden'
-    }}>
-      {/* ── Spotlight Suave con Viñeta Fluida ── */}
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 999998,
+        pointerEvents: 'auto',
+        overflow: 'hidden',
+        fontFamily: 'var(--font-ui), system-ui, -apple-system, sans-serif'
+      }}
+    >
+      {/* Spotlight o fondo difuminado */}
       {step.elementId && coords ? (
         <div
           style={{
@@ -697,199 +339,211 @@ export default function AppTour({ onComplete }) {
             left: `${coords.left}px`,
             width: `${coords.width}px`,
             height: `${coords.height}px`,
-            borderRadius: step.shape === 'circle' ? '50%' : '14px',
+            borderRadius: '14px',
             boxShadow: isLight
-              ? '0 0 0 9999px rgba(10, 10, 15, 0.48), 0 0 25px rgba(212, 168, 83, 0.55), inset 0 0 15px rgba(212, 168, 83, 0.2)'
-              : '0 0 0 9999px rgba(0, 0, 0, 0.65), 0 0 30px rgba(212, 168, 83, 0.45), inset 0 0 15px rgba(212, 168, 83, 0.15)',
-            border: '1.5px solid rgba(212, 168, 83, 0.85)',
+              ? '0 0 0 9999px rgba(10, 10, 15, 0.50), 0 0 24px rgba(212, 168, 83, 0.55)'
+              : '0 0 0 9999px rgba(0, 0, 0, 0.68), 0 0 28px rgba(212, 168, 83, 0.45)',
+            border: '1.5px solid rgba(212, 168, 83, 0.9)',
             zIndex: 999998,
             pointerEvents: 'none',
-            transition: 'top 0.4s cubic-bezier(0.16, 1, 0.3, 1), left 0.4s cubic-bezier(0.16, 1, 0.3, 1), width 0.4s cubic-bezier(0.16, 1, 0.3, 1), height 0.4s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.3s ease',
-            animation: 'rtg-spotlight-breathe 3s ease-in-out infinite'
+            transition: 'top 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease'
           }}
         />
       ) : (
         <div
           style={{
-            position: 'fixed', inset: 0,
-            background: isLight ? 'rgba(0, 0, 0, 0.45)' : 'rgba(0, 0, 0, 0.68)',
-            backdropFilter: 'blur(6px)',
-            WebkitBackdropFilter: 'blur(6px)',
+            position: 'fixed',
+            inset: 0,
+            background: isLight ? 'rgba(10, 10, 15, 0.48)' : 'rgba(0, 0, 0, 0.72)',
+            backdropFilter: 'blur(5px)',
+            WebkitBackdropFilter: 'blur(5px)',
             zIndex: 999998,
-            pointerEvents: 'none',
-            transition: 'opacity 0.4s ease'
+            pointerEvents: 'none'
           }}
         />
       )}
 
-      {/* ── Tarjeta Flotante con Glassmorphism & Framer Motion ── */}
+      {/* Tarjeta del Tour (sin parpadeo vacío, con botón X / Omitir y contador Paso X de N) */}
       <div
+        ref={popoverRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={step.title}
         style={{
           position: 'fixed',
           ...popoverStyle,
           zIndex: 999999,
-          transition: 'top 0.15s cubic-bezier(0.16, 1, 0.3, 1), left 0.15s cubic-bezier(0.16, 1, 0.3, 1)'
+          background: isLight ? '#FFFFFF' : '#111116',
+          border: '1.5px solid rgba(212, 168, 83, 0.75)',
+          borderRadius: '18px',
+          padding: '16px 18px',
+          boxShadow: isLight
+            ? '0 18px 45px rgba(0, 0, 0, 0.22)'
+            : '0 20px 50px rgba(0, 0, 0, 0.82), 0 0 24px rgba(212, 168, 83, 0.16)',
+          color: isLight ? '#1E1C18' : '#F5F5F7',
+          transition: 'top 0.22s ease, left 0.22s ease'
         }}
       >
-        <div
-          style={{
-            background: isLight 
-              ? 'rgba(255, 255, 255, 0.95)' 
-              : 'rgba(14, 14, 18, 0.94)',
-            backdropFilter: 'blur(24px) saturate(200%)',
-            WebkitBackdropFilter: 'blur(24px) saturate(200%)',
-            border: isLight 
-              ? '1px solid rgba(212, 168, 83, 0.45)' 
-              : '1px solid rgba(212, 168, 83, 0.35)',
-            borderRadius: '16px',
-            padding: '12px 14px 10px',
-            display: 'flex', flexDirection: 'column',
-            gap: '8px',
-            boxShadow: isLight
-              ? '0 12px 35px rgba(0, 0, 0, 0.12), 0 0 20px rgba(212, 168, 83, 0.25)'
-              : '0 16px 45px rgba(0, 0, 0, 0.85), 0 0 25px rgba(212, 168, 83, 0.2)',
-            boxSizing: 'border-box',
-            maxHeight: '85vh',
-            overflowY: 'auto'
-          }}
-        >
-          {/* Header con Badge de Capítulo y Botón Cerrar */}
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%', borderBottom: '1px solid rgba(212, 168, 83, 0.15)', paddingBottom: '5px' }}>
-            <span style={{
-              display: 'inline-flex', alignItems: 'center', gap: '5px',
-              fontSize: '0.54rem', fontWeight: 900,
-              color: 'var(--gold-mid)', letterSpacing: '0.08em', textTransform: 'uppercase',
-              background: 'rgba(212, 168, 83, 0.08)',
-              padding: '2px 8px', borderRadius: '20px',
-              border: '1px solid rgba(212, 168, 83, 0.2)'
-            }}>
-              <Sparkles size={10} color="var(--gold-mid)" />
-              <span>{step.chapter}</span>
-            </span>
-
-            {!isMandatoryFirstRun && (
-              <button 
-                type="button"
-                onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
-                onMouseDown={(e) => { e.preventDefault(); e.stopPropagation(); handleSkip(); }}
-                onClick={(e) => { e.stopPropagation(); handleSkip(); }} 
-                style={{
-                  background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(212,168,83,0.2)',
-                  color: isLight ? '#444' : 'var(--white-soft)',
-                  cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-                  minWidth: '36px', minHeight: '36px', borderRadius: '50%',
-                  pointerEvents: 'auto', position: 'relative', zIndex: 10,
-                  transition: 'color 0.2s, transform 0.2s'
-                }}
-                title={isEs ? 'Saltar Tour' : 'Skip Tour'}
-              >
-                <X size={14} />
-              </button>
-            )}
-          </div>
-
-          {/* Contenido Animado con AnimatePresence */}
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={currentStep}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-              style={{ textAlign: 'left', width: '100%' }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '4px' }}>
-                {currentStep === 0 ? (
-                  <img 
-                    src="/logo_pwa_ofc.webp" 
-                    alt="RTG Goat" 
-                    style={{ width: '22px', height: '22px', borderRadius: '50%', objectFit: 'cover', border: '1px solid var(--gold-mid)' }} 
-                  />
-                ) : (
-                  <span style={{ fontSize: '1.1rem', lineHeight: 1 }}>{step.emoji}</span>
-                )}
-                <h4 style={{
-                  margin: 0, fontSize: '0.8rem', fontWeight: 900,
-                  color: isLight ? '#1A1814' : 'var(--gold-light)',
-                  letterSpacing: '0.02em', lineHeight: 1.25
-                }}>
-                  {step.title}
-                </h4>
-              </div>
-
-              <p style={{
-                margin: 0, fontSize: '0.66rem',
-                color: isLight ? '#38352F' : 'var(--white-soft)',
-                lineHeight: 1.45, fontWeight: 400
-              }}>
-                {step.desc}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Barra de Progreso Fina y Suave */}
-          <div style={{ width: '100%', height: '3px', background: 'rgba(212,168,83,0.12)', borderRadius: '3px', overflow: 'hidden' }}>
-            <div style={{
-              height: '100%',
-              width: `${((currentStep + 1) / steps.length) * 100}%`,
-              background: 'linear-gradient(90deg, var(--gold-mid), var(--gold-light))',
-              borderRadius: '3px',
-              transition: 'width 0.35s cubic-bezier(0.16, 1, 0.3, 1)'
-            }} />
-          </div>
-
-          {/* Botones de Acción */}
-          <div style={{ display: 'flex', gap: '8px', width: '100%', marginTop: '2px' }}>
-            {currentStep > 0 && (
-              <button 
-                onClick={handlePrev}
-                className="btn-ghost"
-                style={{
-                  flex: 1, minHeight: '38px', padding: '6px 10px',
-                  fontSize: '0.64rem', fontWeight: 800,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '4px',
-                  cursor: 'pointer', borderRadius: '8px',
-                  border: '1px solid rgba(212, 168, 83, 0.25)',
-                  transition: 'all 0.2s ease',
-                  touchAction: 'manipulation'
-                }}
-              >
-                <ChevronLeft size={13} />
-                <span>{isEs ? 'ATRÁS' : 'BACK'}</span>
-              </button>
-            )}
-            <button 
-              onClick={handleNext}
-              className="btn-gold card-glow"
+        {/* Cabecera: Capítulo + Contador + Botón X / Omitir */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px', marginBottom: '10px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '6px', flexWrap: 'wrap' }}>
+            <span
               style={{
-                flex: currentStep > 0 ? 1.6 : 1,
-                minHeight: '38px', padding: '6px 14px',
-                fontSize: '0.65rem', fontWeight: 900,
-                display: 'flex', alignItems: 'center', justifyContent: 'center', gap: '5px',
-                cursor: 'pointer', borderRadius: '8px',
-                background: 'linear-gradient(135deg, var(--gold-mid) 0%, var(--gold-light) 100%)',
-                color: '#000',
-                transition: 'all 0.2s ease',
-                touchAction: 'manipulation'
+                fontSize: '0.58rem',
+                fontWeight: 800,
+                letterSpacing: '0.1em',
+                color: isLight ? '#7A5410' : '#F5D061',
+                background: isLight ? 'rgba(154, 111, 24, 0.12)' : 'rgba(212, 168, 83, 0.14)',
+                border: '1px solid rgba(212, 168, 83, 0.35)',
+                padding: '3px 8px',
+                borderRadius: '999px'
               }}
             >
-              <span>{currentStep === steps.length - 1 ? (isEs ? 'COMPLETAR TOUR ⚔️' : 'COMPLETE TOUR ⚔️') : (isEs ? 'SIGUIENTE' : 'NEXT')}</span>
-              {currentStep < steps.length - 1 && <ChevronRight size={13} />}
-            </button>
+              {step.chapter}
+            </span>
+            <span
+              style={{
+                fontSize: '0.62rem',
+                fontWeight: 700,
+                fontFamily: 'var(--font-mono), monospace',
+                color: isLight ? '#57524A' : '#9CA3AF'
+              }}
+            >
+              {isEs ? `Paso ${currentStep + 1} de ${steps.length}` : `Step ${currentStep + 1} of ${steps.length}`}
+            </span>
           </div>
+
+          <button
+            type="button"
+            onClick={() => closeTour(false)}
+            aria-label={isEs ? 'Omitir tour' : 'Skip tour'}
+            title={isEs ? 'Omitir tour (Esc)' : 'Skip tour (Esc)'}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              background: isLight ? 'rgba(0,0,0,0.05)' : 'rgba(255,255,255,0.06)',
+              border: '1px solid rgba(212, 168, 83, 0.3)',
+              borderRadius: '999px',
+              padding: '4px 8px',
+              color: isLight ? '#57524A' : '#D1D5DB',
+              fontSize: '0.62rem',
+              fontWeight: 700,
+              cursor: 'pointer',
+              flexShrink: 0
+            }}
+          >
+            <span>{isEs ? 'Omitir' : 'Skip'}</span>
+            <X size={13} />
+          </button>
+        </div>
+
+        {/* Título y descripción */}
+        <h4
+          style={{
+            margin: '0 0 6px',
+            fontSize: '0.98rem',
+            fontWeight: 800,
+            color: isLight ? '#1E1C18' : '#FFE8A3',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '6px'
+          }}
+        >
+          <Sparkles size={15} color={isLight ? '#9A6F18' : '#F5D061'} style={{ flexShrink: 0 }} />
+          <span>{step.title}</span>
+        </h4>
+
+        <p
+          style={{
+            margin: '0 0 14px',
+            fontSize: '0.78rem',
+            lineHeight: 1.5,
+            color: isLight ? '#44403C' : '#D1D5DB'
+          }}
+        >
+          {step.desc}
+        </p>
+
+        {/* Barra de progreso */}
+        <div
+          style={{
+            height: '3px',
+            width: '100%',
+            background: isLight ? 'rgba(0,0,0,0.08)' : 'rgba(255,255,255,0.08)',
+            borderRadius: '99px',
+            overflow: 'hidden',
+            marginBottom: '12px'
+          }}
+        >
+          <div
+            style={{
+              height: '100%',
+              width: `${((currentStep + 1) / steps.length) * 100}%`,
+              background: 'linear-gradient(90deg, #D4AF37 0%, #F5D061 100%)',
+              transition: 'width 0.25s ease'
+            }}
+          />
+        </div>
+
+        {/* Controles Atrás / Siguiente */}
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
+          <button
+            type="button"
+            onClick={handlePrev}
+            disabled={currentStep === 0}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '4px',
+              padding: '8px 12px',
+              borderRadius: '10px',
+              border: '1px solid rgba(212, 168, 83, 0.3)',
+              background: 'transparent',
+              color: currentStep === 0 ? (isLight ? '#A8A29E' : '#52525B') : (isLight ? '#1E1C18' : '#F5F5F7'),
+              fontSize: '0.7rem',
+              fontWeight: 700,
+              cursor: currentStep === 0 ? 'not-allowed' : 'pointer',
+              opacity: currentStep === 0 ? 0.5 : 1
+            }}
+          >
+            <ChevronLeft size={14} />
+            <span>{isEs ? 'ATRÁS' : 'BACK'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleNext}
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              gap: '5px',
+              padding: '8px 16px',
+              borderRadius: '10px',
+              border: 'none',
+              background: 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)',
+              color: '#0B0B0D',
+              fontSize: '0.72rem',
+              fontWeight: 900,
+              letterSpacing: '0.05em',
+              cursor: 'pointer',
+              boxShadow: '0 4px 14px rgba(212, 168, 83, 0.35)'
+            }}
+          >
+            {isLast ? (
+              <>
+                <CheckCircle2 size={14} />
+                <span>{isEs ? 'COMPLETAR TOUR' : 'FINISH TOUR'}</span>
+              </>
+            ) : (
+              <>
+                <span>{isEs ? 'SIGUIENTE' : 'NEXT'}</span>
+                <ChevronRight size={14} />
+              </>
+            )}
+          </button>
         </div>
       </div>
-
-      <style>{`
-        @keyframes rtg-spotlight-breathe {
-          0%, 100% {
-            border-color: rgba(212, 168, 83, 0.85);
-          }
-          50% {
-            border-color: rgba(250, 225, 160, 1);
-          }
-        }
-      `}</style>
     </div>,
     document.body
   );

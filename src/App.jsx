@@ -1226,16 +1226,17 @@ export default function App() {
                       width: '54px',
                       height: '54px',
                       borderRadius: '50%',
-                      background: isActive ? 'var(--gold-gradient)' : (theme === 'light' ? 'rgba(212,168,83,0.16)' : 'rgba(212,168,83,0.12)'),
+                      background: isActive ? 'var(--gold-gradient)' : 'var(--black-rich)',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'center',
-                      border: isActive ? 'none' : '1px solid rgba(212,168,83,0.35)',
-                      boxShadow: isActive ? '0 8px 24px rgba(212,168,83,0.4)' : '0 4px 12px rgba(0,0,0,0.35)',
-                      transition: 'all 0.3s ease',
+                      border: isActive ? 'none' : '1px solid var(--black-border)',
+                      boxShadow: isActive ? '0 8px 24px rgba(212,168,83,0.4)' : '0 2px 8px rgba(0,0,0,0.12)',
+                      opacity: isActive ? 1 : 0.78,
+                      transition: 'all 0.25s ease',
                       flexShrink: 0
                     }}>
-                      <Icon size={25} color={isActive ? 'var(--black-void)' : 'var(--gold-mid)'} />
+                      <Icon size={25} color={isActive ? 'var(--black-void)' : inactiveColor} />
                     </span>
                     <span style={{
                       fontSize: '0.62rem',
