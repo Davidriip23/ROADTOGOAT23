@@ -1272,28 +1272,34 @@ export default function TrackerTab() {
           background: 'rgba(212,168,83,0.02)',
           border: '1px dashed rgba(212,168,83,0.22)',
           borderRadius: 'var(--radius-lg)',
-          padding: '12px 16px',
+          padding: '18px 20px',
           marginBottom: '18px',
           textAlign: 'center',
-          boxShadow: '0 0 15px rgba(212,168,83,0.02)',
+          boxShadow: '0 0 15px rgba(212,168,83,0.04)',
           cursor: !ikigaiMap?.proposito ? 'pointer' : 'default',
           transition: 'all 0.2s'
         }}
       >
-        <span style={{ fontSize: '0.58rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.12em', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '6px', textTransform: 'uppercase' }}>
+        <span style={{ fontSize: '0.58rem', fontWeight: 900, color: 'var(--gold-mid)', letterSpacing: '0.14em', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', gap: '6px', marginBottom: '8px', textTransform: 'uppercase' }}>
           <Compass size={13} color="var(--gold-mid)" />
           <span>{lang.startsWith('en') ? 'MY SOVEREIGN PURPOSE (IKIGAI)' : 'MI PROPÓSITO SOBERANO (IKIGAI)'}</span>
         </span>
         <p style={{ 
-          fontFamily: "var(--font-ui)",
-          fontSize: '0.92rem', 
-          fontWeight: 800, 
+          fontFamily: "'Cormorant Garamond', Georgia, serif",
+          fontStyle: 'italic',
+          fontSize: '1.55rem', 
+          fontWeight: 600, 
+          letterSpacing: '0.02em',
           margin: 0, 
-          lineHeight: 1.4,
-          background: 'linear-gradient(185deg, #FFE8A3 0%, #D4A853 45%, #9A7426 80%, #F5E5C0 100%)',
+          lineHeight: 1.28,
+          background: theme === 'light'
+            ? 'linear-gradient(135deg, #8B651A 0%, #B8860B 50%, #7A5410 100%)'
+            : 'linear-gradient(185deg, #FFF3C4 0%, #E5C158 45%, #B8860B 85%, #F5E5C0 100%)',
           WebkitBackgroundClip: 'text',
           WebkitTextFillColor: 'transparent',
-          filter: 'drop-shadow(0 2px 4px rgba(0, 0, 0, 0.45))'
+          filter: theme === 'light'
+            ? 'drop-shadow(0 1px 1px rgba(139, 101, 26, 0.14))'
+            : 'drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55))'
         }}>
           {(() => {
             const cleanProp = (ikigaiMap?.proposito || '').replace(/^\+\s*|\s*\+$/g, '').trim();
