@@ -903,15 +903,15 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
         </p>
       </div>
 
-      {/* BARRA UNIFICADA DE 4 SUBPESTAÑAS CARBON & GOLD (sin truncamiento) */}
+      {/* BARRA UNIFICADA DE 4 SUBPESTAÑAS (adaptativa a tema claro y oscuro) */}
       <div
         id="alquimia-subtab-bar"
         style={{
           display: 'grid',
           gridTemplateColumns: 'repeat(4, 1fr)',
           gap: '6px',
-          background: '#0B0B0D',
-          border: '1px solid rgba(212, 175, 55, 0.28)',
+          background: 'var(--black-card)',
+          border: '1px solid var(--black-border)',
           borderRadius: '12px',
           padding: '5px',
           marginBottom: '10px'
@@ -931,8 +931,8 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
               }}
               style={{
                 background: isActive ? 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)' : 'transparent',
-                color: isActive ? '#0B0B0D' : '#F5F5F7',
-                border: isActive ? '1px solid #F5D061' : '1px solid transparent',
+                color: isActive ? '#0B0B0D' : 'var(--white-soft)',
+                border: isActive ? '1px solid #D4AF37' : '1px solid transparent',
                 borderRadius: '8px',
                 padding: '9px 4px',
                 cursor: 'pointer',
@@ -949,7 +949,7 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
                 transition: 'all 0.2s ease'
               }}
             >
-              <TabIcon size={15} color={isActive ? '#0B0B0D' : '#D4AF37'} strokeWidth={2.2} />
+              <TabIcon size={15} color={isActive ? '#0B0B0D' : 'var(--gold-mid)'} strokeWidth={2.2} />
               <span>{tabItem.label}</span>
             </button>
           );
@@ -985,11 +985,11 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
                 }
               }}
               style={{
-                background: selected ? 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)' : 'rgba(11, 11, 13, 0.88)',
-                border: `1px solid ${selected ? '#F5D061' : 'rgba(212, 175, 55, 0.28)'}`,
+                background: selected ? 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)' : 'var(--black-card)',
+                border: `1px solid ${selected ? '#D4AF37' : 'var(--black-border)'}`,
                 borderRadius: '999px',
                 padding: '6px 12px',
-                color: selected ? '#0B0B0D' : '#F3F4F6',
+                color: selected ? '#0B0B0D' : 'var(--white-soft)',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
@@ -999,7 +999,7 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
                 transition: 'all 0.18s ease'
               }}
             >
-              <ToolIcon size={13} color={selected ? '#0B0B0D' : '#D4AF37'} />
+              <ToolIcon size={13} color={selected ? '#0B0B0D' : 'var(--gold-mid)'} />
               <span>{tool.label}</span>
             </button>
           );

@@ -21,6 +21,7 @@ export default function CalendarTab() {
   const [editJournal, setEditJournal] = useState(['', '', '']);
   const [subtab, setSubtab] = useState('calendario');
   const [showInfo, setShowInfo] = useState(false);
+  const [showRupture, setShowRupture] = useState(false);
 
   // Zustand Store Hooks
   const lang = useRTGStore(state => state.lang);
@@ -110,7 +111,6 @@ export default function CalendarTab() {
     } catch { return 0; }
   });
   const maxStreak = Math.max(storedMaxStreak, currentStreak);
-  const [showRupture, setShowRupture] = useState(false);
   const [selectedMilestone, setSelectedMilestone] = useState(null);
   const [isPlayingFireworks, setIsPlayingFireworks] = useState(false);
 

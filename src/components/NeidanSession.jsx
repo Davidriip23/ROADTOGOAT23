@@ -176,7 +176,7 @@ export default function NeidanSession() {
   const ringDashoffset = ringCircumference * (1 - phaseProgress);
 
   return (
-    <div id="neidan-session-root" className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: '#F5F5F7' }}>
+    <div id="neidan-session-root" className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: 'var(--white-soft)' }}>
       {/* Safety Notice Banner */}
       <div
         role="note"
@@ -192,8 +192,8 @@ export default function NeidanSession() {
         }}
       >
         <ShieldAlert size={18} color="#F5D061" style={{ flexShrink: 0, marginTop: '2px' }} />
-        <div style={{ fontSize: '0.73rem', lineHeight: 1.48, color: 'rgba(245, 245, 247, 0.9)' }}>
-          <strong style={{ color: '#F5D061', letterSpacing: '0.04em', textTransform: 'uppercase', fontSize: '0.66rem', display: 'block', marginBottom: '2px' }}>
+        <div style={{ fontSize: '0.73rem', lineHeight: 1.48, color: 'var(--white-dim)' }}>
+          <strong style={{ color: 'var(--gold-light)', letterSpacing: '0.04em', textTransform: 'uppercase', fontSize: '0.66rem', display: 'block', marginBottom: '2px' }}>
             Aviso de Seguridad Fisiológica
           </strong>
           {protocol.safetyNotice}
@@ -203,7 +203,7 @@ export default function NeidanSession() {
       {/* Header Card */}
       <div
         style={{
-          background: '#0B0B0D',
+          background: 'var(--black-card)',
           border: '1px solid rgba(212, 175, 55, 0.28)',
           borderRadius: '14px',
           padding: '18px',
@@ -232,10 +232,10 @@ export default function NeidanSession() {
               NEIDAN · {protocol.totalDurationLabel}
             </span>
           </div>
-          <h3 style={{ margin: '4px 0 2px', fontSize: '1.2rem', fontWeight: 800, color: '#F5D061', letterSpacing: '0.02em' }}>
+          <h3 style={{ margin: '4px 0 2px', fontSize: '1.2rem', fontWeight: 800, color: 'var(--gold-light)', letterSpacing: '0.02em' }}>
             {protocol.title}
           </h3>
-          <p style={{ margin: 0, fontSize: '0.76rem', color: 'rgba(245, 245, 247, 0.7)' }}>
+          <p style={{ margin: 0, fontSize: '0.76rem', color: 'var(--white-dim)' }}>
             {protocol.subtitle}
           </p>
         </div>
@@ -253,10 +253,10 @@ export default function NeidanSession() {
         >
           <Award size={16} color="#F5D061" />
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.95rem', fontWeight: 900, color: '#F5D061', lineHeight: 1 }}>
+            <div style={{ fontSize: '0.95rem', fontWeight: 900, color: 'var(--gold-light)', lineHeight: 1 }}>
               {completedCount}
             </div>
-            <div style={{ fontSize: '0.56rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(245, 245, 247, 0.65)' }}>
+            <div style={{ fontSize: '0.56rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--white-dim)' }}>
               Sesiones Completadas
             </div>
           </div>
@@ -266,7 +266,7 @@ export default function NeidanSession() {
       {/* (a) Collapsible Card: Analogía de la Vela (San Bao) & Los 4 Pilares */}
       <div
         style={{
-          background: '#0B0B0D',
+          background: 'var(--black-card)',
           border: '1px solid rgba(212, 175, 55, 0.24)',
           borderRadius: '14px',
           overflow: 'hidden'
@@ -284,7 +284,7 @@ export default function NeidanSession() {
             alignItems: 'center',
             justifyContent: 'space-between',
             cursor: 'pointer',
-            color: '#F5D061'
+            color: 'var(--gold-light)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -342,16 +342,16 @@ export default function NeidanSession() {
 
               <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.73rem', lineHeight: 1.42 }}>
                 <div>
-                  <span style={{ color: '#F5D061', fontWeight: 800 }}>SHEN · </span>
-                  <span style={{ color: 'rgba(245, 245, 247, 0.88)' }}>{protocol.candleAnalogy.shen}</span>
+                  <span style={{ color: 'var(--gold-light)', fontWeight: 800 }}>SHEN · </span>
+                  <span style={{ color: 'var(--white-dim)' }}>{protocol.candleAnalogy.shen}</span>
                 </div>
                 <div>
-                  <span style={{ color: '#D4AF37', fontWeight: 800 }}>QI · </span>
-                  <span style={{ color: 'rgba(245, 245, 247, 0.88)' }}>{protocol.candleAnalogy.qi}</span>
+                  <span style={{ color: 'var(--gold-mid)', fontWeight: 800 }}>QI · </span>
+                  <span style={{ color: 'var(--white-dim)' }}>{protocol.candleAnalogy.qi}</span>
                 </div>
                 <div>
                   <span style={{ color: '#C5A030', fontWeight: 800 }}>JING · </span>
-                  <span style={{ color: 'rgba(245, 245, 247, 0.88)' }}>{protocol.candleAnalogy.jing}</span>
+                  <span style={{ color: 'var(--white-dim)' }}>{protocol.candleAnalogy.jing}</span>
                 </div>
               </div>
             </div>
@@ -368,10 +368,10 @@ export default function NeidanSession() {
                     padding: '11px 12px'
                   }}
                 >
-                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: '#F5D061', marginBottom: '4px' }}>
+                  <div style={{ fontSize: '0.72rem', fontWeight: 800, color: 'var(--gold-light)', marginBottom: '4px' }}>
                     {p.title}
                   </div>
-                  <div style={{ fontSize: '0.69rem', color: 'rgba(245, 245, 247, 0.76)', lineHeight: 1.42 }}>
+                  <div style={{ fontSize: '0.69rem', color: 'var(--white-dim)', lineHeight: 1.42 }}>
                     {p.summary}
                   </div>
                 </div>
@@ -384,7 +384,7 @@ export default function NeidanSession() {
       {/* (b) Interactive 4-Step Posture Checklist + Carbon & Gold SVG Silhouette */}
       <div
         style={{
-          background: '#0B0B0D',
+          background: 'var(--black-card)',
           border: '1px solid rgba(212, 175, 55, 0.26)',
           borderRadius: '14px',
           padding: '16px'
@@ -392,10 +392,10 @@ export default function NeidanSession() {
       >
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '12px', flexWrap: 'wrap', gap: '8px' }}>
           <div>
-            <span style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.12em', color: '#D4AF37', textTransform: 'uppercase' }}>
+            <span style={{ fontSize: '0.62rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--gold-mid)', textTransform: 'uppercase' }}>
               Calibración Somática Previa
             </span>
-            <h4 style={{ margin: '2px 0 0', fontSize: '0.95rem', fontWeight: 800, color: '#F5F5F7' }}>
+            <h4 style={{ margin: '2px 0 0', fontSize: '0.95rem', fontWeight: 800, color: 'var(--white-soft)' }}>
               Checklist Postural de 4 Puntos + Dan Tian Inferior
             </h4>
           </div>
@@ -594,7 +594,7 @@ export default function NeidanSession() {
                     <div style={{ fontSize: '0.76rem', fontWeight: 800, color: active ? '#F5D061' : '#F5F5F7', marginBottom: '2px' }}>
                       {item.label}
                     </div>
-                    <div style={{ fontSize: '0.68rem', color: 'rgba(245, 245, 247, 0.72)', lineHeight: 1.38 }}>
+                    <div style={{ fontSize: '0.68rem', color: 'var(--white-dim)', lineHeight: 1.38 }}>
                       {item.cue}
                     </div>
                   </div>
@@ -608,7 +608,7 @@ export default function NeidanSession() {
       {/* (c) 3-Phase Guided Timer with Mandatory Phase 3 Close */}
       <div
         style={{
-          background: '#0B0B0D',
+          background: 'var(--black-card)',
           border: `1.5px solid ${phaseIdx === 2 ? '#F5D061' : 'rgba(212, 175, 55, 0.32)'}`,
           borderRadius: '14px',
           padding: '20px 18px',
@@ -646,7 +646,7 @@ export default function NeidanSession() {
                 <div style={{ fontSize: '0.58rem', fontWeight: 800, color: isCurrent ? '#F5D061' : 'rgba(245, 245, 247, 0.6)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>
                   Fase {idx + 1} {ph.mandatoryClose ? '· Cierre' : ''}
                 </div>
-                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: '#F5F5F7', marginTop: '2px' }}>
+                <div style={{ fontSize: '0.7rem', fontWeight: 700, color: 'var(--white-soft)', marginTop: '2px' }}>
                   {formatMMSS(ph.durationSec)}
                 </div>
               </button>
@@ -666,7 +666,7 @@ export default function NeidanSession() {
               alignItems: 'center',
               gap: '8px',
               fontSize: '0.72rem',
-              color: '#F5D061'
+              color: 'var(--gold-light)'
             }}
           >
             <AlertTriangle size={16} color="#F5D061" style={{ flexShrink: 0 }} />
@@ -687,7 +687,7 @@ export default function NeidanSession() {
               textAlign: 'center',
               fontSize: '0.75rem',
               fontWeight: 700,
-              color: '#F5D061'
+              color: 'var(--gold-light)'
             }}
           >
             Sesión Neidan sellada en Dan Tian Inferior. Claridad estable lista para ejecutar.
@@ -722,19 +722,19 @@ export default function NeidanSession() {
                 justifyContent: 'center'
               }}
             >
-              <div style={{ fontSize: '2.1rem', fontWeight: 900, color: '#F5F5F7', fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
+              <div style={{ fontSize: '2.1rem', fontWeight: 900, color: 'var(--white-soft)', fontFamily: 'var(--font-mono)', letterSpacing: '-0.03em' }}>
                 {formatMMSS(secondsLeft)}
               </div>
-              <div style={{ fontSize: '0.58rem', fontWeight: 800, letterSpacing: '0.12em', color: '#D4AF37', textTransform: 'uppercase', marginTop: '4px' }}>
+              <div style={{ fontSize: '0.58rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--gold-mid)', textTransform: 'uppercase', marginTop: '4px' }}>
                 {currentPhase.mandatoryClose ? 'ANCLAJE OBLIGATORIO' : isRunning ? 'EN CURSO' : 'PREPARADO'}
               </div>
             </div>
           </div>
 
-          <h4 style={{ margin: '0 0 6px', fontSize: '0.98rem', fontWeight: 800, color: '#F5D061' }}>
+          <h4 style={{ margin: '0 0 6px', fontSize: '0.98rem', fontWeight: 800, color: 'var(--gold-light)' }}>
             {currentPhase.title}
           </h4>
-          <p style={{ margin: '0 auto 18px', maxWidth: '460px', fontSize: '0.76rem', color: 'rgba(245, 245, 247, 0.84)', lineHeight: 1.5 }}>
+          <p style={{ margin: '0 auto 18px', maxWidth: '460px', fontSize: '0.76rem', color: 'var(--white-dim)', lineHeight: 1.5 }}>
             {currentPhase.instruction}
           </p>
 
@@ -770,7 +770,7 @@ export default function NeidanSession() {
                 onClick={handlePause}
                 style={{
                   background: 'rgba(212, 175, 55, 0.14)',
-                  color: '#F5D061',
+                  color: 'var(--gold-light)',
                   border: '1px solid #D4AF37',
                   borderRadius: '10px',
                   padding: '11px 20px',
@@ -796,7 +796,7 @@ export default function NeidanSession() {
                 onClick={handleStopOrClose}
                 style={{
                   background: 'rgba(255, 255, 255, 0.03)',
-                  color: '#F5D061',
+                  color: 'var(--gold-light)',
                   border: '1px solid rgba(212, 175, 55, 0.4)',
                   borderRadius: '10px',
                   padding: '11px 16px',
@@ -822,7 +822,7 @@ export default function NeidanSession() {
                 onClick={handleResetFull}
                 style={{
                   background: 'transparent',
-                  color: 'rgba(245, 245, 247, 0.75)',
+                  color: 'var(--white-dim)',
                   border: '1px solid rgba(212, 175, 55, 0.28)',
                   borderRadius: '10px',
                   padding: '11px 16px',
@@ -845,7 +845,7 @@ export default function NeidanSession() {
       {/* (d) Collapsible Pragmatic Nutrition Support Accordion */}
       <div
         style={{
-          background: '#0B0B0D',
+          background: 'var(--black-card)',
           border: '1px solid rgba(212, 175, 55, 0.22)',
           borderRadius: '14px',
           overflow: 'hidden'
@@ -863,7 +863,7 @@ export default function NeidanSession() {
             alignItems: 'center',
             justifyContent: 'space-between',
             cursor: 'pointer',
-            color: '#F5D061'
+            color: 'var(--gold-light)'
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
@@ -877,7 +877,7 @@ export default function NeidanSession() {
 
         {showNutrition && (
           <div style={{ padding: '12px 16px 18px', borderTop: '1px solid rgba(212, 175, 55, 0.14)', display: 'flex', flexDirection: 'column', gap: '12px' }}>
-            <p style={{ margin: 0, fontSize: '0.73rem', color: 'rgba(245, 245, 247, 0.85)', lineHeight: 1.45 }}>
+            <p style={{ margin: 0, fontSize: '0.73rem', color: 'var(--white-dim)', lineHeight: 1.45 }}>
               {protocol.nutritionSupport.note}
             </p>
 
@@ -890,10 +890,10 @@ export default function NeidanSession() {
                   padding: '12px'
                 }}
               >
-                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#F5D061', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--gold-light)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
                   Favorecer (Ligereza & Claridad)
                 </div>
-                <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.7rem', color: 'rgba(245, 245, 247, 0.82)', lineHeight: 1.4 }}>
+                <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.7rem', color: 'var(--white-dim)', lineHeight: 1.4 }}>
                   {protocol.nutritionSupport.favor.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -908,10 +908,10 @@ export default function NeidanSession() {
                   padding: '12px'
                 }}
               >
-                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: '#D4AF37', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
+                <div style={{ fontSize: '0.68rem', fontWeight: 800, color: 'var(--gold-mid)', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>
                   Evitar 2–3 h Antes de Sentarte
                 </div>
-                <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.7rem', color: 'rgba(245, 245, 247, 0.78)', lineHeight: 1.4 }}>
+                <ul style={{ margin: 0, paddingLeft: '16px', display: 'flex', flexDirection: 'column', gap: '6px', fontSize: '0.7rem', color: 'var(--white-dim)', lineHeight: 1.4 }}>
                   {protocol.nutritionSupport.avoidBeforePractice.map((item, idx) => (
                     <li key={idx}>{item}</li>
                   ))}
@@ -922,7 +922,7 @@ export default function NeidanSession() {
             <div
               style={{
                 fontSize: '0.66rem',
-                color: 'rgba(245, 245, 247, 0.58)',
+                color: 'var(--white-dim)',
                 borderTop: '1px dashed rgba(212, 175, 55, 0.2)',
                 paddingTop: '10px',
                 fontStyle: 'italic'

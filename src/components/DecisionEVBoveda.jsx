@@ -336,7 +336,7 @@ export default function DecisionEVBoveda() {
   });
 
   return (
-    <div className="card animate-fadeUp" style={{ padding: '20px', marginBottom: '22px', border: '1px solid rgba(212,168,83,0.3)', background: 'linear-gradient(180deg, rgba(20,20,22,0.95) 0%, rgba(11,11,12,0.98) 100%)' }}>
+    <div className="card animate-fadeUp" style={{ padding: '20px', marginBottom: '22px', border: '1px solid var(--black-border)', background: 'var(--black-card)' }}>
       
       {/* ── ENCABEZADO PRINCIPAL ── */}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '16px', flexWrap: 'wrap', gap: '10px' }}>
@@ -359,7 +359,7 @@ export default function DecisionEVBoveda() {
       </div>
 
       {/* ── BARRA DE SUBTABS ── */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: '6px', marginBottom: '20px', borderBottom: '1px solid rgba(255,255,255,0.08)', paddingBottom: '10px' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(125px, 1fr))', gap: '6px', marginBottom: '20px', borderBottom: '1px solid var(--black-border)', paddingBottom: '10px' }}>
         {[
           { id: 'calc', label: 'Calculadora 30s', count: null },
           { id: 'journal', label: 'Diario', count: decisions.length },
@@ -370,9 +370,9 @@ export default function DecisionEVBoveda() {
             key={tab.id}
             onClick={() => setSubTab(tab.id)}
             style={{
-              background: subTab === tab.id ? 'var(--gold-mid)' : 'rgba(255,255,255,0.04)',
-              color: subTab === tab.id ? '#0B0B0C' : 'var(--white-soft)',
-              border: subTab === tab.id ? '1px solid var(--gold-light)' : '1px solid rgba(255,255,255,0.08)',
+              background: subTab === tab.id ? 'var(--gold-mid)' : 'var(--black-rich)',
+              color: subTab === tab.id ? '#FFFFFF' : 'var(--white-soft)',
+              border: subTab === tab.id ? '1px solid var(--gold-mid)' : '1px solid var(--black-border)',
               borderRadius: '20px',
               padding: '7px 10px',
               fontSize: '0.68rem',
@@ -389,8 +389,8 @@ export default function DecisionEVBoveda() {
             {tab.label}
             {tab.count !== null && (
               <span style={{
-                background: subTab === tab.id ? '#000' : 'rgba(212,168,83,0.3)',
-                color: subTab === tab.id ? 'var(--gold-light)' : '#fff',
+                background: subTab === tab.id ? 'rgba(0,0,0,0.28)' : 'rgba(212,168,83,0.22)',
+                color: subTab === tab.id ? '#FFFFFF' : 'var(--gold-light)',
                 fontSize: '0.58rem',
                 padding: '1px 6px',
                 borderRadius: '10px',

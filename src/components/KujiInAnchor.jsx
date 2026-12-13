@@ -290,11 +290,11 @@ export default function KujiInAnchor() {
   const selectedSeal = protocol.seals.find(s => s.order === selectedSealOrder) || null;
 
   return (
-    <div id="kuji-in-anchor-root" className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: '#F5F5F7' }}>
+    <div id="kuji-in-anchor-root" className="animate-fadeIn" style={{ display: 'flex', flexDirection: 'column', gap: '18px', color: 'var(--white-soft)' }}>
       {/* Header + Sessions Counter */}
       <div
         style={{
-          background: '#0B0B0D',
+          background: 'var(--black-card)',
           border: '1px solid rgba(212, 175, 55, 0.28)',
           borderRadius: '14px',
           padding: '18px',
@@ -320,13 +320,13 @@ export default function KujiInAnchor() {
           >
             KUJI-IN · ANCLAJE NEUROMOTOR
           </span>
-          <h3 style={{ margin: '6px 0 2px', fontSize: '1.16rem', fontWeight: 800, color: '#F5D061' }}>
+          <h3 style={{ margin: '6px 0 2px', fontSize: '1.16rem', fontWeight: 800, color: 'var(--gold-light)' }}>
             {protocol.title}
           </h3>
-          <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: 'rgba(245, 245, 247, 0.72)' }}>
+          <p style={{ margin: '0 0 6px', fontSize: '0.75rem', color: 'var(--white-dim)' }}>
             {protocol.subtitle}
           </p>
-          <p style={{ margin: 0, fontSize: '0.67rem', color: 'rgba(245, 245, 247, 0.56)', lineHeight: 1.4 }}>
+          <p style={{ margin: 0, fontSize: '0.67rem', color: 'var(--white-dim)', lineHeight: 1.4 }}>
             {protocol.originNote}
           </p>
         </div>
@@ -344,10 +344,10 @@ export default function KujiInAnchor() {
         >
           <Award size={16} color="#F5D061" />
           <div style={{ textAlign: 'right' }}>
-            <div style={{ fontSize: '0.95rem', fontWeight: 900, color: '#F5D061', lineHeight: 1 }}>
+            <div style={{ fontSize: '0.95rem', fontWeight: 900, color: 'var(--gold-light)', lineHeight: 1 }}>
               {sessionsCount}
             </div>
-            <div style={{ fontSize: '0.56rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'rgba(245, 245, 247, 0.65)' }}>
+            <div style={{ fontSize: '0.56rem', letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--white-dim)' }}>
               Anclajes Sellados
             </div>
           </div>
@@ -366,7 +366,7 @@ export default function KujiInAnchor() {
       >
         {ritualMode === 'idle' && (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'center', textAlign: 'center' }}>
-            <div style={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.12em', color: '#D4AF37', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.66rem', fontWeight: 800, letterSpacing: '0.12em', color: 'var(--gold-mid)', textTransform: 'uppercase' }}>
               Secuencia Táctica de Entrada (20s × 3)
             </div>
             <button
@@ -395,7 +395,7 @@ export default function KujiInAnchor() {
               <Sparkles size={16} />
               Ritual Pre-Foco 60s (3 Sellos: Rin → Pyō → Retsu)
             </button>
-            <span style={{ fontSize: '0.68rem', color: 'rgba(245, 245, 247, 0.65)' }}>
+            <span style={{ fontSize: '0.68rem', color: 'var(--white-dim)' }}>
               Firmeza corporal (Rin) · Dirección de energía (Pyō) · Corte de distracción (Retsu)
             </span>
           </div>
@@ -452,20 +452,20 @@ export default function KujiInAnchor() {
                 }}
               >
                 <KujiMudraSVG sealName={activeRitualSeal.name} size={74} />
-                <span style={{ fontSize: '0.92rem', fontWeight: 900, color: '#F5D061', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
+                <span style={{ fontSize: '0.92rem', fontWeight: 900, color: 'var(--gold-light)', fontFamily: 'var(--font-mono)', marginTop: '2px' }}>
                   {ritualSecLeft}s
                 </span>
               </div>
             </div>
 
             <div>
-              <div style={{ fontSize: '1rem', fontWeight: 900, color: '#F5D061' }}>
+              <div style={{ fontSize: '1rem', fontWeight: 900, color: 'var(--gold-light)' }}>
                 Sello {activeRitualSeal.order} · {activeRitualSeal.name} ({activeRitualSeal.kanji}) — {activeRitualSeal.archetype}
               </div>
-              <p style={{ margin: '4px auto', maxWidth: '430px', fontSize: '0.73rem', color: 'rgba(245, 245, 247, 0.82)' }}>
+              <p style={{ margin: '4px auto', maxWidth: '430px', fontSize: '0.73rem', color: 'var(--white-dim)' }}>
                 <strong>Mudra:</strong> {activeRitualSeal.mudraSummary}
               </p>
-              <p style={{ margin: '4px auto', maxWidth: '430px', fontSize: '0.73rem', color: '#D4AF37' }}>
+              <p style={{ margin: '4px auto', maxWidth: '430px', fontSize: '0.73rem', color: 'var(--gold-mid)' }}>
                 <strong>Respiración:</strong> {activeRitualSeal.breathCue}
               </p>
               <div
@@ -477,7 +477,7 @@ export default function KujiInAnchor() {
                   border: '1px solid rgba(212, 175, 55, 0.3)',
                   fontSize: '0.78rem',
                   fontWeight: 800,
-                  color: '#F5F5F7',
+                  color: 'var(--white-soft)',
                   fontStyle: 'italic'
                 }}
               >
@@ -491,7 +491,7 @@ export default function KujiInAnchor() {
                 onClick={() => setRitualMode(m => (m === 'running' ? 'paused' : 'running'))}
                 style={{
                   background: 'rgba(212, 175, 55, 0.14)',
-                  color: '#F5D061',
+                  color: 'var(--gold-light)',
                   border: '1px solid #D4AF37',
                   borderRadius: '9px',
                   padding: '8px 16px',
@@ -510,7 +510,7 @@ export default function KujiInAnchor() {
                 onClick={() => setRitualMode('idle')}
                 style={{
                   background: 'transparent',
-                  color: 'rgba(245, 245, 247, 0.68)',
+                  color: 'var(--white-dim)',
                   border: '1px solid rgba(212, 175, 55, 0.25)',
                   borderRadius: '9px',
                   padding: '8px 14px',
@@ -527,10 +527,10 @@ export default function KujiInAnchor() {
 
         {ritualMode === 'done' && (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', gap: '12px' }}>
-            <div style={{ fontSize: '0.66rem', fontWeight: 900, letterSpacing: '0.14em', color: '#F5D061', textTransform: 'uppercase' }}>
+            <div style={{ fontSize: '0.66rem', fontWeight: 900, letterSpacing: '0.14em', color: 'var(--gold-light)', textTransform: 'uppercase' }}>
               Anclaje 60s Completado · Rin → Pyō → Retsu
             </div>
-            <div style={{ fontSize: '0.96rem', fontWeight: 800, color: '#F5F5F7' }}>
+            <div style={{ fontSize: '0.96rem', fontWeight: 800, color: 'var(--white-soft)' }}>
               "Corto la distracción; solo existe esta tarea."
             </div>
             <div style={{ display: 'flex', flexWrap: 'wrap', gap: '10px', justifyContent: 'center' }}>
@@ -562,7 +562,7 @@ export default function KujiInAnchor() {
                 onClick={() => setRitualMode('idle')}
                 style={{
                   background: 'transparent',
-                  color: '#F5D061',
+                  color: 'var(--gold-light)',
                   border: '1px solid rgba(212, 175, 55, 0.35)',
                   borderRadius: '10px',
                   padding: '11px 16px',
@@ -585,7 +585,7 @@ export default function KujiInAnchor() {
       {/* 9 Seals Grid */}
       <div>
         <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '10px' }}>
-          <span style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.1em', color: '#D4AF37', textTransform: 'uppercase' }}>
+          <span style={{ fontSize: '0.68rem', fontWeight: 800, letterSpacing: '0.1em', color: 'var(--gold-mid)', textTransform: 'uppercase' }}>
             Matriz de los 9 Sellos · Toca un sello para practicar
           </span>
         </div>
@@ -628,7 +628,7 @@ export default function KujiInAnchor() {
                 }}
               >
                 <div style={{ width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontSize: '0.6rem', fontWeight: 800, color: 'rgba(245, 245, 247, 0.55)', fontFamily: 'var(--font-mono)' }}>
+                  <span style={{ fontSize: '0.6rem', fontWeight: 800, color: 'var(--white-dim)', fontFamily: 'var(--font-mono)' }}>
                     0{seal.order}
                   </span>
                   {seal.quickPreset && (
@@ -646,19 +646,19 @@ export default function KujiInAnchor() {
                       Pre-Foco
                     </span>
                   )}
-                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: '#F5D061' }}>{seal.kanji}</span>
+                  <span style={{ fontSize: '0.95rem', fontWeight: 800, color: 'var(--gold-light)' }}>{seal.kanji}</span>
                 </div>
 
                 <KujiMudraSVG sealName={seal.name} size={68} />
 
                 <div>
-                  <div style={{ fontSize: '0.88rem', fontWeight: 900, color: '#F5D061' }}>
+                  <div style={{ fontSize: '0.88rem', fontWeight: 900, color: 'var(--gold-light)' }}>
                     {seal.name}
                   </div>
-                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: '#F5F5F7', marginTop: '1px' }}>
+                  <div style={{ fontSize: '0.68rem', fontWeight: 700, color: 'var(--white-soft)', marginTop: '1px' }}>
                     {seal.archetype}
                   </div>
-                  <div style={{ fontSize: '0.62rem', color: 'rgba(245, 245, 247, 0.6)', marginTop: '4px', lineHeight: 1.3 }}>
+                  <div style={{ fontSize: '0.62rem', color: 'var(--white-dim)', marginTop: '4px', lineHeight: 1.3 }}>
                     {seal.bestUseCase}
                   </div>
                 </div>
@@ -673,7 +673,7 @@ export default function KujiInAnchor() {
         <div
           className="animate-fadeIn"
           style={{
-            background: '#0B0B0D',
+            background: 'var(--black-card)',
             border: '1.5px solid #F5D061',
             borderRadius: '14px',
             padding: '18px',
@@ -684,13 +684,13 @@ export default function KujiInAnchor() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
               <KujiMudraSVG sealName={selectedSeal.name} size={64} />
               <div>
-                <span style={{ fontSize: '0.6rem', fontWeight: 800, color: '#D4AF37', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
+                <span style={{ fontSize: '0.6rem', fontWeight: 800, color: 'var(--gold-mid)', letterSpacing: '0.1em', textTransform: 'uppercase' }}>
                   Sello 0{selectedSeal.order} · {selectedSeal.kanji}
                 </span>
-                <h4 style={{ margin: '2px 0', fontSize: '1.05rem', fontWeight: 900, color: '#F5D061' }}>
+                <h4 style={{ margin: '2px 0', fontSize: '1.05rem', fontWeight: 900, color: 'var(--gold-light)' }}>
                   {selectedSeal.name} — {selectedSeal.archetype}
                 </h4>
-                <div style={{ fontSize: '0.68rem', color: 'rgba(245, 245, 247, 0.68)' }}>
+                <div style={{ fontSize: '0.68rem', color: 'var(--white-dim)' }}>
                   Uso óptimo: {selectedSeal.bestUseCase}
                 </div>
               </div>
@@ -701,7 +701,7 @@ export default function KujiInAnchor() {
                 setSelectedSealOrder(null);
                 setSingleSealRunning(false);
               }}
-              style={{ background: 'transparent', border: 'none', color: 'rgba(245, 245, 247, 0.6)', cursor: 'pointer', padding: '4px' }}
+              style={{ background: 'transparent', border: 'none', color: 'var(--white-dim)', cursor: 'pointer', padding: '4px' }}
             >
               <X size={18} />
             </button>
@@ -709,14 +709,14 @@ export default function KujiInAnchor() {
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', fontSize: '0.75rem', lineHeight: 1.45, marginBottom: '14px' }}>
             <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(212,175,55,0.18)', borderRadius: '9px', padding: '10px 12px' }}>
-              <strong style={{ color: '#F5D061' }}>Configuración Manual (Mudra): </strong>
-              <span style={{ color: 'rgba(245, 245, 247, 0.88)' }}>{selectedSeal.mudraSummary}</span>
+              <strong style={{ color: 'var(--gold-light)' }}>Configuración Manual (Mudra): </strong>
+              <span style={{ color: 'var(--white-dim)' }}>{selectedSeal.mudraSummary}</span>
             </div>
             <div style={{ background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(212,175,55,0.18)', borderRadius: '9px', padding: '10px 12px' }}>
-              <strong style={{ color: '#D4AF37' }}>Pauta Respiratoria: </strong>
-              <span style={{ color: 'rgba(245, 245, 247, 0.88)' }}>{selectedSeal.breathCue}</span>
+              <strong style={{ color: 'var(--gold-mid)' }}>Pauta Respiratoria: </strong>
+              <span style={{ color: 'var(--white-dim)' }}>{selectedSeal.breathCue}</span>
             </div>
-            <div style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '9px', padding: '10px 12px', fontStyle: 'italic', color: '#F5F5F7', fontWeight: 700 }}>
+            <div style={{ background: 'rgba(212,175,55,0.08)', border: '1px solid rgba(212,175,55,0.3)', borderRadius: '9px', padding: '10px 12px', fontStyle: 'italic', color: 'var(--white-soft)', fontWeight: 700 }}>
               "{selectedSeal.anchorPhrase}"
             </div>
           </div>
@@ -724,10 +724,10 @@ export default function KujiInAnchor() {
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '10px' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
               <Timer size={16} color="#F5D061" />
-              <span style={{ fontSize: '1rem', fontWeight: 900, fontFamily: 'var(--font-mono)', color: '#F5D061' }}>
+              <span style={{ fontSize: '1rem', fontWeight: 900, fontFamily: 'var(--font-mono)', color: 'var(--gold-light)' }}>
                 00:{String(singleSealSec).padStart(2, '0')}
               </span>
-              <span style={{ fontSize: '0.66rem', color: 'rgba(245, 245, 247, 0.6)' }}>
+              <span style={{ fontSize: '0.66rem', color: 'var(--white-dim)' }}>
                 Práctica individual (30s)
               </span>
             </div>
@@ -763,7 +763,7 @@ export default function KujiInAnchor() {
                 }}
                 style={{
                   background: 'transparent',
-                  color: 'rgba(245, 245, 247, 0.75)',
+                  color: 'var(--white-dim)',
                   border: '1px solid rgba(212, 175, 55, 0.28)',
                   borderRadius: '9px',
                   padding: '8px 12px',

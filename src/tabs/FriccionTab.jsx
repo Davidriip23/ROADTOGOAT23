@@ -631,7 +631,7 @@ export default function FriccionTab({ lang }) {
             border: '1px solid #D4AF37',
             borderRadius: '999px',
             padding: '7px 16px',
-            color: '#F5D061',
+            color: 'var(--gold-light)',
             fontSize: '0.7rem',
             fontWeight: 800,
             letterSpacing: '0.06em',

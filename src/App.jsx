@@ -1507,12 +1507,15 @@ export default function App() {
           --black-card: #FFFFFF;   /* Pure white cards */
           --black-border: #D8CEBE; /* Subtle sand borders */
           --white-soft: #1E1C18;   /* Deep charcoal dark text */
-          --white-dim: #6B665E;    /* Dim gray text */
-          --gold-light: #825E03;   /* Rich deep gold for high-contrast text on white */
-          --gold-mid: #E5BA43;     /* Vibrant imperial gold */
-          --gold-deep: #FFE58F;    /* Bright warm luxury gold */
-          --gold-gradient: linear-gradient(135deg, #FFE58F 0%, #E5BA43 50%, #825E03 100%);
-          --gold-gradient-h: linear-gradient(to right, #FFE58F, #E5BA43, #825E03);
+          --white-dim: #57524A;    /* Crisp readable muted text */
+          --gold-light: #7A5410;   /* Rich burnished gold for high-contrast text on light */
+          --gold-mid: #9A6F18;     /* Burnished antique gold (readable on white & cream) */
+          --gold-deep: #B8860B;    /* Deep gold accent */
+          --green-ok: #047857;     /* Deep emerald for light surfaces */
+          --red-alert: #BE123C;    /* Deep crimson for light surfaces */
+          --violet-elite: #6D28D9; /* Deep violet for light surfaces */
+          --gold-gradient: linear-gradient(135deg, #B8860B 0%, #9A6F18 50%, #7A5410 100%);
+          --gold-gradient-h: linear-gradient(to right, #B8860B, #9A6F18, #7A5410);
         }
 
         .theme-light.pwa-container {
