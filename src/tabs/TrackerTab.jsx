@@ -1202,6 +1202,40 @@ export default function TrackerTab() {
                 );
               })}
             </div>
+
+            {abiLimitMsg && (
+              <div role="alert" style={{ marginTop: '12px', padding: '10px 12px', borderRadius: '10px', background: 'rgba(251,191,36,0.12)', border: '1px solid rgba(251,191,36,0.45)', color: theme === 'light' ? '#7A5410' : '#FDE68A', fontSize: '0.72rem', fontWeight: 700 }}>
+                {abiLimitMsg}
+              </div>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                setShowArsenal(false);
+                setAbiLimitMsg('');
+                setTimeout(() => {
+                  document.getElementById('tracker-habits')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }, 60);
+              }}
+              style={{
+                width: '100%',
+                marginTop: '14px',
+                padding: '11px 14px',
+                borderRadius: '10px',
+                border: 'none',
+                background: 'var(--gold-gradient)',
+                color: '#0B0B0D',
+                fontSize: '0.72rem',
+                fontWeight: 900,
+                letterSpacing: '0.06em',
+                cursor: 'pointer'
+              }}
+            >
+              {lang.startsWith('en')
+                ? `DONE · VIEW MY ${activeHabitsIds.length} ACTIVE HABITS ABOVE`
+                : `LISTO · VER MIS ${activeHabitsIds.length} DISCIPLINAS ARRIBA`}
+            </button>
           </div>
         )}
       </div>
