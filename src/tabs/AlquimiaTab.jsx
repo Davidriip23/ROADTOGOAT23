@@ -985,142 +985,48 @@ export default function AlquimiaTab({ lang, tourPreview = false }) {
                 }
               }}
               style={{
-                background: selected ? 'rgba(212, 175, 55, 0.2)' : 'rgba(11, 11, 13, 0.85)',
-                border: `1px solid ${selected ? '#F5D061' : 'rgba(212, 175, 55, 0.25)'}`,
+                background: selected ? 'linear-gradient(135deg, #D4AF37 0%, #F5D061 100%)' : 'rgba(11, 11, 13, 0.88)',
+                border: `1px solid ${selected ? '#F5D061' : 'rgba(212, 175, 55, 0.28)'}`,
                 borderRadius: '999px',
-                padding: '6px 11px',
-                color: selected ? '#F5D061' : '#E5E7EB',
+                padding: '6px 12px',
+                color: selected ? '#0B0B0D' : '#F3F4F6',
                 cursor: 'pointer',
                 display: 'inline-flex',
                 alignItems: 'center',
                 gap: '5px',
-                fontSize: '0.66rem',
+                fontSize: '0.67rem',
                 fontWeight: selected ? 800 : 600,
                 transition: 'all 0.18s ease'
               }}
             >
-              <ToolIcon size={13} color={selected ? '#F5D061' : '#D4AF37'} />
+              <ToolIcon size={13} color={selected ? '#0B0B0D' : '#D4AF37'} />
               <span>{tool.label}</span>
             </button>
           );
         })}
       </div>
 
-      {/* 1. VAGAL + ARSENAL COMPLEMENTARIO */}
+      {/* 1. VAGAL + VISTAS COMPLEMENTARIAS (sin duplicar botones) */}
       {effectivePrimary === 'vagal' && (
         <div id="alquimia-view-vagal">
-          {!effectiveArsenal && <CamaraAlquimiaView lang={lang} hideHeader={true} />}
-
-          {/* Compact Collapsible Section: Arsenal Complementario */}
-          <div
-            id="alquimia-arsenal-complementario"
-            style={{
-              marginTop: '24px',
-              background: '#0B0B0D',
-              border: '1px solid rgba(212, 175, 55, 0.26)',
-              borderRadius: '14px',
-              overflow: 'hidden'
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => setArsenalOpen(prev => !prev)}
-              style={{
-                width: '100%',
-                background: 'transparent',
-                border: 'none',
-                padding: '14px 16px',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                cursor: 'pointer',
-                color: '#F5D061'
-              }}
-            >
-              <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                <Shield size={16} color="#D4AF37" />
-                <span style={{ fontSize: '0.74rem', fontWeight: 800, letterSpacing: '0.08em', textTransform: 'uppercase' }}>
-                  {activeLang.startsWith('en') ? 'Complementary Arsenal' : 'Arsenal Complementario'}
-                </span>
-              </div>
-              {arsenalOpen || effectiveArsenal ? <ChevronUp size={16} color="#D4AF37" /> : <ChevronDown size={16} color="#D4AF37" />}
-            </button>
-
-            {(arsenalOpen || effectiveArsenal) && (
-              <div style={{ padding: '12px 14px 16px', borderTop: '1px solid rgba(212, 175, 55, 0.14)' }}>
-                <div
-                  style={{
-                    display: 'grid',
-                    gridTemplateColumns: 'repeat(auto-fill, minmax(132px, 1fr))',
-                    gap: '8px',
-                    marginBottom: effectiveArsenal ? '16px' : 0
-                  }}
-                >
-                  {ARSENAL_TOOLS.map(tool => {
-                    const ToolIcon = tool.Icon;
-                    const selected = effectiveArsenal === tool.id;
-                    return (
-                      <button
-                        key={tool.id}
-                        type="button"
-                        id={`alquimia-arsenal-${tool.id}`}
-                        onClick={() => {
-                          if (selected) {
-                            setActiveArsenalTool(null);
-                            if (!isPrimarySub) setSub('vagal');
-                          } else {
-                            setActiveArsenalTool(tool.id);
-                            if (!isPrimarySub) setSub('vagal');
-                          }
-                        }}
-                        style={{
-                          background: selected ? 'rgba(212, 175, 55, 0.16)' : 'rgba(255, 255, 255, 0.02)',
-                          border: `1px solid ${selected ? '#F5D061' : 'rgba(212, 175, 55, 0.2)'}`,
-                          borderRadius: '9px',
-                          padding: '9px 10px',
-                          color: selected ? '#F5D061' : '#F5F5F7',
-                          cursor: 'pointer',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '7px',
-                          fontSize: '0.68rem',
-                          fontWeight: selected ? 800 : 600,
-                          textAlign: 'left'
-                        }}
-                      >
-                        <ToolIcon size={14} color="#D4AF37" style={{ flexShrink: 0 }} />
-                        <span>{tool.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {effectiveArsenal && (
-                  <div
-                    id={`alquimia-view-${effectiveArsenal}`}
-                    style={{
-                      borderTop: '1px solid rgba(212, 175, 55, 0.18)',
-                      paddingTop: '16px',
-                      minHeight: '120px'
-                    }}
-                  >
-                    {effectiveArsenal === 'sincronia' ? (
-                      <SincroniaView lang={lang} hideHeader={false} />
-                    ) : (
-                      <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
-                        {effectiveArsenal === 'codex' && <CodexTab hideHeader={false} />}
-                        {effectiveArsenal === 'nutricion' && <NutricionView lang={lang} hideHeader={false} />}
-                        {effectiveArsenal === 'libros' && <BibliotecaTab lang={lang} embedded={true} hideHeader={false} />}
-                        {effectiveArsenal === 'relaciones' && <CirculoImperioView hideHeader={false} />}
-                        {effectiveArsenal === 'subconsciente' && <SubconscienteView lang={lang} hideHeader={false} />}
-                        {effectiveArsenal === 'mentalidad' && <MentalidadView lang={lang} hideHeader={false} />}
-                      </Suspense>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
+          {!effectiveArsenal ? (
+            <CamaraAlquimiaView lang={lang} hideHeader={true} />
+          ) : (
+            <div id={`alquimia-view-${effectiveArsenal}`} style={{ minHeight: '120px' }}>
+              {effectiveArsenal === 'sincronia' ? (
+                <SincroniaView lang={lang} hideHeader={false} />
+              ) : (
+                <Suspense fallback={<div style={{ minHeight: '120px' }} />}>
+                  {effectiveArsenal === 'codex' && <CodexTab hideHeader={false} />}
+                  {effectiveArsenal === 'nutricion' && <NutricionView lang={lang} hideHeader={false} />}
+                  {effectiveArsenal === 'libros' && <BibliotecaTab lang={lang} embedded={true} hideHeader={false} />}
+                  {effectiveArsenal === 'relaciones' && <CirculoImperioView hideHeader={false} />}
+                  {effectiveArsenal === 'subconsciente' && <SubconscienteView lang={lang} hideHeader={false} />}
+                  {effectiveArsenal === 'mentalidad' && <MentalidadView lang={lang} hideHeader={false} />}
+                </Suspense>
+              )}
+            </div>
+          )}
         </div>
       )}
 
